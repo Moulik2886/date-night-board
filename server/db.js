@@ -1,4 +1,5 @@
 import mysql from 'mysql2/promise';
+import pg from 'pg';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -14,10 +15,130 @@ const DB_CONFIG = {
 };
 
 const DB_NAME = process.env.DB_NAME || 'date_night_board';
+const DATABASE_URL = process.env.DATABASE_URL || '';
 
 let pool = null;
 
+const PG_KEY_MAP = {
+  p1id: 'p1Id',
+  p1name: 'p1Name',
+  p1avatar: 'p1Avatar',
+  p1avatarurl: 'p1AvatarUrl',
+  p2id: 'p2Id',
+  p2name: 'p2Name',
+  p2avatar: 'p2Avatar',
+  p2avatarurl: 'p2AvatarUrl',
+  totaldates: 'totalDates',
+  memoriescount: 'memoriesCount',
+  createdat: 'createdAt',
+  senderid: 'senderId',
+  receiverid: 'receiverId',
+  userid: 'userId',
+  cardtype: 'cardType',
+  authorname: 'authorName',
+  partnername: 'partnerName',
+};
+
+function normalizePgRow(row) {
+  const out = {};
+  for (const [k, v] of Object.entries(row)) {
+    out[PG_KEY_MAP[k] || k] = v;
+  }
+  return out;
+}
+
+function createPgCompatPool(connectionString) {
+  const pgPool = new pg.Pool({
+    connectionString,
+    ssl: connectionString.includes('localhost') || connectionString.includes('127.0.0.1')
+      ? false
+      : { rejectUnauthorized: false },
+  });
+
+  return {
+    async query(sql, params = []) {
+      let idx = 0;
+      let pgSql = sql.replace(/\?/g, () => `$${++idx}`);
+      const trimmed = pgSql.trim();
+      const isInsert = /^INSERT\s+INTO/i.test(trimmed);
+
+      if (isInsert && !/RETURNING\s+/i.test(trimmed)) {
+        pgSql = `${trimmed} RETURNING id`;
+      }
+
+      const res = await pgPool.query(pgSql, params);
+      if (isInsert) {
+        return [{ insertId: res.rows[0]?.id }, res.fields];
+      }
+      return [res.rows.map(normalizePgRow), res.fields];
+    },
+  };
+}
+
+async function initPostgres() {
+  pool = createPgCompatPool(DATABASE_URL);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS users (
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(60) NOT NULL,
+      email VARCHAR(120) NOT NULL UNIQUE,
+      password_hash VARCHAR(255) NOT NULL,
+      avatar VARCHAR(20) NOT NULL DEFAULT 'bear',
+      dates_played INT NOT NULL DEFAULT 0,
+      streak INT NOT NULL DEFAULT 1,
+      partner_code VARCHAR(16) UNIQUE,
+      partner_id INT NULL,
+      anniversary_date DATE NULL,
+      next_meet_date DATE NULL,
+      next_meet_city VARCHAR(80) NULL,
+      last_played_date DATE NULL,
+      avatar_url TEXT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS memories (
+      id SERIAL PRIMARY KEY,
+      user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      badge VARCHAR(50) NOT NULL DEFAULT 'MEMORY',
+      prompt_text TEXT NOT NULL,
+      partner_name VARCHAR(60) NOT NULL DEFAULT 'Partner',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS partner_requests (
+      id SERIAL PRIMARY KEY,
+      sender_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      receiver_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      status VARCHAR(20) NOT NULL DEFAULT 'pending',
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS custom_cards (
+      id SERIAL PRIMARY KEY,
+      user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      card_type VARCHAR(20) NOT NULL DEFAULT 'talk',
+      prompt_text TEXT NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  console.log('PostgreSQL connected & schema ready (users, memories, partner_requests, custom_cards)');
+  return pool;
+}
+
 export async function initDb() {
+  if (DATABASE_URL) {
+    return initPostgres();
+  }
+
   // Ensure database exists when running locally; on cPanel shared hosting the DB is pre-created
   try {
     const bootstrapConn = await mysql.createConnection(DB_CONFIG);
@@ -50,7 +171,6 @@ export async function initDb() {
     )
   `);
 
-  // Ensure new stats & partner-link columns exist if users table was created earlier
   for (const colSql of [
     'ALTER TABLE users ADD COLUMN dates_played INT NOT NULL DEFAULT 0',
     'ALTER TABLE users ADD COLUMN streak INT NOT NULL DEFAULT 1',
