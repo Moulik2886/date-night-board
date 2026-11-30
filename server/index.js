@@ -1,0 +1,886 @@
+import express from 'express';
+import http from 'http';
+import { Server } from 'socket.io';
+import cors from 'cors';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import dotenv from 'dotenv';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { initDb, getPool } from './db.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.join(__dirname, '.env') });
+
+const app = express();
+const httpServer = http.createServer(app);
+const io = new Server(httpServer, {
+  cors: { origin: '*' },
+});
+
+// In-memory room membership & secret cards for WebRTC & multiplayer sync
+const rooms = new Map(); // roomCode -> { players: Map(socketId -> { id, name, avatar, role }), secretCards: [] }
+
+function emitRoomPlayers(roomCode) {
+  const room = rooms.get(roomCode);
+  const list = room ? Array.from(room.players.values()) : [];
+  io.to(roomCode).emit('room:players', list);
+}
+
+io.on('connection', (socket) => {
+  socket.on('user:join', ({ userId }) => {
+    if (!userId) return;
+    socket.join(`user:${userId}`);
+  });
+
+  socket.on('room:join', ({ roomCode, mode, name, avatar, userId, allowedPartnerId }) => {
+    if (!roomCode) return;
+    if (socket.data.roomCode && socket.data.roomCode !== roomCode) {
+      socket.leave(socket.data.roomCode);
+      const prevRoom = rooms.get(socket.data.roomCode);
+      if (prevRoom) {
+        prevRoom.players.delete(socket.id);
+        if (prevRoom.players.size === 0) rooms.delete(socket.data.roomCode);
+        else emitRoomPlayers(socket.data.roomCode);
+      }
+    }
+
+    if (!rooms.has(roomCode)) {
+      if (mode === 'join') {
+        socket.emit('room:join-error', {
+          message: `Room ${roomCode} does not exist! Ask your partner to create a room first. ❌`,
+        });
+        return;
+      }
+      rooms.set(roomCode, {
+        players: new Map(),
+        secretCards: [],
+        hostUserId: userId || null,
+        allowedPartnerId: allowedPartnerId || null,
+      });
+    }
+    const room = rooms.get(roomCode);
+
+    // If room is locked to a linked partner, block anyone else
+    if (room.allowedPartnerId) {
+      const isHost = userId && Number(userId) === Number(room.hostUserId);
+      const isAllowedPartner = userId && Number(userId) === Number(room.allowedPartnerId);
+      if (!isHost && !isAllowedPartner) {
+        socket.emit('room:join-error', {
+          message: 'Private room! Only the host’s linked partner can join. 🔒',
+        });
+        return;
+      }
+    }
+
+    // Prevent more than 2 players in a room
+    if (room.players.size >= 2 && !room.players.has(socket.id)) {
+      socket.emit('room:join-error', {
+        message: 'Room is already full (2/2 players).',
+      });
+      return;
+    }
+
+    socket.join(roomCode);
+    socket.data.roomCode = roomCode;
+
+    // Assign p1 if p1 slot is free, otherwise p2
+    const existingRoles = Array.from(room.players.values()).map((p) => p.role);
+    const role = !existingRoles.includes('p1') ? 'p1' : 'p2';
+
+    room.players.set(socket.id, {
+      id: socket.id,
+      name: name || 'Player',
+      avatar: avatar || 'bear',
+      role,
+    });
+
+    emitRoomPlayers(roomCode);
+    socket.emit('room:secret-cards', room.secretCards);
+
+    // Notify other peer(s) in room to initiate WebRTC offer
+    socket.to(roomCode).emit('webrtc:peer-joined', { peerId: socket.id });
+  });
+
+  socket.on('room:secret-card', ({ roomCode, text }) => {
+    if (!roomCode || !text) return;
+    const room = rooms.get(roomCode);
+    if (!room) return;
+    room.secretCards.push(String(text));
+    io.to(roomCode).emit('room:secret-cards', room.secretCards);
+  });
+
+  socket.on('room:start', ({ roomCode }) => {
+    if (roomCode) io.to(roomCode).emit('room:started');
+  });
+
+  socket.on('game:action', ({ roomCode, type, payload }) => {
+    if (!roomCode || !type) return;
+    io.to(roomCode).emit('game:action', { type, payload, from: socket.id });
+  });
+
+  socket.on('webrtc:offer', ({ roomCode, sdp }) => {
+    if (roomCode) socket.to(roomCode).emit('webrtc:offer', { sdp, from: socket.id });
+  });
+
+  socket.on('webrtc:answer', ({ roomCode, sdp }) => {
+    if (roomCode) socket.to(roomCode).emit('webrtc:answer', { sdp, from: socket.id });
+  });
+
+  socket.on('webrtc:ice', ({ roomCode, candidate }) => {
+    if (roomCode) socket.to(roomCode).emit('webrtc:ice', { candidate, from: socket.id });
+  });
+
+  const handleLeave = () => {
+    const roomCode = socket.data.roomCode;
+    if (!roomCode) return;
+    const room = rooms.get(roomCode);
+    if (room) {
+      room.players.delete(socket.id);
+      if (room.players.size === 0) rooms.delete(roomCode);
+      else emitRoomPlayers(roomCode);
+    }
+    socket.to(roomCode).emit('webrtc:peer-left', { peerId: socket.id });
+    socket.leave(roomCode);
+    socket.data.roomCode = null;
+  };
+
+  socket.on('room:leave', handleLeave);
+  socket.on('disconnect', handleLeave);
+});
+const PORT = Number(process.env.PORT || 3001);
+const JWT_SECRET = process.env.JWT_SECRET || 'date_night_board_dev_secret';
+const VALID_AVATARS = new Set(['bear', 'bunny', 'fox', 'cat']);
+
+app.use(cors());
+app.use(express.json({ limit: '4mb' }));
+
+// Support subfolder hosting (e.g., https://labourdnhdd.in/DateNightBoard)
+// Strip /DateNightBoard prefix if cPanel Passenger forwards the full path
+app.use((req, _res, next) => {
+  if (req.url === '/DateNightBoard') {
+    req.url = '/';
+  } else if (req.url.startsWith('/DateNightBoard/')) {
+    req.url = req.url.slice('/DateNightBoard'.length);
+  }
+  next();
+});
+
+function signToken(user) {
+  return jwt.sign({ id: user.id, email: user.email }, JWT_SECRET, { expiresIn: '14d' });
+}
+
+function generatePartnerCode(name) {
+  const prefix = String(name || 'DNB')
+    .replace(/[^a-zA-Z]/g, '')
+    .toUpperCase()
+    .slice(0, 3)
+    .padEnd(3, 'X');
+  const digits = Math.floor(100 + Math.random() * 900);
+  return `${prefix}${digits}`;
+}
+
+function toLocalDateStr(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function formatDateOnly(val) {
+  if (!val) return null;
+  if (val instanceof Date) return toLocalDateStr(val);
+  return String(val).slice(0, 10);
+}
+
+function getTodayDateStr() {
+  return toLocalDateStr(new Date());
+}
+
+function diffDaysBetween(fromStr, toStr) {
+  if (!fromStr || !toStr) return null;
+  const a = new Date(`${fromStr}T00:00:00Z`).getTime();
+  const b = new Date(`${toStr}T00:00:00Z`).getTime();
+  return Math.round((b - a) / (1000 * 60 * 60 * 24));
+}
+
+function evaluateStreakStatus(streakVal, lastPlayedStr) {
+  const streak = Number(streakVal || 0);
+  if (!lastPlayedStr) {
+    return { streak, streakStatus: 'none', diffDays: null };
+  }
+  const diff = diffDaysBetween(lastPlayedStr, getTodayDateStr());
+  if (diff === 0) return { streak, streakStatus: 'active_today', diffDays: diff };
+  if (diff === 1) return { streak, streakStatus: 'ready', diffDays: diff };
+  if (diff === 2 && streak > 0) return { streak, streakStatus: 'warning', diffDays: diff };
+  if (diff >= 3 && streak > 0) return { streak: 0, streakStatus: 'broken', diffDays: diff };
+  return { streak, streakStatus: 'none', diffDays: diff };
+}
+
+async function fetchFullUser(pool, userId) {
+  const [rows] = await pool.query(
+    'SELECT id, name, email, avatar, avatar_url, partner_code, partner_id, anniversary_date, next_meet_date, next_meet_city, streak, last_played_date FROM users WHERE id = ?',
+    [userId]
+  );
+  if (rows.length === 0) return null;
+  const row = rows[0];
+
+  let partnerCode = row.partner_code;
+  if (!partnerCode) {
+    partnerCode = generatePartnerCode(row.name);
+    await pool.query('UPDATE users SET partner_code = ? WHERE id = ?', [partnerCode, row.id]);
+  }
+
+  let partner = null;
+  if (row.partner_id) {
+    const [pRows] = await pool.query(
+      'SELECT id, name, email, avatar, avatar_url FROM users WHERE id = ?',
+      [row.partner_id]
+    );
+    if (pRows.length > 0) {
+      partner = {
+        id: pRows[0].id,
+        name: pRows[0].name,
+        email: pRows[0].email,
+        avatar: pRows[0].avatar,
+        avatarUrl: pRows[0].avatar_url || null,
+      };
+    }
+  }
+
+  const [incomingRows] = await pool.query(
+    `SELECT pr.id, pr.created_at AS createdAt, u.id AS senderId, u.name, u.email, u.avatar
+     FROM partner_requests pr
+     JOIN users u ON u.id = pr.sender_id
+     WHERE pr.receiver_id = ? AND pr.status = 'pending'
+     ORDER BY pr.created_at DESC`,
+    [row.id]
+  );
+
+  const [outgoingRows] = await pool.query(
+    `SELECT pr.id, pr.created_at AS createdAt, u.id AS receiverId, u.name, u.email, u.avatar
+     FROM partner_requests pr
+     JOIN users u ON u.id = pr.receiver_id
+     WHERE pr.sender_id = ? AND pr.status = 'pending'
+     ORDER BY pr.created_at DESC
+     LIMIT 1`,
+    [row.id]
+  );
+
+  const lastPlayedStr = formatDateOnly(row.last_played_date);
+  const evalResult = evaluateStreakStatus(row.streak, lastPlayedStr);
+  if (evalResult.streakStatus === 'broken' && Number(row.streak) > 0) {
+    await pool.query('UPDATE users SET streak = 0 WHERE id = ?', [row.id]);
+  }
+
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    avatar: row.avatar,
+    avatarUrl: row.avatar_url || null,
+    partnerCode,
+    partner,
+    streak: evalResult.streak,
+    streakStatus: evalResult.streakStatus,
+    milestones: {
+      anniversaryDate: formatDateOnly(row.anniversary_date),
+      nextMeetDate: formatDateOnly(row.next_meet_date),
+      nextMeetCity: row.next_meet_city || '',
+    },
+    incomingRequests: incomingRows.map((r) => ({
+      id: r.id,
+      createdAt: r.createdAt,
+      sender: { id: r.senderId, name: r.name, email: r.email, avatar: r.avatar },
+    })),
+    outgoingRequest: outgoingRows[0]
+      ? {
+          id: outgoingRows[0].id,
+          createdAt: outgoingRows[0].createdAt,
+          receiver: {
+            id: outgoingRows[0].receiverId,
+            name: outgoingRows[0].name,
+            email: outgoingRows[0].email,
+            avatar: outgoingRows[0].avatar,
+          },
+        }
+      : null,
+  };
+}
+
+function requireAuth(req, res, next) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  if (!token) {
+    return res.status(401).json({ error: 'Authentication required' });
+  }
+  try {
+    req.auth = jwt.verify(token, JWT_SECRET);
+    next();
+  } catch {
+    return res.status(401).json({ error: 'Invalid or expired session' });
+  }
+}
+
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true, db: 'mysql' });
+});
+
+app.post('/api/auth/register', async (req, res) => {
+  try {
+    const name = String(req.body.name || '').trim();
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const password = String(req.body.password || '');
+    const avatar = VALID_AVATARS.has(req.body.avatar) ? req.body.avatar : 'bear';
+
+    if (name.length < 2 || name.length > 60) {
+      return res.status(400).json({ error: 'Name must be between 2 and 60 characters.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+    if (password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+    }
+
+    const pool = getPool();
+    const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
+    if (existing.length > 0) {
+      return res.status(409).json({ error: 'An account with this email already exists.' });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const partnerCode = generatePartnerCode(name);
+    const [result] = await pool.query(
+      'INSERT INTO users (name, email, password_hash, avatar, partner_code) VALUES (?, ?, ?, ?, ?)',
+      [name, email, passwordHash, avatar, partnerCode]
+    );
+
+    const user = await fetchFullUser(pool, result.insertId);
+    const token = signToken(user);
+    return res.status(201).json({ token, user });
+  } catch (err) {
+    console.error('Register error:', err);
+    return res.status(500).json({ error: 'Server error while creating account.' });
+  }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const password = String(req.body.password || '');
+
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required.' });
+    }
+
+    const pool = getPool();
+    const [rows] = await pool.query(
+      'SELECT id, name, email, password_hash, avatar FROM users WHERE email = ?',
+      [email]
+    );
+
+    if (rows.length === 0) {
+      return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+
+    const row = rows[0];
+    const match = await bcrypt.compare(password, row.password_hash);
+    if (!match) {
+      return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+
+    const user = await fetchFullUser(pool, row.id);
+    const token = signToken(user);
+    return res.json({ token, user });
+  } catch (err) {
+    console.error('Login error:', err);
+    return res.status(500).json({ error: 'Server error while signing in.' });
+  }
+});
+
+app.get('/api/auth/me', requireAuth, async (req, res) => {
+  try {
+    const pool = getPool();
+    const user = await fetchFullUser(pool, req.auth.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    return res.json({ user });
+  } catch (err) {
+    console.error('Me error:', err);
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+app.patch('/api/auth/profile', requireAuth, async (req, res) => {
+  try {
+    const name = String(req.body.name || '').trim();
+    const avatar = VALID_AVATARS.has(req.body.avatar) ? req.body.avatar : null;
+    const hasAvatarUrl = Object.prototype.hasOwnProperty.call(req.body, 'avatarUrl');
+    const avatarUrl = req.body.avatarUrl;
+
+    if (name.length < 2 || name.length > 60 || !avatar) {
+      return res.status(400).json({ error: 'Invalid name or avatar.' });
+    }
+    if (hasAvatarUrl && avatarUrl !== null) {
+      if (typeof avatarUrl !== 'string' || !avatarUrl.startsWith('data:image/') || avatarUrl.length > 2_500_000) {
+        return res.status(400).json({ error: 'Invalid profile image format or size.' });
+      }
+    }
+
+    const pool = getPool();
+    if (hasAvatarUrl) {
+      await pool.query('UPDATE users SET name = ?, avatar = ?, avatar_url = ? WHERE id = ?', [
+        name,
+        avatar,
+        avatarUrl,
+        req.auth.id,
+      ]);
+    } else {
+      await pool.query('UPDATE users SET name = ?, avatar = ? WHERE id = ?', [
+        name,
+        avatar,
+        req.auth.id,
+      ]);
+    }
+
+    const user = await fetchFullUser(pool, req.auth.id);
+    if (user?.partner?.id) {
+      io.to(`user:${user.partner.id}`).emit('user:sync', { reason: 'profile_updated' });
+    }
+    return res.json({ user });
+  } catch (err) {
+    console.error('Profile update error:', err);
+    return res.status(500).json({ error: 'Server error updating profile' });
+  }
+});
+
+app.post('/api/profile/link-partner', requireAuth, async (req, res) => {
+  try {
+    const raw = String(req.body.partnerIdentifier || '').trim();
+    if (!raw) {
+      return res.status(400).json({ error: 'Enter your partner email or couple code.' });
+    }
+
+    const pool = getPool();
+    const isEmail = raw.includes('@');
+    const [targets] = await pool.query(
+      isEmail
+        ? 'SELECT id, name, partner_id FROM users WHERE email = ?'
+        : 'SELECT id, name, partner_id FROM users WHERE partner_code = ?',
+      [isEmail ? raw.toLowerCase() : raw.toUpperCase()]
+    );
+
+    if (targets.length === 0) {
+      return res.status(404).json({ error: 'No partner found with that email or couple code.' });
+    }
+
+    const target = targets[0];
+    if (target.id === req.auth.id) {
+      return res.status(400).json({ error: 'You cannot send a request to yourself.' });
+    }
+    if (target.partner_id) {
+      return res.status(409).json({ error: 'This user is already linked with a partner.' });
+    }
+
+    const [existing] = await pool.query(
+      "SELECT id FROM partner_requests WHERE sender_id = ? AND receiver_id = ? AND status = 'pending'",
+      [req.auth.id, target.id]
+    );
+    if (existing.length > 0) {
+      return res.status(409).json({ error: 'Partner request already sent. Waiting for approval.' });
+    }
+
+    await pool.query(
+      "INSERT INTO partner_requests (sender_id, receiver_id, status) VALUES (?, ?, 'pending')",
+      [req.auth.id, target.id]
+    );
+
+    io.to(`user:${target.id}`).emit('user:sync', {
+      reason: 'incoming_request',
+    });
+
+    const user = await fetchFullUser(pool, req.auth.id);
+    return res.json({ user, message: `Request sent to ${target.name}!` });
+  } catch (err) {
+    console.error('Link partner error:', err);
+    return res.status(500).json({ error: 'Server error sending partner request.' });
+  }
+});
+
+app.post('/api/profile/respond-partner-request', requireAuth, async (req, res) => {
+  try {
+    const requestId = Number(req.body.requestId);
+    const action = req.body.action === 'accept' ? 'accept' : 'reject';
+
+    const pool = getPool();
+    const [rows] = await pool.query(
+      "SELECT id, sender_id, receiver_id FROM partner_requests WHERE id = ? AND receiver_id = ? AND status = 'pending'",
+      [requestId, req.auth.id]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Pending partner request not found.' });
+    }
+
+    const reqRow = rows[0];
+    if (action === 'accept') {
+      await pool.query("UPDATE partner_requests SET status = 'accepted' WHERE id = ?", [reqRow.id]);
+      await pool.query('UPDATE users SET partner_id = ? WHERE id = ?', [
+        reqRow.sender_id,
+        reqRow.receiver_id,
+      ]);
+      await pool.query('UPDATE users SET partner_id = ? WHERE id = ?', [
+        reqRow.receiver_id,
+        reqRow.sender_id,
+      ]);
+      // Close any other pending requests for either user
+      await pool.query(
+        "UPDATE partner_requests SET status = 'rejected' WHERE id != ? AND status = 'pending' AND (sender_id IN (?, ?) OR receiver_id IN (?, ?))",
+        [reqRow.id, reqRow.sender_id, reqRow.receiver_id, reqRow.sender_id, reqRow.receiver_id]
+      );
+    } else {
+      await pool.query("UPDATE partner_requests SET status = 'rejected' WHERE id = ?", [reqRow.id]);
+    }
+
+    const user = await fetchFullUser(pool, req.auth.id);
+    io.to(`user:${reqRow.sender_id}`).emit('user:sync', {
+      reason: action === 'accept' ? 'request_accepted' : 'request_rejected',
+    });
+    return res.json({ user });
+  } catch (err) {
+    console.error('Respond partner request error:', err);
+    return res.status(500).json({ error: 'Server error responding to request.' });
+  }
+});
+
+app.post('/api/profile/cancel-partner-request', requireAuth, async (req, res) => {
+  try {
+    const requestId = Number(req.body.requestId);
+    const pool = getPool();
+    const [rows] = await pool.query(
+      "SELECT receiver_id FROM partner_requests WHERE id = ? AND sender_id = ? AND status = 'pending'",
+      [requestId, req.auth.id]
+    );
+    await pool.query(
+      "UPDATE partner_requests SET status = 'rejected' WHERE id = ? AND sender_id = ? AND status = 'pending'",
+      [requestId, req.auth.id]
+    );
+    if (rows[0]?.receiver_id) {
+      io.to(`user:${rows[0].receiver_id}`).emit('user:sync', { reason: 'request_cancelled' });
+    }
+    const user = await fetchFullUser(pool, req.auth.id);
+    return res.json({ user });
+  } catch (err) {
+    console.error('Cancel partner request error:', err);
+    return res.status(500).json({ error: 'Server error cancelling request.' });
+  }
+});
+
+app.post('/api/profile/unlink-partner', requireAuth, async (req, res) => {
+  try {
+    const pool = getPool();
+    const [[me]] = await pool.query('SELECT partner_id FROM users WHERE id = ?', [req.auth.id]);
+    if (me?.partner_id) {
+      await pool.query('UPDATE users SET partner_id = NULL WHERE id = ?', [me.partner_id]);
+    }
+    await pool.query('UPDATE users SET partner_id = NULL WHERE id = ?', [req.auth.id]);
+    if (me?.partner_id) {
+      io.to(`user:${me.partner_id}`).emit('user:sync', { reason: 'partner_unlinked' });
+    }
+    const user = await fetchFullUser(pool, req.auth.id);
+    return res.json({ user });
+  } catch (err) {
+    console.error('Unlink partner error:', err);
+    return res.status(500).json({ error: 'Server error unlinking partner.' });
+  }
+});
+
+app.get('/api/memories', requireAuth, async (req, res) => {
+  try {
+    const pool = getPool();
+    const [[userRow]] = await pool.query(
+      'SELECT dates_played, streak FROM users WHERE id = ?',
+      [req.auth.id]
+    );
+    const [memories] = await pool.query(
+      'SELECT id, badge, prompt_text AS text, partner_name AS partnerName, created_at AS createdAt FROM memories WHERE user_id = ? ORDER BY created_at DESC',
+      [req.auth.id]
+    );
+    return res.json({
+      stats: {
+        datesPlayed: userRow?.dates_played ?? 0,
+        streak: userRow?.streak ?? 1,
+        memoriesCount: memories.length,
+      },
+      memories,
+    });
+  } catch (err) {
+    console.error('Get memories error:', err);
+    return res.status(500).json({ error: 'Server error loading memories' });
+  }
+});
+
+app.post('/api/memories', requireAuth, async (req, res) => {
+  try {
+    const badge = String(req.body.badge || 'MEMORY').slice(0, 50);
+    const text = String(req.body.text || '').trim();
+    const partnerName = String(req.body.partnerName || 'Partner').slice(0, 60);
+    if (!text) {
+      return res.status(400).json({ error: 'Memory text is required' });
+    }
+    const pool = getPool();
+    const [result] = await pool.query(
+      'INSERT INTO memories (user_id, badge, prompt_text, partner_name) VALUES (?, ?, ?, ?)',
+      [req.auth.id, badge, text, partnerName]
+    );
+    return res.status(201).json({
+      memory: {
+        id: result.insertId,
+        badge,
+        text,
+        partnerName,
+        createdAt: new Date().toISOString(),
+      },
+    });
+  } catch (err) {
+    console.error('Save memory error:', err);
+    return res.status(500).json({ error: 'Server error saving memory' });
+  }
+});
+
+app.delete('/api/memories/:id', requireAuth, async (req, res) => {
+  try {
+    const pool = getPool();
+    await pool.query('DELETE FROM memories WHERE id = ? AND user_id = ?', [
+      Number(req.params.id),
+      req.auth.id,
+    ]);
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error('Delete memory error:', err);
+    return res.status(500).json({ error: 'Server error deleting memory' });
+  }
+});
+
+app.post('/api/profile/complete-date', requireAuth, async (req, res) => {
+  try {
+    const pool = getPool();
+    const [[me]] = await pool.query(
+      'SELECT id, partner_id, streak, last_played_date FROM users WHERE id = ?',
+      [req.auth.id]
+    );
+
+    const today = getTodayDateStr();
+    const lastStr = formatDateOnly(me?.last_played_date);
+    const diff = diffDaysBetween(lastStr, today);
+
+    let newStreak = Number(me?.streak || 0);
+    if (diff === 0) {
+      // Already played today; keep current streak (at least 1)
+      newStreak = Math.max(1, newStreak);
+    } else if (diff === 1 || diff === 2) {
+      // Played yesterday OR saved during 1-day grace warning!
+      newStreak = newStreak + 1;
+    } else {
+      // First time or missed 2+ days -> start fresh streak = 1
+      newStreak = 1;
+    }
+
+    const ids = me?.partner_id ? [req.auth.id, me.partner_id] : [req.auth.id];
+    const placeholders = ids.map(() => '?').join(', ');
+
+    await pool.query('UPDATE users SET dates_played = dates_played + 1 WHERE id = ?', [
+      req.auth.id,
+    ]);
+    await pool.query(
+      `UPDATE users SET streak = ?, last_played_date = ? WHERE id IN (${placeholders})`,
+      [newStreak, today, ...ids]
+    );
+
+    if (me?.partner_id) {
+      io.to(`user:${me.partner_id}`).emit('user:sync', { reason: 'streak_updated' });
+    }
+
+    const [[userRow]] = await pool.query(
+      'SELECT dates_played, streak FROM users WHERE id = ?',
+      [req.auth.id]
+    );
+    return res.json({
+      datesPlayed: userRow?.dates_played ?? 1,
+      streak: userRow?.streak ?? newStreak,
+    });
+  } catch (err) {
+    console.error('Complete date error:', err);
+    return res.status(500).json({ error: 'Server error updating date count' });
+  }
+});
+
+app.patch('/api/profile/milestones', requireAuth, async (req, res) => {
+  try {
+    const anniversaryDate = req.body.anniversaryDate ? String(req.body.anniversaryDate).slice(0, 10) : null;
+    const nextMeetDate = req.body.nextMeetDate ? String(req.body.nextMeetDate).slice(0, 10) : null;
+    const nextMeetCity = String(req.body.nextMeetCity || '').trim().slice(0, 80) || null;
+
+    const pool = getPool();
+    const [[me]] = await pool.query('SELECT partner_id FROM users WHERE id = ?', [req.auth.id]);
+    const ids = me?.partner_id ? [req.auth.id, me.partner_id] : [req.auth.id];
+    const placeholders = ids.map(() => '?').join(', ');
+
+    await pool.query(
+      `UPDATE users SET anniversary_date = ?, next_meet_date = ?, next_meet_city = ? WHERE id IN (${placeholders})`,
+      [anniversaryDate, nextMeetDate, nextMeetCity, ...ids]
+    );
+
+    if (me?.partner_id) {
+      io.to(`user:${me.partner_id}`).emit('user:sync', { reason: 'milestones_updated' });
+    }
+
+    const user = await fetchFullUser(pool, req.auth.id);
+    return res.json({ user });
+  } catch (err) {
+    console.error('Milestones update error:', err);
+    return res.status(500).json({ error: 'Server error saving milestones.' });
+  }
+});
+
+app.get('/api/custom-cards', requireAuth, async (req, res) => {
+  try {
+    const pool = getPool();
+    const [[me]] = await pool.query('SELECT partner_id FROM users WHERE id = ?', [req.auth.id]);
+    const ids = me?.partner_id ? [req.auth.id, me.partner_id] : [req.auth.id];
+    const placeholders = ids.map(() => '?').join(', ');
+    const [cards] = await pool.query(
+      `SELECT cc.id, cc.user_id AS userId, cc.card_type AS cardType, cc.prompt_text AS text, u.name AS authorName, cc.created_at AS createdAt
+       FROM custom_cards cc
+       JOIN users u ON u.id = cc.user_id
+       WHERE cc.user_id IN (${placeholders})
+       ORDER BY cc.created_at DESC`,
+      ids
+    );
+    return res.json({ cards });
+  } catch (err) {
+    console.error('Get custom cards error:', err);
+    return res.status(500).json({ error: 'Server error loading custom deck' });
+  }
+});
+
+app.post('/api/custom-cards', requireAuth, async (req, res) => {
+  try {
+    const cardType = req.body.cardType === 'dare' ? 'dare' : 'talk';
+    const text = String(req.body.text || '').trim();
+    if (text.length < 3 || text.length > 240) {
+      return res.status(400).json({ error: 'Card text must be between 3 and 240 characters.' });
+    }
+    const pool = getPool();
+    const [result] = await pool.query(
+      'INSERT INTO custom_cards (user_id, card_type, prompt_text) VALUES (?, ?, ?)',
+      [req.auth.id, cardType, text]
+    );
+    const [[me]] = await pool.query('SELECT name, partner_id FROM users WHERE id = ?', [req.auth.id]);
+    if (me?.partner_id) {
+      io.to(`user:${me.partner_id}`).emit('user:sync', { reason: 'custom_card_added' });
+    }
+    return res.status(201).json({
+      card: {
+        id: result.insertId,
+        userId: req.auth.id,
+        cardType,
+        text,
+        authorName: me?.name || 'You',
+        createdAt: new Date().toISOString(),
+      },
+    });
+  } catch (err) {
+    console.error('Save custom card error:', err);
+    return res.status(500).json({ error: 'Server error saving custom card' });
+  }
+});
+
+app.delete('/api/custom-cards/:id', requireAuth, async (req, res) => {
+  try {
+    const pool = getPool();
+    await pool.query('DELETE FROM custom_cards WHERE id = ? AND user_id = ?', [
+      Number(req.params.id),
+      req.auth.id,
+    ]);
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error('Delete custom card error:', err);
+    return res.status(500).json({ error: 'Server error deleting custom card' });
+  }
+});
+
+app.get('/api/leaderboard', async (req, res) => {
+  try {
+    const pool = getPool();
+    const [rows] = await pool.query(`
+      SELECT
+        u1.id AS p1Id,
+        u1.name AS p1Name,
+        u1.avatar AS p1Avatar,
+        u1.avatar_url AS p1AvatarUrl,
+        u2.id AS p2Id,
+        u2.name AS p2Name,
+        u2.avatar AS p2Avatar,
+        u2.avatar_url AS p2AvatarUrl,
+        (u1.dates_played + u2.dates_played) AS totalDates,
+        GREATEST(u1.streak, u2.streak) AS streak,
+        (
+          SELECT COUNT(*) FROM memories m WHERE m.user_id IN (u1.id, u2.id)
+        ) AS memoriesCount
+      FROM users u1
+      JOIN users u2 ON u2.id = u1.partner_id
+      WHERE u1.partner_id IS NOT NULL AND u1.id < u2.id
+    `);
+
+    const couples = rows
+      .map((r) => {
+        const totalDates = Number(r.totalDates || 0);
+        const streak = Number(r.streak || 1);
+        const memoriesCount = Number(r.memoriesCount || 0);
+        const score = totalDates * 100 + streak * 25 + memoriesCount * 15;
+        return {
+          pairKey: `${r.p1Id}-${r.p2Id}`,
+          p1: { id: r.p1Id, name: r.p1Name, avatar: r.p1Avatar, avatarUrl: r.p1AvatarUrl || null },
+          p2: { id: r.p2Id, name: r.p2Name, avatar: r.p2Avatar, avatarUrl: r.p2AvatarUrl || null },
+          totalDates,
+          streak,
+          memoriesCount,
+          score,
+        };
+      })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 25)
+      .map((c, idx) => ({ ...c, rank: idx + 1 }));
+
+    return res.json({ couples });
+  } catch (err) {
+    console.error('Leaderboard error:', err);
+    return res.status(500).json({ error: 'Server error loading leaderboard' });
+  }
+});
+
+// Serve built React frontend (dist/) in production (e.g., cPanel Node.js App)
+const distDir = path.resolve(__dirname, '../dist');
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir));
+  app.get('/{*splat}', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/socket.io')) {
+      return next();
+    }
+    return res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
+
+initDb()
+  .then(() => {
+    httpServer.listen(PORT, () => {
+      console.log(`Date Night Board Auth & WebRTC Server listening on http://localhost:${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error('Failed to connect to MySQL:', err.message);
+    process.exit(1);
+  });

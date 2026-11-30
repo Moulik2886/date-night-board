@@ -1,0 +1,7 @@
+node_modules/
+dist/
+android/
+server/.env
+server/.env.production
+*.log
+.DS_Store

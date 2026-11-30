@@ -1,0 +1,8 @@
+{
+  "appId": "in.labourdnhdd.datenightboard",
+  "appName": "Date Night Board",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
