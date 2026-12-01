@@ -47,16 +47,18 @@ export default function App() {
   const [memories, setMemories] = useState([]);
   const [customCards, setCustomCards] = useState([]);
   const [snaps, setSnaps] = useState([]);
+  const [stories, setStories] = useState([]);
   const [profileStats, setProfileStats] = useState({ datesPlayed: 0, streak: 1 });
   const [lastGameAction, setLastGameAction] = useState(null);
 
   const loadMemories = useCallback(async (token) => {
     if (!token) return;
     try {
-      const [memRes, deckRes, snapRes] = await Promise.all([
+      const [memRes, deckRes, snapRes, storyRes] = await Promise.all([
         fetch(apiUrl('/api/memories'), { headers: { Authorization: `Bearer ${token}` } }),
         fetch(apiUrl('/api/custom-cards'), { headers: { Authorization: `Bearer ${token}` } }),
         fetch(apiUrl('/api/snaps'), { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(apiUrl('/api/stories'), { headers: { Authorization: `Bearer ${token}` } }),
       ]);
       if (memRes.ok) {
         const data = await memRes.json();
@@ -70,6 +72,10 @@ export default function App() {
       if (snapRes.ok) {
         const snapData = await snapRes.json();
         setSnaps(snapData.snaps || []);
+      }
+      if (storyRes.ok) {
+        const storyData = await storyRes.json();
+        setStories(storyData.stories || []);
       }
     } catch {
       // Ignore network errors
@@ -154,6 +160,19 @@ export default function App() {
                   });
                 } catch {
                   // Ignore notification errors in restricted webviews
+                }
+              }
+            } else if (reason === 'new_story') {
+              loadMemories(authToken);
+              showToast(`✨ ${from || 'Partner'} posted a 24h Story!`);
+              if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                try {
+                  new Notification(`✨ ${from || 'Partner'}’s Story`, {
+                    body: note || 'Tap to view before it disappears in 24h!',
+                    icon: './assets/heart-dice-logo.jpg',
+                  });
+                } catch {
+                  // Ignore
                 }
               }
             } else if (reason === 'new_snap') {
@@ -383,6 +402,50 @@ export default function App() {
       if (res.ok && data.memory) {
         setMemories((prev) => [data.memory, ...prev]);
         showToast('Saved Snap to Memory Jar! ❤️');
+        return { ok: true };
+      }
+      return { ok: false };
+    } catch {
+      return { ok: false };
+    }
+  };
+
+  const handlePostStory = async (imageData, caption) => {
+    if (isGuest || !authToken) return { ok: false };
+    try {
+      const res = await fetch(apiUrl('/api/stories'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({ imageData, caption }),
+      });
+      const data = await res.json();
+      if (res.ok && data.story) {
+        setStories((prev) => [...prev, data.story]);
+        showToast('24h Story posted! ✨');
+        return { ok: true };
+      }
+      showToast(data.error || 'Could not post story.');
+      return { ok: false };
+    } catch {
+      showToast('Server unreachable.');
+      return { ok: false };
+    }
+  };
+
+  const handleSaveStoryToMemory = async (storyId) => {
+    if (isGuest || !authToken) return { ok: false };
+    try {
+      const res = await fetch(apiUrl(`/api/stories/${storyId}/save-memory`), {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+      const data = await res.json();
+      if (res.ok && data.memory) {
+        setMemories((prev) => [data.memory, ...prev]);
+        showToast('Saved Story to Memory Jar! ❤️');
         return { ok: true };
       }
       return { ok: false };
@@ -690,6 +753,9 @@ export default function App() {
               snaps={snaps}
               onSendSnap={handleSendSnap}
               onSaveSnapToMemory={handleSaveSnapToMemory}
+              stories={stories}
+              onPostStory={handlePostStory}
+              onSaveStoryToMemory={handleSaveStoryToMemory}
               onBackToLogin={handleSignOut}
               onCreateRoom={handleCreateRoom}
               onJoinRoom={handleJoinRoom}

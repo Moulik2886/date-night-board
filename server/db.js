@@ -40,6 +40,8 @@ const PG_KEY_MAP = {
   imagedata: 'imageData',
   sendername: 'senderName',
   senderavatar: 'senderAvatar',
+  expiresat: 'expiresAt',
+  authoravatar: 'authorAvatar',
 };
 
 function normalizePgRow(row) {
@@ -134,6 +136,17 @@ async function initPostgres() {
       image_data TEXT NOT NULL,
       caption VARCHAR(140) NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS stories (
+      id SERIAL PRIMARY KEY,
+      user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      image_data TEXT NOT NULL,
+      caption VARCHAR(140) NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      expires_at TIMESTAMP NOT NULL
     )
   `);
 
@@ -247,6 +260,18 @@ export async function initDb() {
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
       FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS stories (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      user_id INT NOT NULL,
+      image_data MEDIUMTEXT NOT NULL,
+      caption VARCHAR(140) NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      expires_at TIMESTAMP NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     )
   `);
 

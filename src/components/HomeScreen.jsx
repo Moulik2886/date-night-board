@@ -1,6 +1,6 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Users, Volume2, VolumeX, X, ArrowRight, LogOut, Heart, Trophy, AlertTriangle, Flame, Music, Send, Bell, Camera } from 'lucide-react';
+import { Sparkles, Users, Volume2, VolumeX, X, ArrowRight, LogOut, Heart, Trophy, AlertTriangle, Flame, Music, Send, Bell, Camera, Plus } from 'lucide-react';
 import { AVATARS, AnimalAvatar, HeartDiceLogo } from './Avatars';
 import { resizeImageToDataUrl } from '../utils/imageResize';
 import { playPop, playChime } from '../utils/sound';
@@ -53,6 +53,9 @@ export default function HomeScreen({
   snaps = [],
   onSendSnap,
   onSaveSnapToMemory,
+  stories = [],
+  onPostStory,
+  onSaveStoryToMemory,
   onBackToLogin,
   onCreateRoom,
   onJoinRoom,
@@ -63,6 +66,13 @@ export default function HomeScreen({
   const [sendingSnap, setSendingSnap] = useState(false);
   const [viewingSnap, setViewingSnap] = useState(null);
   const [savingSnapMem, setSavingSnapMem] = useState(false);
+
+  const storyInputRef = useRef(null);
+  const [storyDraftImg, setStoryDraftImg] = useState(null);
+  const [storyCaption, setStoryCaption] = useState('');
+  const [postingStory, setPostingStory] = useState(false);
+  const [storyViewer, setStoryViewer] = useState(null); // { items: [], index: 0 }
+  const [savingStoryMem, setSavingStoryMem] = useState(false);
 
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [joinCode, setJoinCode] = useState('');
@@ -113,6 +123,49 @@ export default function HomeScreen({
     setSendingSnap(false);
     setSnapDraftImg(null);
     setSnapCaption('');
+  };
+
+  const myStories = stories.filter((s) => s.userId === authUser?.id);
+  const partnerStories = stories.filter((s) => s.userId !== authUser?.id);
+
+  // Auto-advance Instagram-style story viewer every 5s
+  useEffect(() => {
+    if (!storyViewer) return;
+    const timer = setTimeout(() => {
+      setStoryViewer((prev) => {
+        if (!prev) return null;
+        if (prev.index + 1 < prev.items.length) {
+          return { ...prev, index: prev.index + 1 };
+        }
+        return null;
+      });
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [storyViewer]);
+
+  const handleStoryFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await resizeImageToDataUrl(file, 720, 0.82);
+      setStoryDraftImg(dataUrl);
+      setStoryCaption('');
+    } catch {
+      playPop(muted, 300);
+    } finally {
+      if (storyInputRef.current) storyInputRef.current.value = '';
+    }
+  };
+
+  const handleConfirmPostStory = async (e) => {
+    e.preventDefault();
+    if (!storyDraftImg || postingStory) return;
+    setPostingStory(true);
+    playChime(muted);
+    await onPostStory?.(storyDraftImg, storyCaption.trim());
+    setPostingStory(false);
+    setStoryDraftImg(null);
+    setStoryCaption('');
   };
 
   const toggleVibe = (vibeId) => {
@@ -235,6 +288,88 @@ export default function HomeScreen({
           </button>
         </div>
       </div>
+
+      {/* 24-Hour Couple Stories Row (Instagram-style) */}
+      {!isGuest && authUser && (
+        <div className="flex items-center gap-3.5 mt-3 px-1">
+          <input
+            ref={storyInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleStoryFileChange}
+            className="hidden"
+          />
+
+          {/* Your Story */}
+          <div className="flex flex-col items-center gap-1">
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  playPop(muted, 580);
+                  if (myStories.length > 0) {
+                    setStoryViewer({ items: myStories, index: 0 });
+                  } else {
+                    storyInputRef.current?.click();
+                  }
+                }}
+                className={`w-14 h-14 rounded-full p-[2.5px] cursor-pointer ${
+                  myStories.length > 0
+                    ? 'bg-gradient-to-tr from-[#FF6B8B] via-[#FF9F68] to-[#FFD166] shadow-[0_0_16px_rgba(255,107,139,0.5)]'
+                    : 'bg-white/15'
+                }`}
+              >
+                <div className="w-full h-full rounded-full overflow-hidden bg-[#161129] p-[2px]">
+                  <AnimalAvatar id={selectedAvatar} avatarUrl={authUser.avatarUrl} size="md" />
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playPop(muted, 620);
+                  storyInputRef.current?.click();
+                }}
+                aria-label="Add 24h Story"
+                className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#FFD166] text-[#161129] flex items-center justify-center border-2 border-[#161129] shadow cursor-pointer"
+              >
+                <Plus className="w-3 h-3 stroke-[3]" />
+              </button>
+            </div>
+            <span className="text-[10px] text-white/70 font-medium">Your Story</span>
+          </div>
+
+          {/* Partner's Story */}
+          {authUser.partner && (
+            <div className="flex flex-col items-center gap-1">
+              <button
+                type="button"
+                disabled={partnerStories.length === 0}
+                onClick={() => {
+                  if (partnerStories.length === 0) return;
+                  playPop(muted, 600);
+                  setStoryViewer({ items: partnerStories, index: 0 });
+                }}
+                className={`w-14 h-14 rounded-full p-[2.5px] transition ${
+                  partnerStories.length > 0
+                    ? 'bg-gradient-to-tr from-[#FF6B8B] via-[#FF9F68] to-[#FFD166] shadow-[0_0_18px_rgba(255,209,102,0.55)] cursor-pointer'
+                    : 'bg-white/10 opacity-50 cursor-default'
+                }`}
+              >
+                <div className="w-full h-full rounded-full overflow-hidden bg-[#161129] p-[2px]">
+                  <AnimalAvatar
+                    id={authUser.partner.avatar}
+                    avatarUrl={authUser.partner.avatarUrl}
+                    size="md"
+                  />
+                </div>
+              </button>
+              <span className="text-[10px] text-white/70 font-medium truncate max-w-[60px]">
+                {authUser.partner.name}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Partner's Live Screen Note (No Widget Needed) */}
       {authUser?.latestNote && (
@@ -499,6 +634,159 @@ export default function HomeScreen({
           Join with Code
         </motion.button>
       </div>
+
+      {/* Story Composer Modal */}
+      <AnimatePresence>
+        {storyDraftImg && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-5"
+          >
+            <motion.form
+              onSubmit={handleConfirmPostStory}
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.92, opacity: 0 }}
+              className="w-full max-w-[340px] glass-card bg-[#1e1738]/95 rounded-3xl p-4 space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="font-display text-base font-bold text-white">Post 24h Story ✨</h3>
+                <button
+                  type="button"
+                  onClick={() => setStoryDraftImg(null)}
+                  className="w-7 h-7 rounded-full bg-white/8 flex items-center justify-center text-white/60 hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <img
+                src={storyDraftImg}
+                alt="Story preview"
+                className="w-full h-60 object-cover rounded-2xl border border-white/15"
+              />
+              <input
+                type="text"
+                maxLength={140}
+                autoFocus
+                value={storyCaption}
+                onChange={(e) => setStoryCaption(e.target.value)}
+                placeholder="Add a caption (disappears in 24h)..."
+                className="w-full bg-[#110c21]/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-[#FF6B8B]"
+              />
+              <button
+                type="submit"
+                disabled={postingStory}
+                className="w-full py-3 rounded-full btn-primary-glow text-[#161129] font-display font-bold text-sm cursor-pointer disabled:opacity-60"
+              >
+                {postingStory ? 'Posting...' : 'Share Story (24h) ✨'}
+              </button>
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Instagram-style 24h Story Viewer */}
+      <AnimatePresence>
+        {storyViewer && storyViewer.items[storyViewer.index] && (() => {
+          const curr = storyViewer.items[storyViewer.index];
+          const hoursLeft = Math.max(
+            1,
+            Math.ceil((new Date(curr.expiresAt).getTime() - Date.now()) / (1000 * 60 * 60))
+          );
+          return (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-black/92 backdrop-blur-md flex items-center justify-center p-4"
+            >
+              <div className="w-full max-w-[360px] glass-card bg-[#161129] rounded-3xl p-4 space-y-3 relative">
+                {/* Progress Bars */}
+                <div className="flex items-center gap-1">
+                  {storyViewer.items.map((_, i) => (
+                    <div key={i} className="h-1 flex-1 rounded-full bg-white/20 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full bg-gradient-to-r from-[#FF6B8B] to-[#FFD166] ${
+                          i < storyViewer.index
+                            ? 'w-full'
+                            : i === storyViewer.index
+                            ? 'w-full animate-pulse'
+                            : 'w-0'
+                        }`}
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                {/* Header */}
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full overflow-hidden ring-1 ring-[#FFD166]">
+                      <AnimalAvatar id={curr.authorAvatar} size="sm" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-white">{curr.authorName}</p>
+                      <p className="text-[10px] text-white/50">{hoursLeft}h left</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setStoryViewer(null)}
+                    className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-white/75 hover:text-white cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Tap left/right to navigate */}
+                <div
+                  onClick={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    const clickX = e.clientX - rect.left;
+                    if (clickX < rect.width * 0.35 && storyViewer.index > 0) {
+                      setStoryViewer((p) => ({ ...p, index: p.index - 1 }));
+                    } else if (storyViewer.index + 1 < storyViewer.items.length) {
+                      setStoryViewer((p) => ({ ...p, index: p.index + 1 }));
+                    } else {
+                      setStoryViewer(null);
+                    }
+                  }}
+                  className="relative cursor-pointer"
+                >
+                  <img
+                    src={curr.imageData}
+                    alt={curr.caption || 'Story'}
+                    className="w-full h-80 object-cover rounded-2xl border border-white/15"
+                  />
+                </div>
+
+                {curr.caption && (
+                  <p className="text-sm font-medium text-white text-center px-2">
+                    {curr.caption}
+                  </p>
+                )}
+
+                <button
+                  type="button"
+                  disabled={savingStoryMem}
+                  onClick={async () => {
+                    setSavingStoryMem(true);
+                    const res = await onSaveStoryToMemory?.(curr.id);
+                    setSavingStoryMem(false);
+                    if (res?.ok) playChime(muted);
+                  }}
+                  className="w-full py-2.5 rounded-full glass-pill text-xs font-semibold text-[#FF9EBB] flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Heart className="w-3.5 h-3.5 fill-current" />
+                  <span>{savingStoryMem ? 'Saving...' : 'Save to Memory Jar ❤️'}</span>
+                </button>
+              </div>
+            </motion.div>
+          );
+        })()}
+      </AnimatePresence>
 
       {/* Snap Composer Modal */}
       <AnimatePresence>

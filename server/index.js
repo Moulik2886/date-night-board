@@ -724,6 +724,105 @@ app.post('/api/profile/complete-date', requireAuth, async (req, res) => {
   }
 });
 
+app.get('/api/stories', requireAuth, async (req, res) => {
+  try {
+    const pool = getPool();
+    const [[me]] = await pool.query('SELECT partner_id FROM users WHERE id = ?', [req.auth.id]);
+    const ids = me?.partner_id ? [req.auth.id, me.partner_id] : [req.auth.id];
+    const placeholders = ids.map(() => '?').join(', ');
+
+    const [stories] = await pool.query(
+      `SELECT st.id, st.user_id AS userId, st.image_data AS imageData, st.caption, st.created_at AS createdAt, st.expires_at AS expiresAt, u.name AS authorName, u.avatar AS authorAvatar
+       FROM stories st
+       JOIN users u ON u.id = st.user_id
+       WHERE st.user_id IN (${placeholders}) AND st.expires_at > CURRENT_TIMESTAMP
+       ORDER BY st.created_at ASC`,
+      ids
+    );
+    return res.json({ stories });
+  } catch (err) {
+    console.error('Get stories error:', err);
+    return res.status(500).json({ error: 'Server error loading stories.' });
+  }
+});
+
+app.post('/api/stories', requireAuth, async (req, res) => {
+  try {
+    const imageData = req.body.imageData;
+    const caption = String(req.body.caption || '').trim().slice(0, 140) || '';
+    if (typeof imageData !== 'string' || !imageData.startsWith('data:image/') || imageData.length > 3_000_000) {
+      return res.status(400).json({ error: 'Invalid story image.' });
+    }
+
+    const pool = getPool();
+    const [[me]] = await pool.query('SELECT name, avatar, partner_id FROM users WHERE id = ?', [
+      req.auth.id,
+    ]);
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+    const [result] = await pool.query(
+      'INSERT INTO stories (user_id, image_data, caption, expires_at) VALUES (?, ?, ?, ?)',
+      [req.auth.id, imageData, caption, expiresAt]
+    );
+
+    if (me?.partner_id) {
+      io.to(`user:${me.partner_id}`).emit('user:sync', {
+        reason: 'new_story',
+        from: me.name,
+        note: caption || 'Posted a 24h story!',
+      });
+    }
+
+    return res.status(201).json({
+      story: {
+        id: result.insertId,
+        userId: req.auth.id,
+        imageData,
+        caption,
+        authorName: me?.name || 'You',
+        authorAvatar: me?.avatar || 'bear',
+        createdAt: new Date().toISOString(),
+        expiresAt: expiresAt.toISOString(),
+      },
+    });
+  } catch (err) {
+    console.error('Post story error:', err);
+    return res.status(500).json({ error: 'Server error posting story.' });
+  }
+});
+
+app.post('/api/stories/:id/save-memory', requireAuth, async (req, res) => {
+  try {
+    const storyId = Number(req.params.id);
+    const pool = getPool();
+    const [rows] = await pool.query(
+      'SELECT st.id, st.image_data, st.caption, u.name AS authorName FROM stories st JOIN users u ON u.id = st.user_id WHERE st.id = ?',
+      [storyId]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Story not found or expired.' });
+    }
+    const st = rows[0];
+    const [result] = await pool.query(
+      'INSERT INTO memories (user_id, badge, prompt_text, partner_name, image_data) VALUES (?, ?, ?, ?, ?)',
+      [req.auth.id, '24H STORY ✨', st.caption || '24h Story Moment', st.authorName, st.image_data]
+    );
+    return res.status(201).json({
+      memory: {
+        id: result.insertId,
+        badge: '24H STORY ✨',
+        text: st.caption || '24h Story Moment',
+        partnerName: st.authorName,
+        imageData: st.image_data,
+        createdAt: new Date().toISOString(),
+      },
+    });
+  } catch (err) {
+    console.error('Save story memory error:', err);
+    return res.status(500).json({ error: 'Server error saving story.' });
+  }
+});
+
 app.get('/api/snaps', requireAuth, async (req, res) => {
   try {
     const pool = getPool();
