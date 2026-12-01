@@ -239,16 +239,16 @@ export default function GameBoard({
 
   const spawnFloatingEmoji = (emoji = '❤️') => {
     playPop(muted, 660);
-    const batch = Array.from({ length: 5 }, (_, i) => ({
+    const batch = Array.from({ length: 7 }, (_, i) => ({
       id: Date.now() + i + Math.random(),
       emoji,
-      x: 15 + Math.random() * 70,
-      delay: i * 0.08,
+      x: 12 + Math.random() * 76,
+      delay: i * 0.06,
     }));
     setFloatingHearts((prev) => [...prev, ...batch]);
     setTimeout(() => {
       setFloatingHearts((prev) => prev.filter((h) => !batch.some((b) => b.id === h.id)));
-    }, 1800);
+    }, 1900);
   };
 
   // Build deterministic event payload on the rolling player's client, then broadcast to both
@@ -1001,7 +1001,7 @@ export default function GameBoard({
       {/* Quick Emoji Reactions Bar */}
       <div className="flex items-center justify-between gap-1.5 mb-2">
         <div className="flex items-center gap-1.5 glass-pill px-2.5 py-1 rounded-full">
-          {['❤️', '😘', '😂', '🔥', '🥺'].map((em) => (
+          {['❤️', '😘', '😂', '🔥', '🎉', '🥺'].map((em) => (
             <motion.button
               key={em}
               whileTap={{ scale: 1.35 }}
