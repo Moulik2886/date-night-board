@@ -102,6 +102,14 @@ async function initPostgres() {
     )
   `);
 
+  for (const colSql of [
+    'ALTER TABLE users ADD COLUMN IF NOT EXISTS latest_note TEXT NULL',
+    'ALTER TABLE users ADD COLUMN IF NOT EXISTS latest_note_from VARCHAR(60) NULL',
+    'ALTER TABLE users ADD COLUMN IF NOT EXISTS latest_note_at TIMESTAMP NULL',
+  ]) {
+    await pool.query(colSql);
+  }
+
   await pool.query(`
     CREATE TABLE IF NOT EXISTS memories (
       id SERIAL PRIMARY KEY,
