@@ -112,13 +112,13 @@ function DiceFace({ value, rolling }) {
     <motion.div
       animate={
         rolling
-          ? { rotate: [0, 120, 240, 360], scale: [1, 1.2, 0.92, 1.18, 1], y: [0, -6, 0, -4, 0] }
-          : { scale: [1.18, 1], rotate: [12, 0] }
+          ? { rotate: 360, scale: 1.08 }
+          : { rotate: 0, scale: 1 }
       }
       transition={
         rolling
-          ? { duration: 0.42, repeat: Infinity, ease: 'easeInOut' }
-          : { type: 'spring', stiffness: 420, damping: 16 }
+          ? { duration: 0.48, ease: 'easeInOut' }
+          : { type: 'spring', stiffness: 380, damping: 20 }
       }
       className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FFF9EB] to-[#E9CE99] border border-white/80 shadow-md relative shrink-0"
     >
@@ -215,6 +215,16 @@ export default function GameBoard({
 
   const positionsRef = useRef(positions);
   positionsRef.current = positions;
+  const rollTimersRef = useRef({ timeout: null, interval: null, postTimeout: null });
+
+  const clearRollTimers = () => {
+    if (rollTimersRef.current.timeout) clearTimeout(rollTimersRef.current.timeout);
+    if (rollTimersRef.current.interval) clearInterval(rollTimersRef.current.interval);
+    if (rollTimersRef.current.postTimeout) clearTimeout(rollTimersRef.current.postTimeout);
+    rollTimersRef.current = { timeout: null, interval: null, postTimeout: null };
+  };
+
+  useEffect(() => () => clearRollTimers(), []);
 
   const visualRows = useMemo(() => getVisualRows(), []);
   const isLocalSpeaking = useVoiceActivity(roomCall?.localStream, roomCall?.micEnabled);
@@ -369,10 +379,11 @@ export default function GameBoard({
   };
 
   const animateRollAndMove = (activeTurn, rolled, targetPos, eventPayload) => {
+    clearRollTimers();
     playPop(muted, 460);
     setIsRolling(true);
 
-    setTimeout(() => {
+    rollTimersRef.current.timeout = setTimeout(() => {
       setIsRolling(false);
       setDiceValue(rolled);
       setIsHopping(true);
@@ -386,17 +397,18 @@ export default function GameBoard({
         return;
       }
 
-      const hopTimer = setInterval(() => {
+      rollTimersRef.current.interval = setInterval(() => {
         step += 1;
         playPop(muted, 540 + step * 12);
         setPositions((prev) => ({ ...prev, [activeTurn]: step }));
         if (step >= targetPos) {
-          clearInterval(hopTimer);
+          clearInterval(rollTimersRef.current.interval);
+          rollTimersRef.current.interval = null;
           setIsHopping(false);
-          setTimeout(() => applyEvent(eventPayload), 220);
+          rollTimersRef.current.postTimeout = setTimeout(() => applyEvent(eventPayload), 220);
         }
       }, 190);
-    }, 520);
+    }, 480);
   };
 
   // Handle incoming Socket.IO game actions for synchronized 2-player gameplay
@@ -935,25 +947,16 @@ export default function GameBoard({
               const p1Here = positions.p1 === tile.id;
               const p2Here = positions.p2 === tile.id;
               const activeHere = (turn === 'p1' && p1Here) || (turn === 'p2' && p2Here);
-              const isFinish = tile.type === 'finish';
 
               return (
-                <motion.div
+                <div
                   key={tile.id}
-                  animate={
-                    activeHere && isHopping
-                      ? { scale: [1, 1.12, 1], boxShadow: '0 0 22px rgba(255,255,255,0.6)' }
-                      : isFinish
-                      ? { scale: [1, 1.04, 1] }
-                      : { scale: 1 }
-                  }
-                  transition={
-                    isFinish && !isHopping
-                      ? { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
-                      : { duration: 0.22 }
-                  }
-                  className={`relative h-13 rounded-2xl bg-gradient-to-br ${style.bg} border flex items-center justify-center transition-transform ${
-                    activeHere ? 'ring-2 ring-white/80' : ''
+                  className={`relative h-13 rounded-2xl bg-gradient-to-br ${style.bg} border flex items-center justify-center transition-all duration-200 ${
+                    activeHere
+                      ? isHopping
+                        ? 'scale-105 ring-2 ring-white shadow-[0_0_20px_rgba(255,255,255,0.55)]'
+                        : 'ring-2 ring-white/80'
+                      : ''
                   }`}
                 >
                   <span className="absolute top-1 left-1.5 text-[9px] font-bold text-black/45">
@@ -966,19 +969,10 @@ export default function GameBoard({
                     <div className="absolute inset-0 flex items-center justify-center gap-0.5 pointer-events-none">
                       {p1Here && (
                         <motion.div
-                          layoutId="token-p1"
-                          animate={
-                            isHopping && turn === 'p1'
-                              ? { y: [0, -10, 0], scale: [1, 1.18, 1] }
-                              : turn === 'p1'
-                              ? { y: [0, -3, 0] }
-                              : { y: 0 }
-                          }
-                          transition={
-                            isHopping && turn === 'p1'
-                              ? { duration: 0.18 }
-                              : { duration: 1.6, repeat: Infinity, ease: 'easeInOut' }
-                          }
+                          key={`p1-${tile.id}`}
+                          initial={{ scale: 0.65, y: -10 }}
+                          animate={{ scale: 1, y: 0 }}
+                          transition={{ type: 'spring', stiffness: 440, damping: 22 }}
                           className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-white shadow-[0_4px_14px_rgba(0,0,0,0.6)] bg-[#1c1635]"
                         >
                           <AnimalAvatar id={p1Info.avatar} avatarUrl={p1Info.avatarUrl} size="sm" />
@@ -986,19 +980,10 @@ export default function GameBoard({
                       )}
                       {p2Here && (
                         <motion.div
-                          layoutId="token-p2"
-                          animate={
-                            isHopping && turn === 'p2'
-                              ? { y: [0, -10, 0], scale: [1, 1.18, 1] }
-                              : turn === 'p2'
-                              ? { y: [0, -3, 0] }
-                              : { y: 0 }
-                          }
-                          transition={
-                            isHopping && turn === 'p2'
-                              ? { duration: 0.18 }
-                              : { duration: 1.6, repeat: Infinity, ease: 'easeInOut' }
-                          }
+                          key={`p2-${tile.id}`}
+                          initial={{ scale: 0.65, y: -10 }}
+                          animate={{ scale: 1, y: 0 }}
+                          transition={{ type: 'spring', stiffness: 440, damping: 22 }}
                           className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-[#FFD166] shadow-[0_4px_14px_rgba(0,0,0,0.6)] bg-[#1c1635]"
                         >
                           <AnimalAvatar id={p2Info.avatar} avatarUrl={p2Info.avatarUrl} size="sm" />
@@ -1006,7 +991,7 @@ export default function GameBoard({
                       )}
                     </div>
                   )}
-                </motion.div>
+                </div>
               );
             })}
           </div>
@@ -1106,10 +1091,10 @@ export default function GameBoard({
             className="fixed inset-0 z-50 bg-[#0d081a]/75 backdrop-blur-md flex items-center justify-center p-5"
           >
             <motion.div
-              initial={{ scale: 0.78, rotateY: 90, opacity: 0 }}
-              animate={{ scale: 1, rotateY: 0, opacity: 1 }}
-              exit={{ scale: 0.85, rotateY: -45, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+              initial={{ scale: 0.9, y: 18, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.92, y: 10, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 24 }}
               className="w-full max-w-[330px] glass-card rounded-[32px] p-6 text-center shadow-[0_24px_60px_rgba(0,0,0,0.75)]"
             >
               <div className="flex items-center justify-center gap-2">

@@ -37,10 +37,12 @@ export function useRoomCall({
   const onJoinErrorRef = useRef(onJoinError);
   const onSecretCardsSyncRef = useRef(onSecretCardsSync);
   const onGameActionRef = useRef(onGameAction);
+  const joinInfoRef = useRef({ playerName, avatar, userId, allowedPartnerId });
   onRemoteStartRef.current = onRemoteStart;
   onJoinErrorRef.current = onJoinError;
   onSecretCardsSyncRef.current = onSecretCardsSync;
   onGameActionRef.current = onGameAction;
+  joinInfoRef.current = { playerName, avatar, userId, allowedPartnerId };
 
   const createPeerConnection = useCallback((socket, code, stream) => {
     if (pcRef.current) {
@@ -126,13 +128,14 @@ export function useRoomCall({
       localStreamRef.current = stream;
       setLocalStream(stream);
 
+      const info = joinInfoRef.current;
       socket.emit('room:join', {
         roomCode,
         mode: roomMode || 'create',
-        name: playerName || 'Leo',
-        avatar: avatar || 'bear',
-        userId: userId || null,
-        allowedPartnerId: allowedPartnerId || null,
+        name: info.playerName || 'Leo',
+        avatar: info.avatar || 'bear',
+        userId: info.userId || null,
+        allowedPartnerId: info.allowedPartnerId || null,
       });
     };
 
@@ -215,7 +218,7 @@ export function useRoomCall({
       setRemoteStream(null);
       setRoomPlayers([]);
     };
-  }, [active, roomCode, roomMode, playerName, avatar, userId, allowedPartnerId, defaultMediaOff, createPeerConnection]);
+  }, [active, roomCode, roomMode, defaultMediaOff, createPeerConnection]);
 
   const toggleMic = useCallback(() => {
     const stream = localStreamRef.current;
