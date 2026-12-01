@@ -12,6 +12,7 @@ export default function LoginScreen({
   onGoToRegister,
   onGuestPlay,
   onNotify,
+  onOpenLegal,
 }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -201,6 +202,32 @@ export default function LoginScreen({
         >
           Play as Guest
         </motion.button>
+
+        <div className="flex items-center justify-center gap-3 text-[11px] text-white/45 pt-1">
+          <button
+            type="button"
+            onClick={() => onOpenLegal?.('privacy')}
+            className="hover:text-white/80 underline cursor-pointer"
+          >
+            Privacy Policy
+          </button>
+          <span>•</span>
+          <button
+            type="button"
+            onClick={() => onOpenLegal?.('terms')}
+            className="hover:text-white/80 underline cursor-pointer"
+          >
+            Terms (18+)
+          </button>
+          <span>•</span>
+          <button
+            type="button"
+            onClick={() => onOpenLegal?.('support')}
+            className="hover:text-white/80 underline cursor-pointer"
+          >
+            Support
+          </button>
+        </div>
       </div>
     </motion.div>
   );

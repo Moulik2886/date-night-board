@@ -15,6 +15,7 @@ import {
   CalendarHeart,
   Pencil,
   Camera,
+  Shield,
 } from 'lucide-react';
 import { AnimalAvatar } from './Avatars';
 import { resizeImageToDataUrl } from '../utils/imageResize';
@@ -49,6 +50,7 @@ export default function ProfileMemoryScreen({
   onSaveMilestones,
   onUploadAvatar,
   onSavePreferences,
+  onOpenLegal,
   onBack,
   onStartNewDate,
 }) {
@@ -787,6 +789,19 @@ export default function ProfileMemoryScreen({
           </div>
         )}
       </div>
+
+      {/* Legal, Support & Delete Account */}
+      <button
+        type="button"
+        onClick={() => {
+          playPop(muted, 520);
+          onOpenLegal?.('privacy');
+        }}
+        className="w-full py-2.5 px-4 rounded-2xl glass-pill text-xs font-semibold text-white/75 hover:text-white flex items-center justify-center gap-2 mt-3 cursor-pointer"
+      >
+        <Shield className="w-3.5 h-3.5 text-[#64DFDF]" />
+        <span>Privacy, Terms (18+), Support &amp; Delete Account</span>
+      </button>
 
       {/* Bottom CTA */}
       <motion.button

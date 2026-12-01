@@ -7,6 +7,7 @@ import HomeScreen from './components/HomeScreen';
 import RoomLobby from './components/RoomLobby';
 import GameBoard from './components/GameBoard';
 import ProfileMemoryScreen from './components/ProfileMemoryScreen';
+import LegalSupportModal from './components/LegalSupportModal';
 import LeaderboardScreen from './components/LeaderboardScreen';
 import { useRoomCall } from './hooks/useRoomCall';
 import { apiUrl, createAppSocket } from './utils/api';
@@ -514,6 +515,21 @@ export default function App() {
     setScreen('login');
   };
 
+  const [legalModal, setLegalModal] = useState({ open: false, tab: 'privacy' });
+
+  const handleDeleteAccount = async () => {
+    if (!authToken) return false;
+    const res = await fetch(apiUrl('/api/auth/account'), {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${authToken}` },
+    });
+    if (!res.ok) return false;
+    setLegalModal({ open: false, tab: 'privacy' });
+    handleSignOut();
+    showToast('Account & all data permanently deleted.');
+    return true;
+  };
+
   const syncProfileIfSignedIn = async () => {
     if (isGuest || !authToken) return;
     try {
@@ -827,6 +843,7 @@ export default function App() {
                 setScreen('home');
               }}
               onNotify={showToast}
+              onOpenLegal={(tab) => setLegalModal({ open: true, tab })}
             />
           )}
 
@@ -837,6 +854,7 @@ export default function App() {
               setMuted={setMuted}
               onRegisterSuccess={handleAuthSuccess}
               onGoToLogin={() => setScreen('login')}
+              onOpenLegal={(tab) => setLegalModal({ open: true, tab })}
             />
           )}
 
@@ -910,6 +928,7 @@ export default function App() {
               onSaveMilestones={handleSaveMilestones}
               onUploadAvatar={handleUploadAvatar}
               onSavePreferences={handleSavePreferences}
+              onOpenLegal={(tab) => setLegalModal({ open: true, tab })}
               onBack={() => setScreen('home')}
               onStartNewDate={() => setScreen('home')}
             />
@@ -978,6 +997,15 @@ export default function App() {
             />
           )}
         </AnimatePresence>
+
+        {/* Legal, Safety, Support & Delete Account Modal */}
+        <LegalSupportModal
+          open={legalModal.open}
+          initialTab={legalModal.tab}
+          canDeleteAccount={Boolean(!isGuest && authToken && authUser)}
+          onClose={() => setLegalModal((prev) => ({ ...prev, open: false }))}
+          onDeleteAccount={handleDeleteAccount}
+        />
 
         {/* Toast Notification */}
         <AnimatePresence>

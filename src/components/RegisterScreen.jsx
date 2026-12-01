@@ -10,12 +10,14 @@ export default function RegisterScreen({
   setMuted,
   onRegisterSuccess,
   onGoToLogin,
+  onOpenLegal,
 }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [avatar, setAvatar] = useState('bear');
+  const [agreedLegal, setAgreedLegal] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -42,6 +44,11 @@ export default function RegisterScreen({
     }
     if (password !== confirmPassword) {
       setError('Passwords do not match.');
+      playPop(muted, 300);
+      return;
+    }
+    if (!agreedLegal) {
+      setError('Please confirm you are 18+ and accept the Terms & Privacy Policy.');
       playPop(muted, 300);
       return;
     }
@@ -238,6 +245,38 @@ export default function RegisterScreen({
               })}
             </div>
           </div>
+
+          {/* 18+ & Legal Confirmation */}
+          <label className="flex items-start gap-2.5 px-1 pt-1 text-[11px] text-white/75 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={agreedLegal}
+              onChange={(e) => {
+                setError('');
+                setAgreedLegal(e.target.checked);
+              }}
+              className="mt-0.5 accent-[#FF6B8B] w-3.5 h-3.5 rounded cursor-pointer shrink-0"
+            />
+            <span className="leading-snug">
+              I confirm I am <strong className="text-[#FFD166]">18+</strong> and agree to the{' '}
+              <button
+                type="button"
+                onClick={() => onOpenLegal?.('terms')}
+                className="text-[#FF9EBB] underline cursor-pointer"
+              >
+                Terms
+              </button>{' '}
+              &amp;{' '}
+              <button
+                type="button"
+                onClick={() => onOpenLegal?.('privacy')}
+                className="text-[#64DFDF] underline cursor-pointer"
+              >
+                Privacy Policy
+              </button>
+              .
+            </span>
+          </label>
 
           {error && (
             <p className="text-xs text-[#FF6B8B] text-center pt-1">{error}</p>

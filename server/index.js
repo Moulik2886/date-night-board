@@ -593,6 +593,122 @@ app.patch('/api/auth/profile', requireAuth, async (req, res) => {
   }
 });
 
+app.delete('/api/auth/account', requireAuth, async (req, res) => {
+  try {
+    const pool = getPool();
+    const userId = req.auth.id;
+    const [rows] = await pool.query('SELECT partner_id FROM users WHERE id = ?', [userId]);
+    const partnerId = rows?.[0]?.partner_id || null;
+
+    await pool.query('UPDATE users SET partner_id = NULL WHERE partner_id = ?', [userId]);
+    await pool.query('DELETE FROM partner_requests WHERE sender_id = ? OR receiver_id = ?', [userId, userId]);
+    await pool.query('DELETE FROM user_blocks WHERE blocker_id = ? OR blocked_id = ?', [userId, userId]);
+    await pool.query('DELETE FROM memories WHERE user_id = ?', [userId]);
+    await pool.query('DELETE FROM snaps WHERE sender_id = ? OR receiver_id = ?', [userId, userId]);
+    await pool.query('DELETE FROM stories WHERE user_id = ?', [userId]);
+    await pool.query('DELETE FROM custom_cards WHERE user_id = ?', [userId]);
+    await pool.query('DELETE FROM users WHERE id = ?', [userId]);
+
+    if (partnerId) {
+      io.to(`user:${partnerId}`).emit('user:sync', { reason: 'partner_deleted' });
+    }
+    return res.json({ ok: true, message: 'Account and associated data permanently deleted.' });
+  } catch (err) {
+    console.error('Delete account error:', err);
+    return res.status(500).json({ error: 'Failed to delete account' });
+  }
+});
+
+const renderLegalHtml = (title, bodyHtml) => `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>${title} — Date Night Board</title>
+  <style>
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#120d24;color:#f4f0ff;line-height:1.65;padding:32px 18px}
+    .wrap{max-width:740px;margin:0 auto;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:28px}
+    h1{margin-top:0;color:#FFD166;font-size:1.75rem}
+    h2{color:#FF9EBB;font-size:1.1rem;margin-top:1.5rem}
+    a{color:#64DFDF}
+    .nav{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px;font-size:0.9rem}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="nav">
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms & Guidelines</a>
+      <a href="/support">Support</a>
+      <a href="/delete-account">Delete Account</a>
+    </div>
+    ${bodyHtml}
+    <p style="margin-top:28px;font-size:0.85rem;color:#b8b0d0">Last updated: December 2026 • Date Night Board</p>
+  </div>
+</body>
+</html>`;
+
+app.get('/privacy', (_req, res) => {
+  res.type('html').send(renderLegalHtml('Privacy Policy', `
+    <h1>Privacy Policy</h1>
+    <p>Date Night Board ("we", "our", or "us") respects your privacy. This policy explains how we handle your information when you use our mobile and web app.</p>
+    <h2>1. Information We Collect</h2>
+    <ul>
+      <li><strong>Account Info:</strong> Name, email address, encrypted password hash, gender preference, and selected or uploaded avatar.</li>
+      <li><strong>User Content:</strong> Memories, custom cards, snaps, stories (auto-expiring after 24 hours), and in-game chat messages you choose to share.</li>
+      <li><strong>Camera & Microphone:</strong> Used only when you actively join a live voice/video call or capture a snap/story. Calls are peer-to-peer via WebRTC.</li>
+    </ul>
+    <h2>2. How We Use Information</h2>
+    <p>We use your data strictly to provide couple gameplay, partner linking, Blind Vibe Matchmaking, live audio/video calls, and safety moderation (blocking/reporting).</p>
+    <h2>3. Data Retention & Deletion</h2>
+    <p>You can permanently delete your account and all associated data anytime inside the app under <strong>Profile → Legal, Safety & Account → Delete My Account</strong>, or by following <a href="/delete-account">/delete-account</a>.</p>
+    <h2>4. Contact</h2>
+    <p>Questions? Email <a href="mailto:support@labourdnhdd.in">support@labourdnhdd.in</a>.</p>
+  `));
+});
+
+app.get('/terms', (_req, res) => {
+  res.type('html').send(renderLegalHtml('Terms of Service & Community Guidelines', `
+    <h1>Terms of Service & Community Guidelines</h1>
+    <h2>1. 18+ Age Requirement</h2>
+    <p>You must be at least 18 years old to create an account or use Blind Vibe Match / 1v1 rooms on Date Night Board.</p>
+    <h2>2. Zero-Tolerance Safety Rules</h2>
+    <ul>
+      <li>No harassment, hate speech, threats, non-consensual sexual content, or nudity.</li>
+      <li>No impersonation, spam, or solicitation.</li>
+      <li>Users can block & report any participant instantly. Repeatedly blocked profiles are flagged and may be suspended.</li>
+    </ul>
+    <h2>3. Termination</h2>
+    <p>We reserve the right to suspend accounts that violate these community guidelines.</p>
+  `));
+});
+
+app.get('/support', (_req, res) => {
+  res.type('html').send(renderLegalHtml('Help & Support', `
+    <h1>Help & Support</h1>
+    <p>Need help with your account, partner linking, audio/video calls, or reporting a safety issue?</p>
+    <ul>
+      <li><strong>Support Email:</strong> <a href="mailto:support@labourdnhdd.in">support@labourdnhdd.in</a></li>
+      <li><strong>Safety Reports:</strong> Use the in-game <strong>Block & Report</strong> button during any Blind Match or email us with details.</li>
+      <li><strong>Response Time:</strong> Typically within 24–48 hours.</li>
+    </ul>
+  `));
+});
+
+app.get('/delete-account', (_req, res) => {
+  res.type('html').send(renderLegalHtml('Delete Account & Data', `
+    <h1>Delete Your Date Night Board Account</h1>
+    <p>You can permanently delete your account and all personal data (profile, memories, snaps, stories, custom cards, and partner links) directly from the app:</p>
+    <ol>
+      <li>Open <strong>Date Night Board</strong> and sign in.</li>
+      <li>Go to your <strong>Profile</strong> screen.</li>
+      <li>Open <strong>Privacy, Terms & Account</strong> at the bottom.</li>
+      <li>Tap <strong>Delete My Account</strong> and confirm.</li>
+    </ol>
+    <p>If you cannot access the app, email <a href="mailto:support@labourdnhdd.in?subject=Delete%20My%20Account">support@labourdnhdd.in</a> from your registered email address and we will erase your account within 48 hours.</p>
+  `));
+});
+
 app.post('/api/profile/link-partner', requireAuth, async (req, res) => {
   try {
     const raw = String(req.body.partnerIdentifier || '').trim();
