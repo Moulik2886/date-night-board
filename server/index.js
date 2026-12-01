@@ -220,7 +220,7 @@ function evaluateStreakStatus(streakVal, lastPlayedStr) {
 
 async function fetchFullUser(pool, userId) {
   const [rows] = await pool.query(
-    'SELECT id, name, email, avatar, avatar_url, partner_code, partner_id, anniversary_date, next_meet_date, next_meet_city, streak, last_played_date FROM users WHERE id = ?',
+    'SELECT id, name, email, avatar, avatar_url, partner_code, partner_id, anniversary_date, next_meet_date, next_meet_city, streak, last_played_date, latest_note, latest_note_from, latest_note_at FROM users WHERE id = ?',
     [userId]
   );
   if (rows.length === 0) return null;
@@ -284,6 +284,13 @@ async function fetchFullUser(pool, userId) {
     partner,
     streak: evalResult.streak,
     streakStatus: evalResult.streakStatus,
+    latestNote: row.latest_note
+      ? {
+          text: row.latest_note,
+          from: row.latest_note_from || 'Partner',
+          at: row.latest_note_at,
+        }
+      : null,
     milestones: {
       anniversaryDate: formatDateOnly(row.anniversary_date),
       nextMeetDate: formatDateOnly(row.next_meet_date),
@@ -714,6 +721,38 @@ app.post('/api/profile/complete-date', requireAuth, async (req, res) => {
   } catch (err) {
     console.error('Complete date error:', err);
     return res.status(500).json({ error: 'Server error updating date count' });
+  }
+});
+
+app.post('/api/profile/send-note', requireAuth, async (req, res) => {
+  try {
+    const note = String(req.body.note || '').trim().slice(0, 140);
+    if (!note) {
+      return res.status(400).json({ error: 'Write a short note first.' });
+    }
+    const pool = getPool();
+    const [[me]] = await pool.query('SELECT name, partner_id FROM users WHERE id = ?', [
+      req.auth.id,
+    ]);
+    if (!me?.partner_id) {
+      return res.status(400).json({ error: 'Link your partner first to send a screen note.' });
+    }
+
+    await pool.query(
+      'UPDATE users SET latest_note = ?, latest_note_from = ?, latest_note_at = CURRENT_TIMESTAMP WHERE id = ?',
+      [note, me.name, me.partner_id]
+    );
+
+    io.to(`user:${me.partner_id}`).emit('user:sync', {
+      reason: 'love_note',
+      note,
+      from: me.name,
+    });
+
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error('Send note error:', err);
+    return res.status(500).json({ error: 'Server error sending note.' });
   }
 });
 

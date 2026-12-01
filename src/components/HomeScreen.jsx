@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Users, Volume2, VolumeX, X, ArrowRight, LogOut, Heart, Trophy, AlertTriangle, Flame, Music } from 'lucide-react';
+import { Sparkles, Users, Volume2, VolumeX, X, ArrowRight, LogOut, Heart, Trophy, AlertTriangle, Flame, Music, Send, Bell } from 'lucide-react';
 import { AVATARS, AnimalAvatar, HeartDiceLogo } from './Avatars';
 import { playPop, playChime } from '../utils/sound';
 
@@ -48,6 +48,7 @@ export default function HomeScreen({
   pendingRequestsCount = 0,
   onOpenProfile,
   onOpenLeaderboard,
+  onSendLoveNote,
   onBackToLogin,
   onCreateRoom,
   onJoinRoom,
@@ -55,6 +56,28 @@ export default function HomeScreen({
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [joinError, setJoinError] = useState('');
+  const [noteDraft, setNoteDraft] = useState('');
+  const [sendingNote, setSendingNote] = useState(false);
+  const [notifEnabled, setNotifEnabled] = useState(
+    () => typeof Notification !== 'undefined' && Notification.permission === 'granted'
+  );
+
+  const handleEnableNotif = async () => {
+    if (typeof Notification === 'undefined') return;
+    const perm = await Notification.requestPermission();
+    setNotifEnabled(perm === 'granted');
+    playPop(muted, 620);
+  };
+
+  const handleSendNote = async (textToSend) => {
+    const clean = String(textToSend || noteDraft).trim();
+    if (!clean || sendingNote) return;
+    setSendingNote(true);
+    playChime(muted);
+    await onSendLoveNote?.(clean);
+    setNoteDraft('');
+    setSendingNote(false);
+  };
 
   const toggleVibe = (vibeId) => {
     playPop(muted, 560);
@@ -177,6 +200,16 @@ export default function HomeScreen({
         </div>
       </div>
 
+      {/* Partner's Live Screen Note (No Widget Needed) */}
+      {authUser?.latestNote && (
+        <div className="mt-2.5 rounded-2xl px-3.5 py-2.5 bg-[#FF6B8B]/16 border border-[#FF6B8B]/45 flex items-center justify-between gap-2 shadow-[0_0_16px_rgba(255,107,139,0.25)]">
+          <p className="text-xs font-medium text-white leading-snug">
+            <span className="text-[#FF9EBB] font-bold">💌 {authUser.latestNote.from}: </span>
+            {authUser.latestNote.text}
+          </p>
+        </div>
+      )}
+
       {/* Streak Warning / Broken Banner */}
       {authUser?.streakStatus === 'warning' && (
         <div className="mt-2.5 rounded-2xl px-3.5 py-2.5 bg-[#FFD166]/15 border border-[#FFD166]/55 flex items-center gap-2.5 shadow-[0_0_18px_rgba(255,209,102,0.2)]">
@@ -294,6 +327,65 @@ export default function HomeScreen({
           </div>
         </div>
       </div>
+
+      {/* Send Love Note Directly to Partner's Screen (No Widget Needed) */}
+      {!isGuest && authUser?.partner && (
+        <div className="glass-card rounded-2xl p-3 mt-4 space-y-2 border-[#FF6B8B]/25">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-[#FF9EBB]">
+              💌 Send Note to {authUser.partner.name}&apos;s Screen
+            </span>
+            {!notifEnabled && typeof Notification !== 'undefined' && (
+              <button
+                type="button"
+                onClick={handleEnableNotif}
+                className="text-[10px] text-[#FFD166] hover:underline flex items-center gap-1 cursor-pointer"
+              >
+                <Bell className="w-3 h-3" />
+                <span>Enable Lock-Screen Alerts</span>
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {['Miss you ❤️', 'Call me? 📞', 'Thinking of you 🥺'].map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => handleSendNote(preset)}
+                className="px-2.5 py-1 rounded-full glass-pill text-[10px] font-medium text-white/85 hover:text-white cursor-pointer"
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSendNote();
+            }}
+            className="flex items-center gap-1.5"
+          >
+            <input
+              type="text"
+              maxLength={140}
+              value={noteDraft}
+              onChange={(e) => setNoteDraft(e.target.value)}
+              placeholder="Write a quick screen note..."
+              className="flex-1 min-w-0 bg-[#110c21]/60 border border-white/14 rounded-xl px-3 py-1.5 text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-[#FF6B8B]"
+            />
+            <button
+              type="submit"
+              disabled={sendingNote || !noteDraft.trim()}
+              aria-label="Send screen note"
+              className="w-8 h-8 rounded-xl bg-[#FF6B8B] text-white flex items-center justify-center cursor-pointer disabled:opacity-50 shrink-0"
+            >
+              <Send className="w-3.5 h-3.5" />
+            </button>
+          </form>
+        </div>
+      )}
 
       {/* Bottom CTA Buttons */}
       <div className="space-y-3 mt-6">

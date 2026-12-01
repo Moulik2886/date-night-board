@@ -129,7 +129,7 @@ export default function App() {
     socket.on('connect', () => {
       socket.emit('user:join', { userId: authUser.id });
     });
-    socket.on('user:sync', async ({ reason }) => {
+    socket.on('user:sync', async ({ reason, note, from }) => {
       try {
         const res = await fetch(apiUrl('/api/auth/me'), {
           headers: { Authorization: `Bearer ${authToken}` },
@@ -138,7 +138,19 @@ export default function App() {
           const data = await res.json();
           if (data?.user) {
             setAuthUser(data.user);
-            if (reason === 'incoming_request') {
+            if (reason === 'love_note' && note) {
+              showToast(`💌 ${from || 'Partner'}: ${note}`);
+              if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                try {
+                  new Notification(`💌 ${from || 'Partner'}`, {
+                    body: note,
+                    icon: './assets/heart-dice-logo.jpg',
+                  });
+                } catch {
+                  // Ignore notification errors in restricted webviews
+                }
+              }
+            } else if (reason === 'incoming_request') {
               showToast('New partner request received! ❤️');
             } else if (reason === 'request_accepted') {
               showToast(`Partner request accepted! Linked with ${data.user.partner?.name || 'partner'} ❤️`);
@@ -290,6 +302,30 @@ export default function App() {
       }
     }
     return { ok: false, error: 'Sign in to save milestones.' };
+  };
+
+  const handleSendLoveNote = async (note) => {
+    if (isGuest || !authToken) return { ok: false };
+    try {
+      const res = await fetch(apiUrl('/api/profile/send-note'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({ note }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showToast('Love note sent to partner’s screen! 💌');
+        return { ok: true };
+      }
+      showToast(data.error || 'Could not send note.');
+      return { ok: false };
+    } catch {
+      showToast('Server unreachable.');
+      return { ok: false };
+    }
   };
 
   const handleUploadAvatar = async (avatarUrl) => {
@@ -587,6 +623,7 @@ export default function App() {
               pendingRequestsCount={authUser?.incomingRequests?.length || 0}
               onOpenProfile={() => setScreen('profile')}
               onOpenLeaderboard={() => setScreen('leaderboard')}
+              onSendLoveNote={handleSendLoveNote}
               onBackToLogin={handleSignOut}
               onCreateRoom={handleCreateRoom}
               onJoinRoom={handleJoinRoom}

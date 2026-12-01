@@ -94,6 +94,9 @@ async function initPostgres() {
       next_meet_city VARCHAR(80) NULL,
       last_played_date DATE NULL,
       avatar_url TEXT NULL,
+      latest_note TEXT NULL,
+      latest_note_from VARCHAR(60) NULL,
+      latest_note_at TIMESTAMP NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
@@ -181,6 +184,9 @@ export async function initDb() {
     'ALTER TABLE users ADD COLUMN next_meet_city VARCHAR(80) NULL',
     'ALTER TABLE users ADD COLUMN last_played_date DATE NULL',
     'ALTER TABLE users ADD COLUMN avatar_url MEDIUMTEXT NULL',
+    'ALTER TABLE users ADD COLUMN latest_note TEXT NULL',
+    'ALTER TABLE users ADD COLUMN latest_note_from VARCHAR(60) NULL',
+    'ALTER TABLE users ADD COLUMN latest_note_at TIMESTAMP NULL',
   ]) {
     try {
       await pool.query(colSql);
