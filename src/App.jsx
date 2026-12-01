@@ -10,6 +10,7 @@ import ProfileMemoryScreen from './components/ProfileMemoryScreen';
 import LegalSupportModal from './components/LegalSupportModal';
 import BottomNavBar from './components/BottomNavBar';
 import SpinWheelModal from './components/SpinWheelModal';
+import UpgradeModal from './components/UpgradeModal';
 import LeaderboardScreen from './components/LeaderboardScreen';
 import { useRoomCall } from './hooks/useRoomCall';
 import { apiUrl, createAppSocket } from './utils/api';
@@ -519,6 +520,48 @@ export default function App() {
 
   const [legalModal, setLegalModal] = useState({ open: false, tab: 'privacy' });
   const [showSpinWheel, setShowSpinWheel] = useState(false);
+  const [upgradeModal, setUpgradeModal] = useState({ open: false, reason: '' });
+
+  const isPlus = authUser?.plan === 'plus';
+
+  const handleActivatePlan = async (billingCycle) => {
+    if (isGuest || !authToken) {
+      setUpgradeModal({ open: false, reason: '' });
+      showToast('Please sign in first to activate Date Night Plus!');
+      setScreen('login');
+      return;
+    }
+    const res = await fetch(apiUrl('/api/subscription/activate'), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${authToken}`,
+      },
+      body: JSON.stringify({ billingCycle }),
+    });
+    const data = await res.json();
+    if (res.ok && data.user) {
+      setAuthUser(data.user);
+      setUpgradeModal({ open: false, reason: '' });
+      showToast(`Date Night Plus (${billingCycle}) unlocked! 👑`);
+    } else {
+      showToast(data.error || 'Could not activate plan');
+    }
+  };
+
+  const handleCancelPlan = async () => {
+    if (!authToken) return;
+    const res = await fetch(apiUrl('/api/subscription/cancel'), {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${authToken}` },
+    });
+    const data = await res.json();
+    if (res.ok && data.user) {
+      setAuthUser(data.user);
+      setUpgradeModal({ open: false, reason: '' });
+      showToast('Switched to Free Plan');
+    }
+  };
 
   const handleDeleteAccount = async () => {
     if (!authToken) return false;
@@ -876,6 +919,8 @@ export default function App() {
               setMusicOn={setMusicOn}
               isGuest={isGuest}
               authUser={authUser}
+              isPlus={isPlus}
+              onOpenUpgrade={(reason) => setUpgradeModal({ open: true, reason: reason || '' })}
               memoriesCount={memories.length}
               pendingRequestsCount={authUser?.incomingRequests?.length || 0}
               onOpenProfile={() => setScreen('profile')}
@@ -931,6 +976,8 @@ export default function App() {
               onSaveMilestones={handleSaveMilestones}
               onUploadAvatar={handleUploadAvatar}
               onSavePreferences={handleSavePreferences}
+              isPlus={isPlus}
+              onOpenUpgrade={(reason) => setUpgradeModal({ open: true, reason: reason || '' })}
               onOpenLegal={(tab) => setLegalModal({ open: true, tab })}
               onBack={() => setScreen('home')}
               onStartNewDate={() => setScreen('home')}
@@ -1023,7 +1070,21 @@ export default function App() {
       <SpinWheelModal
         open={showSpinWheel}
         muted={muted}
+        isPlus={isPlus}
+        onOpenUpgrade={(reason) => setUpgradeModal({ open: true, reason: reason || '' })}
         onClose={() => setShowSpinWheel(false)}
+      />
+
+      {/* Date Night Plus Subscription Modal */}
+      <UpgradeModal
+        open={upgradeModal.open}
+        currentPlan={authUser?.plan || 'free'}
+        planCycle={authUser?.planCycle || null}
+        reason={upgradeModal.reason}
+        muted={muted}
+        onClose={() => setUpgradeModal({ open: false, reason: '' })}
+        onActivatePlan={handleActivatePlan}
+        onCancelPlan={handleCancelPlan}
       />
 
       {/* Legal, Safety, Support & Delete Account Modal */}

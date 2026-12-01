@@ -16,6 +16,7 @@ import {
   Pencil,
   Camera,
   Shield,
+  Crown,
 } from 'lucide-react';
 import { AnimalAvatar } from './Avatars';
 import { resizeImageToDataUrl } from '../utils/imageResize';
@@ -50,6 +51,8 @@ export default function ProfileMemoryScreen({
   onSaveMilestones,
   onUploadAvatar,
   onSavePreferences,
+  isPlus = false,
+  onOpenUpgrade,
   onOpenLegal,
   onBack,
   onStartNewDate,
@@ -789,6 +792,28 @@ export default function ProfileMemoryScreen({
           </div>
         )}
       </div>
+
+      {/* Subscription Plan Card */}
+      <button
+        type="button"
+        onClick={() => {
+          playPop(muted, 600);
+          onOpenUpgrade?.('');
+        }}
+        className={`w-full py-2.5 px-4 rounded-2xl text-xs font-display font-bold flex items-center justify-between gap-2 mt-3 cursor-pointer border transition ${
+          isPlus
+            ? 'bg-[#FFD166]/15 border-[#FFD166]/45 text-[#FFD166]'
+            : 'bg-gradient-to-r from-[#FFD166]/20 to-[#FF6B8B]/20 border-[#FFD166]/40 text-white'
+        }`}
+      >
+        <span className="flex items-center gap-2">
+          <Crown className="w-4 h-4 text-[#FFD166]" />
+          <span>{isPlus ? 'Date Night Plus Active' : 'Free Plan • Upgrade to Plus'}</span>
+        </span>
+        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#FFD166] text-[#161129]">
+          {isPlus ? 'Manage' : '₹99/mo'}
+        </span>
+      </button>
 
       {/* Legal, Support & Delete Account */}
       <button

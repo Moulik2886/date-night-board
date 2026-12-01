@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Users, Volume2, VolumeX, X, ArrowRight, LogOut, Heart, AlertTriangle, Flame, Music, Send, Bell, Camera, Plus } from 'lucide-react';
+import { Sparkles, Users, Volume2, VolumeX, X, ArrowRight, LogOut, Heart, AlertTriangle, Flame, Music, Send, Bell, Camera, Plus, Crown } from 'lucide-react';
 import { AVATARS, AnimalAvatar, HeartDiceLogo } from './Avatars';
 import { resizeImageToDataUrl } from '../utils/imageResize';
 import { playPop, playChime } from '../utils/sound';
@@ -45,6 +45,8 @@ export default function HomeScreen({
   setMusicOn,
   isGuest,
   authUser,
+  isPlus = false,
+  onOpenUpgrade,
   onSendLoveNote,
   snaps = [],
   onSendSnap,
@@ -168,6 +170,11 @@ export default function HomeScreen({
   };
 
   const toggleVibe = (vibeId) => {
+    if ((vibeId === 'deep' || vibeId === 'flirty') && !isPlus) {
+      playPop(muted, 420);
+      onOpenUpgrade?.('Unlock Flirty & Deep Vibes with Date Night Plus! 👑');
+      return;
+    }
     playPop(muted, 560);
     setSelectedVibes((prev) => {
       if (prev.includes(vibeId)) {
@@ -232,6 +239,22 @@ export default function HomeScreen({
         </button>
 
         <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              playPop(muted, 620);
+              onOpenUpgrade?.('');
+            }}
+            className={`px-2.5 py-1.5 rounded-full text-[11px] font-display font-bold flex items-center gap-1 transition cursor-pointer ${
+              isPlus
+                ? 'bg-[#FFD166]/20 border border-[#FFD166]/45 text-[#FFD166]'
+                : 'bg-gradient-to-r from-[#FFD166] to-[#FF9F68] text-[#161129] shadow-[0_4px_14px_rgba(255,209,102,0.35)]'
+            }`}
+          >
+            <Crown className="w-3 h-3" />
+            <span>{isPlus ? 'Plus' : 'Upgrade'}</span>
+          </button>
+
           <button
             type="button"
             onClick={() => {
@@ -454,13 +477,16 @@ export default function HomeScreen({
                   key={vibe.id}
                   type="button"
                   onClick={() => toggleVibe(vibe.id)}
-                  className={`py-2 px-2 rounded-full text-xs font-semibold border transition-all duration-200 cursor-pointer ${
+                  className={`py-2 px-2 rounded-full text-xs font-semibold border transition-all duration-200 cursor-pointer flex items-center justify-center gap-1 ${
                     active
                       ? vibe.activeClass
                       : 'glass-pill text-white/65 hover:text-white'
                   }`}
                 >
-                  {vibe.label}
+                  <span>{vibe.label}</span>
+                  {(vibe.id === 'deep' || vibe.id === 'flirty') && !isPlus && (
+                    <Crown className="w-3 h-3 text-[#FFD166]" />
+                  )}
                 </button>
               );
             })}

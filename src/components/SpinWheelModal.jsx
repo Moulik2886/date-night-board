@@ -1,7 +1,35 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Sparkles, RotateCw } from 'lucide-react';
+import { X, Sparkles, RotateCw, Crown } from 'lucide-react';
 import { playPop, playChime } from '../utils/sound';
+
+const SPIN_STORAGE_KEY = 'dnb_spin_usage';
+const FREE_DAILY_SPINS = 2;
+
+function getTodayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function getDailySpinCount() {
+  try {
+    const raw = localStorage.getItem(SPIN_STORAGE_KEY);
+    if (!raw) return 0;
+    const parsed = JSON.parse(raw);
+    return parsed?.date === getTodayStr() ? Number(parsed.count || 0) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function incrementDailySpinCount() {
+  try {
+    const next = getDailySpinCount() + 1;
+    localStorage.setItem(SPIN_STORAGE_KEY, JSON.stringify({ date: getTodayStr(), count: next }));
+    return next;
+  } catch {
+    return 1;
+  }
+}
 
 const WHEEL_DECKS = {
   truth_dare: {
@@ -63,11 +91,12 @@ function createSlicePath(cx, cy, r, startAngle, endAngle) {
   return `M ${cx} ${cy} L ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 0 ${end.x} ${end.y} Z`;
 }
 
-export default function SpinWheelModal({ open, muted, onClose }) {
+export default function SpinWheelModal({ open, muted, isPlus = false, onOpenUpgrade, onClose }) {
   const [deckKey, setDeckKey] = useState('truth_dare');
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [result, setResult] = useState(null);
+  const [spinsUsed, setSpinsUsed] = useState(() => getDailySpinCount());
   const spinTimerRef = useRef(null);
 
   useEffect(() => {
@@ -91,9 +120,17 @@ export default function SpinWheelModal({ open, muted, onClose }) {
 
   const handleSpin = () => {
     if (spinning) return;
+    if (!isPlus && spinsUsed >= FREE_DAILY_SPINS) {
+      playPop(muted, 420);
+      onOpenUpgrade?.('Daily Free Spins Used (2/2) — Unlock Unlimited Spins with Plus! 👑');
+      return;
+    }
     playPop(muted, 660);
     setSpinning(true);
     setResult(null);
+    if (!isPlus) {
+      setSpinsUsed(incrementDailySpinCount());
+    }
 
     const winIdx = Math.floor(Math.random() * items.length);
     const targetMod = (360 - winIdx * sliceDeg) % 360;
@@ -263,16 +300,36 @@ export default function SpinWheelModal({ open, muted, onClose }) {
           </AnimatePresence>
 
           {/* Spin Button */}
-          <motion.button
-            whileTap={{ scale: 0.97 }}
-            disabled={spinning}
-            type="button"
-            onClick={handleSpin}
-            className="w-full py-3.5 rounded-full btn-primary-glow text-[#161129] font-display font-bold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
-          >
-            <RotateCw className={`w-4 h-4 ${spinning ? 'animate-spin' : ''}`} />
-            <span>{spinning ? 'Spinning...' : result ? 'Spin Again' : 'Spin the Wheel!'}</span>
-          </motion.button>
+          {!isPlus && spinsUsed >= FREE_DAILY_SPINS && !spinning ? (
+            <motion.button
+              whileTap={{ scale: 0.97 }}
+              type="button"
+              onClick={() => onOpenUpgrade?.('Daily Free Spins Used (2/2) — Unlock Unlimited Spins with Plus! 👑')}
+              className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#FFD166] to-[#FF9F68] text-[#161129] font-display font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Crown className="w-4 h-4" />
+              <span>Unlock Unlimited Spins (Plus)</span>
+            </motion.button>
+          ) : (
+            <motion.button
+              whileTap={{ scale: 0.97 }}
+              disabled={spinning}
+              type="button"
+              onClick={handleSpin}
+              className="w-full py-3.5 rounded-full btn-primary-glow text-[#161129] font-display font-bold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+            >
+              <RotateCw className={`w-4 h-4 ${spinning ? 'animate-spin' : ''}`} />
+              <span>
+                {spinning
+                  ? 'Spinning...'
+                  : result
+                  ? 'Spin Again'
+                  : !isPlus
+                  ? `Spin the Wheel (${Math.max(0, FREE_DAILY_SPINS - spinsUsed)} Free Left)`
+                  : 'Spin the Wheel!'}
+              </span>
+            </motion.button>
+          )}
         </motion.div>
       </motion.div>
     </AnimatePresence>

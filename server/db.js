@@ -117,6 +117,9 @@ async function initPostgres() {
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS gender VARCHAR(20) NOT NULL DEFAULT 'unspecified'",
     "ALTER TABLE users ADD COLUMN IF NOT EXISTS looking_for VARCHAR(20) NOT NULL DEFAULT 'any'",
     'ALTER TABLE users ADD COLUMN IF NOT EXISTS block_count INT NOT NULL DEFAULT 0',
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS plan VARCHAR(16) NOT NULL DEFAULT 'free'",
+    'ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_cycle VARCHAR(16) NULL',
+    'ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_expires_at TIMESTAMP NULL',
   ]) {
     await pool.query(colSql);
   }
@@ -244,6 +247,9 @@ export async function initDb() {
     "ALTER TABLE users ADD COLUMN gender VARCHAR(20) NOT NULL DEFAULT 'unspecified'",
     "ALTER TABLE users ADD COLUMN looking_for VARCHAR(20) NOT NULL DEFAULT 'any'",
     'ALTER TABLE users ADD COLUMN block_count INT NOT NULL DEFAULT 0',
+    "ALTER TABLE users ADD COLUMN plan VARCHAR(16) NOT NULL DEFAULT 'free'",
+    'ALTER TABLE users ADD COLUMN plan_cycle VARCHAR(16) NULL',
+    'ALTER TABLE users ADD COLUMN plan_expires_at TIMESTAMP NULL',
   ]) {
     try {
       await pool.query(colSql);

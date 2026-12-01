@@ -346,7 +346,7 @@ function evaluateStreakStatus(streakVal, lastPlayedStr) {
 
 async function fetchFullUser(pool, userId) {
   const [rows] = await pool.query(
-    'SELECT id, name, email, avatar, avatar_url, partner_code, partner_id, anniversary_date, next_meet_date, next_meet_city, streak, last_played_date, latest_note, latest_note_from, latest_note_at, gender, looking_for, block_count FROM users WHERE id = ?',
+    'SELECT id, name, email, avatar, avatar_url, partner_code, partner_id, anniversary_date, next_meet_date, next_meet_city, streak, last_played_date, latest_note, latest_note_from, latest_note_at, gender, looking_for, block_count, plan, plan_cycle, plan_expires_at FROM users WHERE id = ?',
     [userId]
   );
   if (rows.length === 0) return null;
@@ -359,21 +359,32 @@ async function fetchFullUser(pool, userId) {
   }
 
   let partner = null;
+  let partnerHasPlus = false;
   if (row.partner_id) {
     const [pRows] = await pool.query(
-      'SELECT id, name, email, avatar, avatar_url FROM users WHERE id = ?',
+      'SELECT id, name, email, avatar, avatar_url, plan, plan_expires_at FROM users WHERE id = ?',
       [row.partner_id]
     );
     if (pRows.length > 0) {
+      const pActive =
+        pRows[0].plan === 'plus' &&
+        (!pRows[0].plan_expires_at || new Date(pRows[0].plan_expires_at).getTime() > Date.now());
+      partnerHasPlus = pActive;
       partner = {
         id: pRows[0].id,
         name: pRows[0].name,
         email: pRows[0].email,
         avatar: pRows[0].avatar,
         avatarUrl: pRows[0].avatar_url || null,
+        plan: pActive ? 'plus' : 'free',
       };
     }
   }
+
+  const selfActive =
+    row.plan === 'plus' &&
+    (!row.plan_expires_at || new Date(row.plan_expires_at).getTime() > Date.now());
+  const effectivePlan = selfActive || partnerHasPlus ? 'plus' : 'free';
 
   const [incomingRows] = await pool.query(
     `SELECT pr.id, pr.created_at AS createdAt, u.id AS senderId, u.name, u.email, u.avatar
@@ -413,6 +424,9 @@ async function fetchFullUser(pool, userId) {
     gender: row.gender || 'unspecified',
     lookingFor: row.looking_for || 'any',
     blockCount: Number(row.block_count || 0),
+    plan: effectivePlan,
+    planCycle: selfActive ? row.plan_cycle || 'monthly' : partnerHasPlus ? 'partner_shared' : null,
+    planExpiresAt: row.plan_expires_at || null,
     latestNote: row.latest_note
       ? {
           text: row.latest_note,
@@ -616,6 +630,46 @@ app.delete('/api/auth/account', requireAuth, async (req, res) => {
   } catch (err) {
     console.error('Delete account error:', err);
     return res.status(500).json({ error: 'Failed to delete account' });
+  }
+});
+
+app.post('/api/subscription/activate', requireAuth, async (req, res) => {
+  try {
+    const cycle = req.body.billingCycle === 'yearly' ? 'yearly' : 'monthly';
+    const days = cycle === 'yearly' ? 365 : 30;
+    const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+    const pool = getPool();
+
+    await pool.query(
+      'UPDATE users SET plan = ?, plan_cycle = ?, plan_expires_at = ? WHERE id = ?',
+      ['plus', cycle, expiresAt, req.auth.id]
+    );
+    const user = await fetchFullUser(pool, req.auth.id);
+    if (user?.partner?.id) {
+      io.to(`user:${user.partner.id}`).emit('user:sync', { reason: 'plan_updated' });
+    }
+    return res.json({ user });
+  } catch (err) {
+    console.error('Subscription activate error:', err);
+    return res.status(500).json({ error: 'Failed to activate Plus plan' });
+  }
+});
+
+app.post('/api/subscription/cancel', requireAuth, async (req, res) => {
+  try {
+    const pool = getPool();
+    await pool.query(
+      'UPDATE users SET plan = ?, plan_cycle = NULL, plan_expires_at = NULL WHERE id = ?',
+      ['free', req.auth.id]
+    );
+    const user = await fetchFullUser(pool, req.auth.id);
+    if (user?.partner?.id) {
+      io.to(`user:${user.partner.id}`).emit('user:sync', { reason: 'plan_updated' });
+    }
+    return res.json({ user });
+  } catch (err) {
+    console.error('Subscription cancel error:', err);
+    return res.status(500).json({ error: 'Failed to update plan' });
   }
 });
 
