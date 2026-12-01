@@ -612,7 +612,7 @@ app.get('/api/memories', requireAuth, async (req, res) => {
       [req.auth.id]
     );
     const [memories] = await pool.query(
-      'SELECT id, badge, prompt_text AS text, partner_name AS partnerName, created_at AS createdAt FROM memories WHERE user_id = ? ORDER BY created_at DESC',
+      'SELECT id, badge, prompt_text AS text, partner_name AS partnerName, image_data AS imageData, created_at AS createdAt FROM memories WHERE user_id = ? ORDER BY created_at DESC',
       [req.auth.id]
     );
     return res.json({
@@ -721,6 +721,105 @@ app.post('/api/profile/complete-date', requireAuth, async (req, res) => {
   } catch (err) {
     console.error('Complete date error:', err);
     return res.status(500).json({ error: 'Server error updating date count' });
+  }
+});
+
+app.get('/api/snaps', requireAuth, async (req, res) => {
+  try {
+    const pool = getPool();
+    const [[me]] = await pool.query('SELECT partner_id FROM users WHERE id = ?', [req.auth.id]);
+    if (!me?.partner_id) return res.json({ snaps: [] });
+
+    const [snaps] = await pool.query(
+      `SELECT s.id, s.sender_id AS senderId, s.receiver_id AS receiverId, s.image_data AS imageData, s.caption, s.created_at AS createdAt, u.name AS senderName, u.avatar AS senderAvatar
+       FROM snaps s
+       JOIN users u ON u.id = s.sender_id
+       WHERE (s.sender_id = ? AND s.receiver_id = ?) OR (s.sender_id = ? AND s.receiver_id = ?)
+       ORDER BY s.created_at DESC
+       LIMIT 20`,
+      [req.auth.id, me.partner_id, me.partner_id, req.auth.id]
+    );
+    return res.json({ snaps });
+  } catch (err) {
+    console.error('Get snaps error:', err);
+    return res.status(500).json({ error: 'Server error loading snaps.' });
+  }
+});
+
+app.post('/api/snaps', requireAuth, async (req, res) => {
+  try {
+    const imageData = req.body.imageData;
+    const caption = String(req.body.caption || '').trim().slice(0, 140) || 'Daily Snap 📸';
+    if (typeof imageData !== 'string' || !imageData.startsWith('data:image/') || imageData.length > 3_000_000) {
+      return res.status(400).json({ error: 'Invalid snap image.' });
+    }
+
+    const pool = getPool();
+    const [[me]] = await pool.query('SELECT name, avatar, partner_id FROM users WHERE id = ?', [
+      req.auth.id,
+    ]);
+    if (!me?.partner_id) {
+      return res.status(400).json({ error: 'Link your partner first to send snaps.' });
+    }
+
+    const [result] = await pool.query(
+      'INSERT INTO snaps (sender_id, receiver_id, image_data, caption) VALUES (?, ?, ?, ?)',
+      [req.auth.id, me.partner_id, imageData, caption]
+    );
+
+    io.to(`user:${me.partner_id}`).emit('user:sync', {
+      reason: 'new_snap',
+      from: me.name,
+      caption,
+    });
+
+    return res.status(201).json({
+      snap: {
+        id: result.insertId,
+        senderId: req.auth.id,
+        receiverId: me.partner_id,
+        imageData,
+        caption,
+        senderName: me.name,
+        senderAvatar: me.avatar,
+        createdAt: new Date().toISOString(),
+      },
+    });
+  } catch (err) {
+    console.error('Send snap error:', err);
+    return res.status(500).json({ error: 'Server error sending snap.' });
+  }
+});
+
+app.post('/api/snaps/:id/save-memory', requireAuth, async (req, res) => {
+  try {
+    const snapId = Number(req.params.id);
+    const pool = getPool();
+    const [rows] = await pool.query(
+      'SELECT s.id, s.image_data, s.caption, u.name AS senderName FROM snaps s JOIN users u ON u.id = s.sender_id WHERE s.id = ? AND (s.sender_id = ? OR s.receiver_id = ?)',
+      [snapId, req.auth.id, req.auth.id]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Snap not found.' });
+    }
+    const snap = rows[0];
+    const [result] = await pool.query(
+      'INSERT INTO memories (user_id, badge, prompt_text, partner_name, image_data) VALUES (?, ?, ?, ?, ?)',
+      [req.auth.id, 'DAILY SNAP 📸', snap.caption || 'Daily Snap', snap.senderName, snap.image_data]
+    );
+    return res.status(201).json({
+      memory: {
+        id: result.insertId,
+        badge: 'DAILY SNAP 📸',
+        text: snap.caption || 'Daily Snap',
+        partnerName: snap.senderName,
+        imageData: snap.image_data,
+        createdAt: new Date().toISOString(),
+      },
+    });
+  } catch (err) {
+    console.error('Save snap memory error:', err);
+    return res.status(500).json({ error: 'Server error saving snap to memories.' });
   }
 });
 

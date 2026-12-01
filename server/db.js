@@ -37,6 +37,9 @@ const PG_KEY_MAP = {
   cardtype: 'cardType',
   authorname: 'authorName',
   partnername: 'partnerName',
+  imagedata: 'imageData',
+  sendername: 'senderName',
+  senderavatar: 'senderAvatar',
 };
 
 function normalizePgRow(row) {
@@ -117,6 +120,19 @@ async function initPostgres() {
       badge VARCHAR(50) NOT NULL DEFAULT 'MEMORY',
       prompt_text TEXT NOT NULL,
       partner_name VARCHAR(60) NOT NULL DEFAULT 'Partner',
+      image_data TEXT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+  await pool.query('ALTER TABLE memories ADD COLUMN IF NOT EXISTS image_data TEXT NULL');
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS snaps (
+      id SERIAL PRIMARY KEY,
+      sender_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      receiver_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      image_data TEXT NOT NULL,
+      caption VARCHAR(140) NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
@@ -210,8 +226,27 @@ export async function initDb() {
       badge VARCHAR(50) NOT NULL DEFAULT 'MEMORY',
       prompt_text TEXT NOT NULL,
       partner_name VARCHAR(60) NOT NULL DEFAULT 'Partner',
+      image_data MEDIUMTEXT NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )
+  `);
+  try {
+    await pool.query('ALTER TABLE memories ADD COLUMN image_data MEDIUMTEXT NULL');
+  } catch {
+    // Column already exists
+  }
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS snaps (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      sender_id INT NOT NULL,
+      receiver_id INT NOT NULL,
+      image_data MEDIUMTEXT NOT NULL,
+      caption VARCHAR(140) NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE
     )
   `);
 

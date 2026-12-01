@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Users, Volume2, VolumeX, X, ArrowRight, LogOut, Heart, Trophy, AlertTriangle, Flame, Music, Send, Bell } from 'lucide-react';
+import { Sparkles, Users, Volume2, VolumeX, X, ArrowRight, LogOut, Heart, Trophy, AlertTriangle, Flame, Music, Send, Bell, Camera } from 'lucide-react';
 import { AVATARS, AnimalAvatar, HeartDiceLogo } from './Avatars';
+import { resizeImageToDataUrl } from '../utils/imageResize';
 import { playPop, playChime } from '../utils/sound';
 
 const VIBES = [
@@ -49,10 +50,20 @@ export default function HomeScreen({
   onOpenProfile,
   onOpenLeaderboard,
   onSendLoveNote,
+  snaps = [],
+  onSendSnap,
+  onSaveSnapToMemory,
   onBackToLogin,
   onCreateRoom,
   onJoinRoom,
 }) {
+  const snapInputRef = useRef(null);
+  const [snapDraftImg, setSnapDraftImg] = useState(null);
+  const [snapCaption, setSnapCaption] = useState('');
+  const [sendingSnap, setSendingSnap] = useState(false);
+  const [viewingSnap, setViewingSnap] = useState(null);
+  const [savingSnapMem, setSavingSnapMem] = useState(false);
+
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [joinError, setJoinError] = useState('');
@@ -77,6 +88,31 @@ export default function HomeScreen({
     await onSendLoveNote?.(clean);
     setNoteDraft('');
     setSendingNote(false);
+  };
+
+  const handleSnapFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await resizeImageToDataUrl(file, 640, 0.8);
+      setSnapDraftImg(dataUrl);
+      setSnapCaption('');
+    } catch {
+      playPop(muted, 300);
+    } finally {
+      if (snapInputRef.current) snapInputRef.current.value = '';
+    }
+  };
+
+  const handleConfirmSendSnap = async (e) => {
+    e.preventDefault();
+    if (!snapDraftImg || sendingSnap) return;
+    setSendingSnap(true);
+    playChime(muted);
+    await onSendSnap?.(snapDraftImg, snapCaption.trim() || 'Daily Snap 📸');
+    setSendingSnap(false);
+    setSnapDraftImg(null);
+    setSnapCaption('');
   };
 
   const toggleVibe = (vibeId) => {
@@ -328,9 +364,60 @@ export default function HomeScreen({
         </div>
       </div>
 
-      {/* Send Love Note Directly to Partner's Screen (No Widget Needed) */}
+      {/* Send Love Note & Daily Snaps (No Widget Needed) */}
       {!isGuest && authUser?.partner && (
-        <div className="glass-card rounded-2xl p-3 mt-4 space-y-2 border-[#FF6B8B]/25">
+        <div className="glass-card rounded-2xl p-3 mt-4 space-y-2.5 border-[#FF6B8B]/25">
+          {/* Daily Snaps Header + Strip */}
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+            <span className="text-[11px] font-semibold text-[#FFD166] flex items-center gap-1">
+              <Camera className="w-3.5 h-3.5" />
+              <span>Daily Snaps ({snaps.length})</span>
+            </span>
+            <input
+              ref={snapInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={handleSnapFileChange}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                playPop(muted, 600);
+                snapInputRef.current?.click();
+              }}
+              className="px-3 py-1 rounded-full bg-[#FFD166] text-[#161129] text-[11px] font-display font-bold hover:brightness-105 transition cursor-pointer"
+            >
+              + Send Snap 📸
+            </button>
+          </div>
+
+          {snaps.length > 0 && (
+            <div className="flex items-center gap-2 overflow-x-auto pb-1">
+              {snaps.slice(0, 8).map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => {
+                    playPop(muted, 580);
+                    setViewingSnap(s);
+                  }}
+                  className="relative w-14 h-16 rounded-xl overflow-hidden border border-[#FF6B8B]/50 shrink-0 group cursor-pointer"
+                >
+                  <img
+                    src={s.imageData}
+                    alt={s.caption}
+                    className="w-full h-full object-cover group-hover:scale-105 transition"
+                  />
+                  <span className="absolute bottom-0 inset-x-0 bg-black/60 text-[9px] text-white px-1 py-0.5 truncate">
+                    {s.senderName}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold text-[#FF9EBB]">
               💌 Send Note to {authUser.partner.name}&apos;s Screen
@@ -412,6 +499,117 @@ export default function HomeScreen({
           Join with Code
         </motion.button>
       </div>
+
+      {/* Snap Composer Modal */}
+      <AnimatePresence>
+        {snapDraftImg && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-5"
+          >
+            <motion.form
+              onSubmit={handleConfirmSendSnap}
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.92, opacity: 0 }}
+              className="w-full max-w-[340px] glass-card bg-[#1e1738]/95 rounded-3xl p-4 space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="font-display text-base font-bold text-white">Send Daily Snap 📸</h3>
+                <button
+                  type="button"
+                  onClick={() => setSnapDraftImg(null)}
+                  className="w-7 h-7 rounded-full bg-white/8 flex items-center justify-center text-white/60 hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <img
+                src={snapDraftImg}
+                alt="Snap preview"
+                className="w-full h-56 object-cover rounded-2xl border border-white/15"
+              />
+              <input
+                type="text"
+                maxLength={140}
+                autoFocus
+                value={snapCaption}
+                onChange={(e) => setSnapCaption(e.target.value)}
+                placeholder="What are you doing? (e.g. Coffee time ☕)"
+                className="w-full bg-[#110c21]/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-[#FFD166]"
+              />
+              <button
+                type="submit"
+                disabled={sendingSnap}
+                className="w-full py-3 rounded-full btn-primary-glow text-[#161129] font-display font-bold text-sm cursor-pointer disabled:opacity-60"
+              >
+                {sendingSnap ? 'Sending...' : 'Send Snap to Partner ❤️'}
+              </button>
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Snap Viewer Modal (with Save to Memories) */}
+      <AnimatePresence>
+        {viewingSnap && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-5"
+          >
+            <motion.div
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.92, opacity: 0 }}
+              className="w-full max-w-[350px] glass-card bg-[#1a1333]/95 rounded-3xl p-4 space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#FFD166]">
+                  📸 From {viewingSnap.senderName}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setViewingSnap(null)}
+                  className="w-7 h-7 rounded-full bg-white/8 flex items-center justify-center text-white/60 hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <img
+                src={viewingSnap.imageData}
+                alt={viewingSnap.caption}
+                className="w-full max-h-72 object-cover rounded-2xl border border-white/15"
+              />
+              {viewingSnap.caption && (
+                <p className="text-sm font-medium text-white text-center px-2">
+                  {viewingSnap.caption}
+                </p>
+              )}
+              <button
+                type="button"
+                disabled={savingSnapMem}
+                onClick={async () => {
+                  setSavingSnapMem(true);
+                  const res = await onSaveSnapToMemory?.(viewingSnap.id);
+                  setSavingSnapMem(false);
+                  if (res?.ok) {
+                    playChime(muted);
+                    setViewingSnap(null);
+                  }
+                }}
+                className="w-full py-3 rounded-full btn-primary-glow text-[#161129] font-display font-bold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              >
+                <Heart className="w-4 h-4 fill-current" />
+                <span>{savingSnapMem ? 'Saving...' : 'Save to Memory Jar ❤️'}</span>
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Join Room Modal */}
       <AnimatePresence>

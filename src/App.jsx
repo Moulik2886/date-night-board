@@ -46,15 +46,17 @@ export default function App() {
   }, [musicOn, muted]);
   const [memories, setMemories] = useState([]);
   const [customCards, setCustomCards] = useState([]);
+  const [snaps, setSnaps] = useState([]);
   const [profileStats, setProfileStats] = useState({ datesPlayed: 0, streak: 1 });
   const [lastGameAction, setLastGameAction] = useState(null);
 
   const loadMemories = useCallback(async (token) => {
     if (!token) return;
     try {
-      const [memRes, deckRes] = await Promise.all([
+      const [memRes, deckRes, snapRes] = await Promise.all([
         fetch(apiUrl('/api/memories'), { headers: { Authorization: `Bearer ${token}` } }),
         fetch(apiUrl('/api/custom-cards'), { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(apiUrl('/api/snaps'), { headers: { Authorization: `Bearer ${token}` } }),
       ]);
       if (memRes.ok) {
         const data = await memRes.json();
@@ -64,6 +66,10 @@ export default function App() {
       if (deckRes.ok) {
         const deckData = await deckRes.json();
         setCustomCards(deckData.cards || []);
+      }
+      if (snapRes.ok) {
+        const snapData = await snapRes.json();
+        setSnaps(snapData.snaps || []);
       }
     } catch {
       // Ignore network errors
@@ -148,6 +154,19 @@ export default function App() {
                   });
                 } catch {
                   // Ignore notification errors in restricted webviews
+                }
+              }
+            } else if (reason === 'new_snap') {
+              loadMemories(authToken);
+              showToast(`📸 New Daily Snap from ${from || 'Partner'}!`);
+              if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                try {
+                  new Notification(`📸 Snap from ${from || 'Partner'}`, {
+                    body: note || 'Tap to view your partner’s daily snap!',
+                    icon: './assets/heart-dice-logo.jpg',
+                  });
+                } catch {
+                  // Ignore
                 }
               }
             } else if (reason === 'incoming_request') {
@@ -324,6 +343,50 @@ export default function App() {
       return { ok: false };
     } catch {
       showToast('Server unreachable.');
+      return { ok: false };
+    }
+  };
+
+  const handleSendSnap = async (imageData, caption) => {
+    if (isGuest || !authToken) return { ok: false };
+    try {
+      const res = await fetch(apiUrl('/api/snaps'), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({ imageData, caption }),
+      });
+      const data = await res.json();
+      if (res.ok && data.snap) {
+        setSnaps((prev) => [data.snap, ...prev]);
+        showToast('Daily Snap sent! 📸');
+        return { ok: true };
+      }
+      showToast(data.error || 'Could not send snap.');
+      return { ok: false };
+    } catch {
+      showToast('Server unreachable.');
+      return { ok: false };
+    }
+  };
+
+  const handleSaveSnapToMemory = async (snapId) => {
+    if (isGuest || !authToken) return { ok: false };
+    try {
+      const res = await fetch(apiUrl(`/api/snaps/${snapId}/save-memory`), {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+      const data = await res.json();
+      if (res.ok && data.memory) {
+        setMemories((prev) => [data.memory, ...prev]);
+        showToast('Saved Snap to Memory Jar! ❤️');
+        return { ok: true };
+      }
+      return { ok: false };
+    } catch {
       return { ok: false };
     }
   };
@@ -624,6 +687,9 @@ export default function App() {
               onOpenProfile={() => setScreen('profile')}
               onOpenLeaderboard={() => setScreen('leaderboard')}
               onSendLoveNote={handleSendLoveNote}
+              snaps={snaps}
+              onSendSnap={handleSendSnap}
+              onSaveSnapToMemory={handleSaveSnapToMemory}
               onBackToLogin={handleSignOut}
               onCreateRoom={handleCreateRoom}
               onJoinRoom={handleJoinRoom}

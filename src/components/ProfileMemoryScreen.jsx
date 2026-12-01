@@ -616,6 +616,13 @@ export default function ProfileMemoryScreen({
                     <p className="text-xs font-medium text-white/90 mt-1 leading-relaxed">
                       {m.text}
                     </p>
+                    {m.imageData && (
+                      <img
+                        src={m.imageData}
+                        alt={m.text}
+                        className="mt-2 w-full max-h-36 object-cover rounded-xl border border-white/15"
+                      />
+                    )}
                   </div>
 
                   {onDeleteMemory && (
