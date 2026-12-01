@@ -277,6 +277,7 @@ io.on('connection', (socket) => {
 });
 const PORT = Number(process.env.PORT || 3001);
 const JWT_SECRET = process.env.JWT_SECRET || 'date_night_board_dev_secret';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'MoulikAdmin@2026';
 const VALID_AVATARS = new Set(['bear', 'bunny', 'fox', 'cat']);
 
 app.use(cors());
@@ -1450,6 +1451,338 @@ app.get('/api/leaderboard', async (req, res) => {
     console.error('Leaderboard error:', err);
     return res.status(500).json({ error: 'Server error loading leaderboard' });
   }
+});
+
+function requireAdmin(req, res, next) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  if (!token) {
+    return res.status(401).json({ error: 'Admin authentication required' });
+  }
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    if (decoded?.role !== 'admin') {
+      return res.status(403).json({ error: 'Admin access only' });
+    }
+    req.admin = decoded;
+    next();
+  } catch {
+    return res.status(401).json({ error: 'Invalid or expired admin session' });
+  }
+}
+
+app.post('/api/admin/login', (req, res) => {
+  const pwd = String(req.body.password || '');
+  if (!pwd || pwd !== ADMIN_PASSWORD) {
+    return res.status(401).json({ error: 'Invalid admin password' });
+  }
+  const token = jwt.sign({ role: 'admin', at: Date.now() }, JWT_SECRET, { expiresIn: '7d' });
+  return res.json({ token });
+});
+
+app.get('/api/admin/stats', requireAdmin, async (_req, res) => {
+  try {
+    const pool = getPool();
+    const [[uTotal]] = await pool.query('SELECT COUNT(*) AS c FROM users');
+    const [[uPlus]] = await pool.query("SELECT COUNT(*) AS c FROM users WHERE plan = 'plus'");
+    const [[uCouples]] = await pool.query('SELECT COUNT(*) AS c FROM users WHERE partner_id IS NOT NULL');
+    const [[uFlagged]] = await pool.query('SELECT COUNT(*) AS c FROM users WHERE block_count > 0');
+    const [[mTotal]] = await pool.query('SELECT COUNT(*) AS c FROM memories');
+    const [[sTotal]] = await pool.query('SELECT COUNT(*) AS c FROM stories WHERE expires_at > CURRENT_TIMESTAMP');
+    const [[snTotal]] = await pool.query('SELECT COUNT(*) AS c FROM snaps');
+    return res.json({
+      totalUsers: Number(uTotal?.c || 0),
+      plusUsers: Number(uPlus?.c || 0),
+      linkedUsers: Number(uCouples?.c || 0),
+      flaggedUsers: Number(uFlagged?.c || 0),
+      memories: Number(mTotal?.c || 0),
+      activeStories: Number(sTotal?.c || 0),
+      snaps: Number(snTotal?.c || 0),
+      liveRooms: typeof rooms !== 'undefined' ? rooms.size : 0,
+      blindQueue: typeof blindQueue !== 'undefined' ? blindQueue.length : 0,
+    });
+  } catch (err) {
+    console.error('Admin stats error:', err);
+    return res.status(500).json({ error: 'Failed to load stats' });
+  }
+});
+
+app.get('/api/admin/users', requireAdmin, async (req, res) => {
+  try {
+    const q = String(req.query.q || '').trim().toLowerCase();
+    const filter = String(req.query.filter || 'all');
+    const pool = getPool();
+    const [rows] = await pool.query(
+      'SELECT id, name, email, avatar, partner_id, streak, dates_played, block_count, plan, plan_cycle, plan_expires_at, created_at FROM users ORDER BY id DESC LIMIT 250'
+    );
+    const filtered = rows.filter((u) => {
+      if (filter === 'plus' && u.plan !== 'plus') return false;
+      if (filter === 'free' && u.plan === 'plus') return false;
+      if (filter === 'flagged' && Number(u.block_count || 0) === 0) return false;
+      if (q) {
+        const match =
+          String(u.name || '').toLowerCase().includes(q) ||
+          String(u.email || '').toLowerCase().includes(q);
+        if (!match) return false;
+      }
+      return true;
+    });
+    return res.json({ users: filtered });
+  } catch (err) {
+    console.error('Admin users error:', err);
+    return res.status(500).json({ error: 'Failed to load users' });
+  }
+});
+
+app.patch('/api/admin/users/:id/plan', requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const nextPlan = req.body.plan === 'plus' ? 'plus' : 'free';
+    const cycle = nextPlan === 'plus' ? (req.body.cycle === 'yearly' ? 'yearly' : 'monthly') : null;
+    const expiresAt = nextPlan === 'plus'
+      ? new Date(Date.now() + (cycle === 'yearly' ? 365 : 30) * 86400000)
+      : null;
+    const pool = getPool();
+    await pool.query(
+      'UPDATE users SET plan = ?, plan_cycle = ?, plan_expires_at = ? WHERE id = ?',
+      [nextPlan, cycle, expiresAt, id]
+    );
+    io.to(`user:${id}`).emit('user:sync', { reason: 'plan_updated' });
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error('Admin plan error:', err);
+    return res.status(500).json({ error: 'Failed to update plan' });
+  }
+});
+
+app.patch('/api/admin/users/:id/reset-blocks', requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    const pool = getPool();
+    await pool.query('UPDATE users SET block_count = 0 WHERE id = ?', [id]);
+    io.to(`user:${id}`).emit('user:sync', { reason: 'safety_updated' });
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error('Admin reset blocks error:', err);
+    return res.status(500).json({ error: 'Failed to reset blocks' });
+  }
+});
+
+app.delete('/api/admin/users/:id', requireAdmin, async (req, res) => {
+  try {
+    const userId = Number(req.params.id);
+    const pool = getPool();
+    await pool.query('UPDATE users SET partner_id = NULL WHERE partner_id = ?', [userId]);
+    await pool.query('DELETE FROM partner_requests WHERE sender_id = ? OR receiver_id = ?', [userId, userId]);
+    await pool.query('DELETE FROM user_blocks WHERE blocker_id = ? OR blocked_id = ?', [userId, userId]);
+    await pool.query('DELETE FROM memories WHERE user_id = ?', [userId]);
+    await pool.query('DELETE FROM snaps WHERE sender_id = ? OR receiver_id = ?', [userId, userId]);
+    await pool.query('DELETE FROM stories WHERE user_id = ?', [userId]);
+    await pool.query('DELETE FROM custom_cards WHERE user_id = ?', [userId]);
+    await pool.query('DELETE FROM users WHERE id = ?', [userId]);
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error('Admin delete user error:', err);
+    return res.status(500).json({ error: 'Failed to delete user' });
+  }
+});
+
+app.get('/api/admin/stories', requireAdmin, async (_req, res) => {
+  try {
+    const pool = getPool();
+    const [stories] = await pool.query(
+      `SELECT s.id, s.user_id, s.image_data, s.caption, s.created_at, s.expires_at, u.name AS userName
+       FROM stories s
+       JOIN users u ON u.id = s.user_id
+       WHERE s.expires_at > CURRENT_TIMESTAMP
+       ORDER BY s.created_at DESC
+       LIMIT 60`
+    );
+    return res.json({ stories });
+  } catch (err) {
+    console.error('Admin stories error:', err);
+    return res.status(500).json({ error: 'Failed to load stories' });
+  }
+});
+
+app.delete('/api/admin/stories/:id', requireAdmin, async (req, res) => {
+  try {
+    const pool = getPool();
+    await pool.query('DELETE FROM stories WHERE id = ?', [Number(req.params.id)]);
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error('Admin delete story error:', err);
+    return res.status(500).json({ error: 'Failed to delete story' });
+  }
+});
+
+app.get('/admin', (_req, res) => {
+  res.type('html').send(`<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Panel — Date Night Board</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#110c21;color:#f5f0ff;min-height:100vh}
+    .container{max-width:1100px;margin:0 auto;padding:24px 16px}
+    .card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:18px;padding:18px}
+    .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+    .stat{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px}
+    .stat b{display:block;font-size:1.5rem;color:#FFD166;margin-top:4px}
+    .stat span{font-size:0.78rem;color:#b8b0d0}
+    input,select{background:#1b1433;border:1px solid rgba(255,255,255,0.18);color:#fff;padding:10px 12px;border-radius:10px;font-size:0.9rem}
+    button{cursor:pointer;border:0;border-radius:10px;padding:9px 14px;font-weight:700;font-size:0.82rem}
+    .btn-gold{background:linear-gradient(135deg,#FFD166,#FF9F68);color:#161129}
+    .btn-pink{background:#FF4D6D;color:#fff}
+    .btn-soft{background:rgba(255,255,255,0.1);color:#fff}
+    table{width:100%;border-collapse:collapse;margin-top:12px;font-size:0.85rem}
+    th,td{text-align:left;padding:10px 8px;border-bottom:1px solid rgba(255,255,255,0.08)}
+    th{color:#FFD166;font-size:0.75rem;text-transform:uppercase}
+    .badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:0.72rem;font-weight:700}
+    .b-plus{background:rgba(255,209,102,0.2);color:#FFD166}
+    .b-free{background:rgba(255,255,255,0.1);color:#ccc}
+    .b-flag{background:rgba(255,77,109,0.22);color:#FF9EBB}
+    .stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:12px}
+    .story-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;overflow:hidden}
+    .story-card img{width:100%;height:140px;object-fit:cover;display:block}
+    .story-meta{padding:8px;font-size:0.78rem}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="loginBox" class="card" style="max-width:400px;margin:70px auto;display:none">
+      <h2 style="margin-top:0;color:#FFD166">Date Night Board Admin</h2>
+      <p style="font-size:0.85rem;color:#c2b9dc">Sign in with your admin password to manage users, plans, and stories.</p>
+      <div class="row" style="margin-top:12px">
+        <input id="adminPwd" type="password" placeholder="Admin Password" style="flex:1" />
+        <button class="btn-gold" onclick="doLogin()">Sign In</button>
+      </div>
+      <p id="loginErr" style="color:#FF6B8B;font-size:0.82rem"></p>
+    </div>
+
+    <div id="dashBox" style="display:none">
+      <div class="row" style="justify-content:space-between;margin-bottom:14px">
+        <div>
+          <h1 style="margin:0;font-size:1.5rem;color:#FFD166">Date Night Board — Admin</h1>
+          <span style="font-size:0.82rem;color:#b8b0d0">Live Users, Subscriptions & Safety Moderation</span>
+        </div>
+        <div class="row">
+          <button class="btn-soft" onclick="loadAll()">Refresh</button>
+          <button class="btn-pink" onclick="logout()">Logout</button>
+        </div>
+      </div>
+
+      <div id="statsGrid" class="grid"></div>
+
+      <div class="card" style="overflow-x:auto">
+        <div class="row" style="justify-content:space-between">
+          <h3 style="margin:0">Users Management</h3>
+          <div class="row">
+            <input id="searchQ" placeholder="Search name or email..." oninput="loadUsers()" />
+            <select id="filterSel" onchange="loadUsers()">
+              <option value="all">All Users</option>
+              <option value="plus">Plus Only</option>
+              <option value="free">Free Only</option>
+              <option value="flagged">Flagged (Blocked &gt; 0)</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>User</th><th>Plan</th><th>Streak / Dates</th><th>Blocks</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3 style="margin:0">Active 24h Stories Moderation</h3>
+        <div id="storiesBox" class="stories"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'dnb_admin_token';
+    const token = () => localStorage.getItem(KEY) || '';
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        ...opts,
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token(), ...(opts.headers || {}) }
+      });
+      if (res.status === 401 || res.status === 403) { logout(); throw new Error('Unauthorized'); }
+      return res.json();
+    }
+    async function doLogin() {
+      const pwd = document.getElementById('adminPwd').value;
+      const res = await fetch('/api/admin/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pwd })
+      });
+      const data = await res.json();
+      if (!res.ok) { document.getElementById('loginErr').textContent = data.error || 'Wrong password'; return; }
+      localStorage.setItem(KEY, data.token);
+      init();
+    }
+    function logout() { localStorage.removeItem(KEY); init(); }
+    async function loadStats() {
+      const s = await api('/api/admin/stats');
+      const items = [
+        ['Total Users', s.totalUsers], ['Plus Users', s.plusUsers], ['Linked Users', s.linkedUsers],
+        ['Flagged Users', s.flaggedUsers], ['Live Rooms', s.liveRooms], ['Active Stories', s.activeStories],
+        ['Snaps Sent', s.snaps], ['Saved Memories', s.memories]
+      ];
+      document.getElementById('statsGrid').innerHTML = items.map(([k, v]) =>
+        '<div class="stat"><span>' + k + '</span><b>' + v + '</b></div>'
+      ).join('');
+    }
+    async function loadUsers() {
+      const q = encodeURIComponent(document.getElementById('searchQ').value || '');
+      const f = encodeURIComponent(document.getElementById('filterSel').value || 'all');
+      const data = await api('/api/admin/users?q=' + q + '&filter=' + f);
+      document.getElementById('usersBody').innerHTML = (data.users || []).map(u => {
+        const isPlus = u.plan === 'plus';
+        const blocks = Number(u.block_count || 0);
+        return '<tr>' +
+          '<td>#' + u.id + '</td>' +
+          '<td><b>' + esc(u.name) + '</b><br><small style="color:#b8b0d0">' + esc(u.email) + '</small></td>' +
+          '<td><span class="badge ' + (isPlus ? 'b-plus' : 'b-free') + '">' + (isPlus ? 'PLUS (' + (u.plan_cycle || 'mo') + ')' : 'FREE') + '</span></td>' +
+          '<td>' + (u.streak || 0) + '🔥 / ' + (u.dates_played || 0) + '🎲</td>' +
+          '<td>' + (blocks > 0 ? '<span class="badge b-flag">' + blocks + ' blocks</span>' : '0') + '</td>' +
+          '<td class="row">' +
+            '<button class="btn-gold" onclick="setPlan(' + u.id + ',\\'' + (isPlus ? 'free' : 'plus') + '\\')">' + (isPlus ? 'Set Free' : 'Give Plus') + '</button>' +
+            (blocks > 0 ? '<button class="btn-soft" onclick="resetBlocks(' + u.id + ')">Reset Blocks</button>' : '') +
+            '<button class="btn-pink" onclick="delUser(' + u.id + ')">Delete</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('') || '<tr><td colspan="6" style="text-align:center;color:#999">No users found</td></tr>';
+    }
+    async function loadStories() {
+      const data = await api('/api/admin/stories');
+      document.getElementById('storiesBox').innerHTML = (data.stories || []).map(s =>
+        '<div class="story-card"><img src="' + s.image_data + '" /><div class="story-meta"><b>' + esc(s.userName) + '</b><div style="color:#ccc;margin:4px 0">' + esc(s.caption || '') + '</div><button class="btn-pink" style="width:100%" onclick="delStory(' + s.id + ')">Remove Story</button></div></div>'
+      ).join('') || '<p style="color:#999;font-size:0.85rem">No active stories right now.</p>';
+    }
+    async function setPlan(id, plan) { await api('/api/admin/users/' + id + '/plan', { method: 'PATCH', body: JSON.stringify({ plan, cycle: 'monthly' }) }); loadAll(); }
+    async function resetBlocks(id) { await api('/api/admin/users/' + id + '/reset-blocks', { method: 'PATCH' }); loadAll(); }
+    async function delUser(id) { if (!confirm('Permanently delete user #' + id + '?')) return; await api('/api/admin/users/' + id, { method: 'DELETE' }); loadAll(); }
+    async function delStory(id) { await api('/api/admin/stories/' + id, { method: 'DELETE' }); loadStories(); }
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    async function loadAll() { await Promise.all([loadStats(), loadUsers(), loadStories()]); }
+    function init() {
+      const has = !!token();
+      document.getElementById('loginBox').style.display = has ? 'none' : 'block';
+      document.getElementById('dashBox').style.display = has ? 'block' : 'none';
+      if (has) loadAll();
+    }
+    init();
+  </script>
+</body>
+</html>`);
 });
 
 // Serve built React frontend (dist/) in production (e.g., cPanel Node.js App)
