@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Users, Volume2, VolumeX, X, ArrowRight, LogOut, Heart, Trophy, AlertTriangle, Flame, Music, Send, Bell, Camera, Plus } from 'lucide-react';
 import { AVATARS, AnimalAvatar, HeartDiceLogo } from './Avatars';
-import SpinWheelModal from './SpinWheelModal';
 import { resizeImageToDataUrl } from '../utils/imageResize';
 import { playPop, playChime } from '../utils/sound';
 
@@ -79,7 +78,6 @@ export default function HomeScreen({
   const [savingStoryMem, setSavingStoryMem] = useState(false);
 
   const [showJoinModal, setShowJoinModal] = useState(false);
-  const [showSpinWheel, setShowSpinWheel] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [joinError, setJoinError] = useState('');
   const [noteDraft, setNoteDraft] = useState('');
@@ -238,36 +236,6 @@ export default function HomeScreen({
         </button>
 
         <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              playPop(muted, 620);
-              onOpenLeaderboard?.();
-            }}
-            aria-label="Global Leaderboard"
-            title="Couples Leaderboard"
-            className="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-[#FFD166] hover:bg-white/14 transition cursor-pointer"
-          >
-            <Trophy className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              playPop(muted, 600);
-              onOpenProfile?.();
-            }}
-            className="relative glass-pill px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs text-white/85 hover:text-white transition cursor-pointer"
-          >
-            <Heart className="w-3.5 h-3.5 text-[#FF6B8B] fill-current" />
-            <span>Memories ({memoriesCount})</span>
-            {pendingRequestsCount > 0 && (
-              <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-[#FFD166] text-[#161129] text-[10px] font-bold leading-none animate-pulse">
-                {pendingRequestsCount}
-              </span>
-            )}
-          </button>
-
           <button
             type="button"
             onClick={() => {
@@ -653,19 +621,6 @@ export default function HomeScreen({
             <span>Find Random 1v1 Match (Blind Vibe)</span>
           </motion.button>
         )}
-
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          type="button"
-          onClick={() => {
-            playPop(muted, 620);
-            setShowSpinWheel(true);
-          }}
-          className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#FFD166]/20 to-[#FF9F68]/20 border border-[#FFD166]/40 text-[#FFE8A3] font-display font-semibold text-xs transition flex items-center justify-center gap-2 hover:brightness-110 cursor-pointer"
-        >
-          <span>🎡</span>
-          <span>Quick Spin Wheel (Truth, Food &amp; Tasks)</span>
-        </motion.button>
       </div>
 
       {/* Blind 1v1 Matchmaking Searching Modal */}
@@ -1030,13 +985,6 @@ export default function HomeScreen({
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Quick Spin Wheel Modal */}
-      <SpinWheelModal
-        open={showSpinWheel}
-        muted={muted}
-        onClose={() => setShowSpinWheel(false)}
-      />
     </motion.div>
   );
 }
