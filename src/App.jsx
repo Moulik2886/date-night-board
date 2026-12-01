@@ -8,6 +8,8 @@ import RoomLobby from './components/RoomLobby';
 import GameBoard from './components/GameBoard';
 import ProfileMemoryScreen from './components/ProfileMemoryScreen';
 import LegalSupportModal from './components/LegalSupportModal';
+import BottomNavBar from './components/BottomNavBar';
+import SpinWheelModal from './components/SpinWheelModal';
 import LeaderboardScreen from './components/LeaderboardScreen';
 import { useRoomCall } from './hooks/useRoomCall';
 import { apiUrl, createAppSocket } from './utils/api';
@@ -516,6 +518,7 @@ export default function App() {
   };
 
   const [legalModal, setLegalModal] = useState({ open: false, tab: 'privacy' });
+  const [showSpinWheel, setShowSpinWheel] = useState(false);
 
   const handleDeleteAccount = async () => {
     if (!authToken) return false;
@@ -997,6 +1000,30 @@ export default function App() {
             />
           )}
         </AnimatePresence>
+
+        {/* Floating Bottom Navigation Bar */}
+        {(screen === 'home' || screen === 'leaderboard' || screen === 'profile') && (
+          <BottomNavBar
+            activeTab={showSpinWheel ? 'spin' : screen}
+            pendingRequestsCount={authUser?.incomingRequests?.length || 0}
+            muted={muted}
+            onSelectTab={(tab) => {
+              if (tab === 'spin') {
+                setShowSpinWheel(true);
+              } else {
+                setShowSpinWheel(false);
+                setScreen(tab);
+              }
+            }}
+          />
+        )}
+
+        {/* Quick Spin Wheel Modal */}
+        <SpinWheelModal
+          open={showSpinWheel}
+          muted={muted}
+          onClose={() => setShowSpinWheel(false)}
+        />
 
         {/* Legal, Safety, Support & Delete Account Modal */}
         <LegalSupportModal

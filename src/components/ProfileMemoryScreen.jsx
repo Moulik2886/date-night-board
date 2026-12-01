@@ -180,7 +180,7 @@ export default function ProfileMemoryScreen({
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -18 }}
       transition={{ duration: 0.25 }}
-      className="flex flex-col justify-between min-h-dvh px-5 pt-5 pb-7"
+      className="flex flex-col justify-between min-h-dvh px-5 pt-5 pb-24"
     >
       {/* Top Bar */}
       <div className="flex items-center justify-between">

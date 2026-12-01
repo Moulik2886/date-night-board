@@ -211,7 +211,7 @@ export default function HomeScreen({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.28 }}
-      className="relative flex flex-col justify-between min-h-dvh px-5 pt-5 pb-7"
+      className="relative flex flex-col justify-between min-h-dvh px-5 pt-5 pb-24"
     >
       {/* Top Bar: Account/Guest Badge & Sound Toggle */}
       <div className="flex items-center justify-between">
