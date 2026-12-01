@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowLeft, Copy, Check, Plus, Sparkles, UserPlus } from 'lucide-react';
 import { AnimalAvatar } from './Avatars';
 import VideoCallBar, { SpeakingBars } from './VideoCallBar';

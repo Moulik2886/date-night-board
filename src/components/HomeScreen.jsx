@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Users, Volume2, VolumeX, X, ArrowRight, LogOut, Heart, Trophy, AlertTriangle, Flame, Music, Send, Bell, Camera, Plus } from 'lucide-react';
+import { Sparkles, Users, Volume2, VolumeX, X, ArrowRight, LogOut, Heart, AlertTriangle, Flame, Music, Send, Bell, Camera, Plus } from 'lucide-react';
 import { AVATARS, AnimalAvatar, HeartDiceLogo } from './Avatars';
 import { resizeImageToDataUrl } from '../utils/imageResize';
 import { playPop, playChime } from '../utils/sound';
@@ -45,10 +45,6 @@ export default function HomeScreen({
   setMusicOn,
   isGuest,
   authUser,
-  memoriesCount = 0,
-  pendingRequestsCount = 0,
-  onOpenProfile,
-  onOpenLeaderboard,
   onSendLoveNote,
   snaps = [],
   onSendSnap,
