@@ -663,7 +663,7 @@ app.get('/privacy', (_req, res) => {
     <h2>3. Data Retention & Deletion</h2>
     <p>You can permanently delete your account and all associated data anytime inside the app under <strong>Profile → Legal, Safety & Account → Delete My Account</strong>, or by following <a href="/delete-account">/delete-account</a>.</p>
     <h2>4. Contact</h2>
-    <p>Questions? Email <a href="mailto:support@labourdnhdd.in">support@labourdnhdd.in</a>.</p>
+    <p>Questions? Email <a href="mailto:media.cliptheory@gmail.com">media.cliptheory@gmail.com</a>.</p>
   `));
 });
 
@@ -688,7 +688,7 @@ app.get('/support', (_req, res) => {
     <h1>Help & Support</h1>
     <p>Need help with your account, partner linking, audio/video calls, or reporting a safety issue?</p>
     <ul>
-      <li><strong>Support Email:</strong> <a href="mailto:support@labourdnhdd.in">support@labourdnhdd.in</a></li>
+      <li><strong>Support Email:</strong> <a href="mailto:media.cliptheory@gmail.com">media.cliptheory@gmail.com</a></li>
       <li><strong>Safety Reports:</strong> Use the in-game <strong>Block & Report</strong> button during any Blind Match or email us with details.</li>
       <li><strong>Response Time:</strong> Typically within 24–48 hours.</li>
     </ul>
@@ -705,7 +705,7 @@ app.get('/delete-account', (_req, res) => {
       <li>Open <strong>Privacy, Terms & Account</strong> at the bottom.</li>
       <li>Tap <strong>Delete My Account</strong> and confirm.</li>
     </ol>
-    <p>If you cannot access the app, email <a href="mailto:support@labourdnhdd.in?subject=Delete%20My%20Account">support@labourdnhdd.in</a> from your registered email address and we will erase your account within 48 hours.</p>
+    <p>If you cannot access the app, email <a href="mailto:media.cliptheory@gmail.com?subject=Delete%20My%20Account">media.cliptheory@gmail.com</a> from your registered email address and we will erase your account within 48 hours.</p>
   `));
 });
 

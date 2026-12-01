@@ -162,11 +162,11 @@ export default function LegalSupportModal({
                   anytime:
                 </p>
                 <a
-                  href="mailto:support@labourdnhdd.in?subject=Date%20Night%20Board%20Support"
+                  href="mailto:media.cliptheory@gmail.com?subject=Date%20Night%20Board%20Support"
                   className="flex items-center gap-2.5 p-3 rounded-2xl bg-white/8 border border-white/15 text-[#64DFDF] font-semibold hover:bg-white/12 transition"
                 >
                   <Mail className="w-4 h-4 shrink-0" />
-                  <span>support@labourdnhdd.in</span>
+                  <span>media.cliptheory@gmail.com</span>
                 </a>
                 <p className="text-[11px] text-white/55">
                   Typical response time: 24–48 hours. For urgent safety issues in a 1v1 room, tap{' '}
