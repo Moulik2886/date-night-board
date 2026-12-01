@@ -16,6 +16,7 @@ export function useRoomCall({
   avatar,
   userId,
   allowedPartnerId,
+  defaultMediaOff = false,
   onRemoteStart,
   onJoinError,
   onSecretCardsSync,
@@ -89,8 +90,15 @@ export function useRoomCall({
         stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
         if (!cancelled) {
           setMediaError('');
-          setMicEnabled(true);
-          setCamEnabled(true);
+          if (defaultMediaOff) {
+            stream.getAudioTracks().forEach((t) => { t.enabled = false; });
+            stream.getVideoTracks().forEach((t) => { t.enabled = false; });
+            setMicEnabled(false);
+            setCamEnabled(false);
+          } else {
+            setMicEnabled(true);
+            setCamEnabled(true);
+          }
         }
       } catch {
         // Fallback to audio-only if camera is unavailable
@@ -207,7 +215,7 @@ export function useRoomCall({
       setRemoteStream(null);
       setRoomPlayers([]);
     };
-  }, [active, roomCode, roomMode, playerName, avatar, userId, allowedPartnerId, createPeerConnection]);
+  }, [active, roomCode, roomMode, playerName, avatar, userId, allowedPartnerId, defaultMediaOff, createPeerConnection]);
 
   const toggleMic = useCallback(() => {
     const stream = localStreamRef.current;

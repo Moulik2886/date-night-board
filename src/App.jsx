@@ -50,6 +50,9 @@ export default function App() {
   const [stories, setStories] = useState([]);
   const [profileStats, setProfileStats] = useState({ datesPlayed: 0, streak: 1 });
   const [lastGameAction, setLastGameAction] = useState(null);
+  const [matchingStatus, setMatchingStatus] = useState('idle'); // 'idle' | 'searching'
+  const [blindMatch, setBlindMatch] = useState(null); // { roomCode, role, partner, revealCount, revealedData }
+  const matchSocketRef = React.useRef(null);
 
   const loadMemories = useCallback(async (token) => {
     if (!token) return;
@@ -534,8 +537,113 @@ export default function App() {
     }
   };
 
+  const handleSavePreferences = async (gender, lookingFor) => {
+    if (isGuest || !authToken) return;
+    try {
+      const res = await fetch(apiUrl('/api/profile/preferences'), {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({ gender, lookingFor }),
+      });
+      const data = await res.json();
+      if (res.ok && data.user) {
+        setAuthUser(data.user);
+        showToast('Match preferences saved! ✨');
+      }
+    } catch {
+      showToast('Could not save preferences.');
+    }
+  };
+
+  const handleFindBlindMatch = () => {
+    if (matchingStatus === 'searching') return;
+    setMatchingStatus('searching');
+
+    const socket = createAppSocket();
+    matchSocketRef.current = socket;
+
+    socket.on('connect', () => {
+      socket.emit('match:find', {
+        userId: authUser?.id || null,
+        name: playerName || authUser?.name || 'Player',
+        avatar: selectedAvatar,
+        avatarUrl: authUser?.avatarUrl || null,
+        gender: authUser?.gender || 'unspecified',
+        lookingFor: authUser?.lookingFor || 'any',
+        blockCount: authUser?.blockCount || 0,
+      });
+    });
+
+    socket.on('match:found', ({ roomCode: matchedRoom, role, partner }) => {
+      setMatchingStatus('idle');
+      setBlindMatch({
+        roomCode: matchedRoom,
+        role,
+        partner,
+        revealCount: 0,
+        revealedData: null,
+      });
+      setRoomCode(matchedRoom);
+      setRoomMode('join');
+      setPartnerJoined(true);
+      setScreen('board');
+      showToast(`Matched with ${partner.name}! Play first, reveal later ✨`);
+    });
+
+    socket.on('match:reveal-status', ({ count }) => {
+      setBlindMatch((prev) => (prev ? { ...prev, revealCount: count } : null));
+    });
+
+    socket.on('match:revealed', (revealedData) => {
+      setBlindMatch((prev) => (prev ? { ...prev, revealedData } : null));
+      showToast('Both voted! Photos Revealed! 💖');
+    });
+  };
+
+  const handleCancelBlindMatch = () => {
+    if (matchSocketRef.current) {
+      matchSocketRef.current.emit('match:cancel');
+      matchSocketRef.current.disconnect();
+      matchSocketRef.current = null;
+    }
+    setMatchingStatus('idle');
+  };
+
+  const handleVoteReveal = () => {
+    if (!blindMatch || !matchSocketRef.current) return;
+    matchSocketRef.current.emit('match:reveal-vote', { roomCode: blindMatch.roomCode });
+  };
+
+  const handleBlockAndExit = async (targetUserId) => {
+    if (targetUserId && !isGuest && authToken) {
+      try {
+        await fetch(apiUrl('/api/safety/block'), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${authToken}`,
+          },
+          body: JSON.stringify({ targetUserId, reason: 'Blocked during Blind 1v1 Match' }),
+        });
+      } catch {
+        // Ignore
+      }
+    }
+    if (matchSocketRef.current) {
+      matchSocketRef.current.disconnect();
+      matchSocketRef.current = null;
+    }
+    setBlindMatch(null);
+    setScreen('home');
+    showToast('User blocked & reported. You won’t match again. 🛡️');
+  };
+
   const handleCreateRoom = () => {
     syncProfileIfSignedIn();
+    setBlindMatch(null);
     const newCode = generateRoomCode();
     setRoomCode(newCode);
     setRoomMode('create');
@@ -545,6 +653,7 @@ export default function App() {
 
   const handleJoinRoom = (code) => {
     syncProfileIfSignedIn();
+    setBlindMatch(null);
     setRoomCode(code);
     setRoomMode('join');
     setPartnerJoined(true);
@@ -568,7 +677,8 @@ export default function App() {
     playerName,
     avatar: selectedAvatar,
     userId: authUser?.id || null,
-    allowedPartnerId: authUser?.partner?.id || null,
+    allowedPartnerId: blindMatch ? null : authUser?.partner?.id || null,
+    defaultMediaOff: Boolean(blindMatch),
     onRemoteStart: () => setScreen('board'),
     onJoinError: (msg) => {
       setScreen('home');
@@ -756,6 +866,9 @@ export default function App() {
               stories={stories}
               onPostStory={handlePostStory}
               onSaveStoryToMemory={handleSaveStoryToMemory}
+              matchingStatus={matchingStatus}
+              onFindBlindMatch={handleFindBlindMatch}
+              onCancelBlindMatch={handleCancelBlindMatch}
               onBackToLogin={handleSignOut}
               onCreateRoom={handleCreateRoom}
               onJoinRoom={handleJoinRoom}
@@ -796,6 +909,7 @@ export default function App() {
               onDeleteCustomCard={handleDeleteCustomCard}
               onSaveMilestones={handleSaveMilestones}
               onUploadAvatar={handleUploadAvatar}
+              onSavePreferences={handleSavePreferences}
               onBack={() => setScreen('home')}
               onStartNewDate={() => setScreen('home')}
             />
@@ -843,8 +957,24 @@ export default function App() {
               onSaveMemory={handleSaveMemory}
               onCompleteDate={handleCompleteDate}
               onOpenMemoryJar={() => setScreen('profile')}
-              onGoHome={() => setScreen('home')}
-              onExitToLobby={() => setScreen('lobby')}
+              onGoHome={() => {
+                setBlindMatch(null);
+                setScreen('home');
+              }}
+              blindMatch={blindMatch}
+              onVoteReveal={handleVoteReveal}
+              onBlockAndExit={handleBlockAndExit}
+              onSendPartnerRequestFromMatch={(targetUserId) => {
+                if (targetUserId) handleLinkPartner(String(targetUserId));
+              }}
+              onExitToLobby={() => {
+                if (blindMatch) {
+                  setBlindMatch(null);
+                  setScreen('home');
+                } else {
+                  setScreen('lobby');
+                }
+              }}
             />
           )}
         </AnimatePresence>

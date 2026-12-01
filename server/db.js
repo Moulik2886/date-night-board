@@ -102,6 +102,9 @@ async function initPostgres() {
       latest_note TEXT NULL,
       latest_note_from VARCHAR(60) NULL,
       latest_note_at TIMESTAMP NULL,
+      gender VARCHAR(20) NOT NULL DEFAULT 'unspecified',
+      looking_for VARCHAR(20) NOT NULL DEFAULT 'any',
+      block_count INT NOT NULL DEFAULT 0,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
@@ -111,9 +114,23 @@ async function initPostgres() {
     'ALTER TABLE users ADD COLUMN IF NOT EXISTS latest_note TEXT NULL',
     'ALTER TABLE users ADD COLUMN IF NOT EXISTS latest_note_from VARCHAR(60) NULL',
     'ALTER TABLE users ADD COLUMN IF NOT EXISTS latest_note_at TIMESTAMP NULL',
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS gender VARCHAR(20) NOT NULL DEFAULT 'unspecified'",
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS looking_for VARCHAR(20) NOT NULL DEFAULT 'any'",
+    'ALTER TABLE users ADD COLUMN IF NOT EXISTS block_count INT NOT NULL DEFAULT 0',
   ]) {
     await pool.query(colSql);
   }
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS user_blocks (
+      id SERIAL PRIMARY KEY,
+      blocker_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      blocked_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      reason VARCHAR(120) NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE (blocker_id, blocked_id)
+    )
+  `);
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS memories (
@@ -224,6 +241,9 @@ export async function initDb() {
     'ALTER TABLE users ADD COLUMN latest_note TEXT NULL',
     'ALTER TABLE users ADD COLUMN latest_note_from VARCHAR(60) NULL',
     'ALTER TABLE users ADD COLUMN latest_note_at TIMESTAMP NULL',
+    "ALTER TABLE users ADD COLUMN gender VARCHAR(20) NOT NULL DEFAULT 'unspecified'",
+    "ALTER TABLE users ADD COLUMN looking_for VARCHAR(20) NOT NULL DEFAULT 'any'",
+    'ALTER TABLE users ADD COLUMN block_count INT NOT NULL DEFAULT 0',
   ]) {
     try {
       await pool.query(colSql);
@@ -231,6 +251,19 @@ export async function initDb() {
       // Column already exists
     }
   }
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS user_blocks (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      blocker_id INT NOT NULL,
+      blocked_id INT NOT NULL,
+      reason VARCHAR(120) NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE KEY unique_block (blocker_id, blocked_id),
+      FOREIGN KEY (blocker_id) REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (blocked_id) REFERENCES users(id) ON DELETE CASCADE
+    )
+  `);
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS memories (

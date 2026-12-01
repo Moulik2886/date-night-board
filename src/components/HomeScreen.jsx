@@ -56,6 +56,9 @@ export default function HomeScreen({
   stories = [],
   onPostStory,
   onSaveStoryToMemory,
+  matchingStatus = 'idle',
+  onFindBlindMatch,
+  onCancelBlindMatch,
   onBackToLogin,
   onCreateRoom,
   onJoinRoom,
@@ -633,7 +636,63 @@ export default function HomeScreen({
           <Users className="w-4 h-4 text-[#FF6B8B]" />
           Join with Code
         </motion.button>
+
+        {!authUser?.partner && (
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            type="button"
+            onClick={() => {
+              playChime(muted);
+              onFindBlindMatch?.();
+            }}
+            className="w-full py-3 rounded-full bg-gradient-to-r from-[#8B5CF6]/35 to-[#FF6B8B]/35 border border-[#FF6B8B]/45 text-white font-display font-semibold text-xs transition flex items-center justify-center gap-2 hover:brightness-110 cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#FFD166]" />
+            <span>Find Random 1v1 Match (Blind Vibe)</span>
+          </motion.button>
+        )}
       </div>
+
+      {/* Blind 1v1 Matchmaking Searching Modal */}
+      <AnimatePresence>
+        {matchingStatus === 'searching' && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-5"
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="w-full max-w-[330px] glass-card bg-[#1e1738]/95 rounded-3xl p-6 text-center space-y-4"
+            >
+              <div className="w-16 h-16 mx-auto rounded-full bg-[#FF6B8B]/20 border border-[#FF6B8B]/50 flex items-center justify-center animate-pulse">
+                <Sparkles className="w-7 h-7 text-[#FFD166]" />
+              </div>
+              <div>
+                <h3 className="font-display text-lg font-bold text-white">
+                  Finding Your Player 2...
+                </h3>
+                <p className="text-xs text-white/60 mt-1">
+                  Matching you for a safe Blind 1v1 Icebreaker game. Photos stay hidden until you both like!
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  playPop(muted, 400);
+                  onCancelBlindMatch?.();
+                }}
+                className="w-full py-2.5 rounded-full glass-pill text-xs font-semibold text-white/80 hover:text-white cursor-pointer"
+              >
+                Cancel Search
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Story Composer Modal */}
       <AnimatePresence>

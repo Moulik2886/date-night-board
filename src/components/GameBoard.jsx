@@ -18,6 +18,8 @@ import {
   X,
   Palette,
   Music,
+  ShieldAlert,
+  Eye,
 } from 'lucide-react';
 import { AnimalAvatar } from './Avatars';
 import VideoCallBar, { SpeakingBars } from './VideoCallBar';
@@ -163,6 +165,10 @@ export default function GameBoard({
   onCompleteDate,
   onOpenMemoryJar,
   onGoHome,
+  blindMatch = null,
+  onVoteReveal,
+  onBlockAndExit,
+  onSendPartnerRequestFromMatch,
   onExitToLobby,
 }) {
   const myRole = roomCall?.myRole || 'p1';
@@ -203,6 +209,8 @@ export default function GameBoard({
   const [incomingStroke, setIncomingStroke] = useState(null);
   const [clearSignal, setClearSignal] = useState(0);
   const [winner, setWinner] = useState(null);
+  const [votedReveal, setVotedReveal] = useState(false);
+  const [revealClosed, setRevealClosed] = useState(false);
   const [remainingSecretCards, setRemainingSecretCards] = useState(() => [...secretCards]);
 
   const positionsRef = useRef(positions);
@@ -820,6 +828,57 @@ export default function GameBoard({
         </div>
       </div>
 
+      {/* Blind 1v1 Safety & Photo Reveal Bar */}
+      {blindMatch && (
+        <div className="mt-2 glass-card rounded-2xl px-3 py-2 flex items-center justify-between gap-2 border-[#8B5CF6]/40">
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              className={`text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
+                (blindMatch.partner?.blockCount || 0) === 0
+                  ? 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30'
+                  : 'bg-[#FF6B8B]/25 text-[#FF9EBB] border-[#FF6B8B]/50'
+              }`}
+            >
+              {(blindMatch.partner?.blockCount || 0) === 0
+                ? '🛡️ 0 Blocks'
+                : `⚠️ ${blindMatch.partner.blockCount} Blocks`}
+            </span>
+
+            {!blindMatch.revealedData && (
+              <button
+                type="button"
+                disabled={votedReveal}
+                onClick={() => {
+                  playChime(muted);
+                  setVotedReveal(true);
+                  onVoteReveal?.();
+                }}
+                className="px-2.5 py-1 rounded-full bg-gradient-to-r from-[#FF6B8B] to-[#FFD166] text-[#161129] text-[10px] font-display font-bold flex items-center gap-1 cursor-pointer disabled:opacity-65"
+              >
+                <Eye className="w-3 h-3" />
+                <span>
+                  {votedReveal
+                    ? `Voted (${blindMatch.revealCount}/2)`
+                    : `Reveal Photo (${blindMatch.revealCount}/2)`}
+                </span>
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              playPop(muted, 320);
+              onBlockAndExit?.(blindMatch.partner?.userId);
+            }}
+            className="px-2.5 py-1 rounded-full bg-[#FF6B8B]/20 border border-[#FF6B8B]/50 text-[#FF9EBB] text-[10px] font-bold flex items-center gap-1 hover:bg-[#FF6B8B]/35 transition cursor-pointer shrink-0"
+          >
+            <ShieldAlert className="w-3 h-3" />
+            <span>Block</span>
+          </button>
+        </div>
+      )}
+
       {/* Prominent Glowing Turn Banner */}
       <motion.div
         key={turn}
@@ -1294,6 +1353,63 @@ export default function GameBoard({
             }}
           />
         )}
+      </AnimatePresence>
+
+      {/* Blind Match Photo Reveal Celebration Modal */}
+      <AnimatePresence>
+        {blindMatch?.revealedData && !revealClosed && (() => {
+          const other =
+            myRole === 'p1' ? blindMatch.revealedData.p2 : blindMatch.revealedData.p1;
+          return (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-5"
+            >
+              <motion.div
+                initial={{ scale: 0.85, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="w-full max-w-[330px] glass-card bg-[#1e1738]/95 rounded-3xl p-6 text-center space-y-4"
+              >
+                <span className="inline-block px-3.5 py-1 rounded-full bg-[#FFD166] text-[#161129] text-[11px] font-display font-bold uppercase">
+                  💖 Photos Revealed!
+                </span>
+                <div className="w-24 h-24 mx-auto rounded-full overflow-hidden ring-4 ring-[#FF6B8B] shadow-[0_0_28px_rgba(255,107,139,0.6)]">
+                  <AnimalAvatar id={other.avatar} avatarUrl={other.avatarUrl} size="lg" />
+                </div>
+                <div>
+                  <h3 className="font-display text-xl font-bold text-white">{other.name}</h3>
+                  <p className="text-xs text-white/60 mt-0.5">
+                    You both voted to reveal! Want to keep playing together?
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  {other.userId && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playChime(muted);
+                        onSendPartnerRequestFromMatch?.(other.userId);
+                        setRevealClosed(true);
+                      }}
+                      className="w-full py-3 rounded-full btn-primary-glow text-[#161129] font-display font-bold text-sm cursor-pointer"
+                    >
+                      Keep Playing Together ❤️
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setRevealClosed(true)}
+                    className="w-full py-2.5 rounded-full glass-pill text-xs font-semibold text-white/80 cursor-pointer"
+                  >
+                    Continue Game
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          );
+        })()}
       </AnimatePresence>
 
       {/* Mini In-Game Chat Drawer */}

@@ -48,6 +48,7 @@ export default function ProfileMemoryScreen({
   onDeleteCustomCard,
   onSaveMilestones,
   onUploadAvatar,
+  onSavePreferences,
   onBack,
   onStartNewDate,
 }) {
@@ -288,6 +289,23 @@ export default function ProfileMemoryScreen({
             : `${playerName || 'Leo'}`}
         </h1>
 
+        {/* Safety Trust / Block Count Badge (Visible on all profiles) */}
+        {!isGuest && authUser && (
+          <div className="mt-1.5 flex items-center justify-center gap-2 flex-wrap">
+            <span
+              className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                (authUser.blockCount || 0) === 0
+                  ? 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30'
+                  : 'bg-[#FF6B8B]/20 text-[#FF9EBB] border-[#FF6B8B]/45'
+              }`}
+            >
+              {(authUser.blockCount || 0) === 0
+                ? '🛡️ Safe Profile • 0 Blocks'
+                : `⚠️ Blocked by ${authUser.blockCount} user${authUser.blockCount > 1 ? 's' : ''}`}
+            </span>
+          </div>
+        )}
+
         {linkedPartner && (
           <div className="flex items-center gap-2 mt-1">
             <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">
@@ -416,6 +434,42 @@ export default function ProfileMemoryScreen({
             </form>
           )}
           {linkError && <p className="text-[11px] text-[#FF6B8B]">{linkError}</p>}
+        </div>
+      )}
+
+      {/* Matchmaking Preferences (for Singles / Blind 1v1) */}
+      {!isGuest && authUser && !linkedPartner && (
+        <div className="glass-card rounded-2xl p-3 mt-3 space-y-2 border-[#8B5CF6]/30">
+          <p className="text-[11px] font-display font-bold uppercase tracking-wider text-[#C4B5FD]">
+            1v1 Matchmaking Preferences
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-[10px] text-white/50 mb-0.5">I am</label>
+              <select
+                value={authUser.gender || 'unspecified'}
+                onChange={(e) => onSavePreferences?.(e.target.value, authUser.lookingFor || 'any')}
+                className="w-full bg-[#110c21]/80 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none"
+              >
+                <option value="unspecified">Prefer not to say</option>
+                <option value="male">Boy / Male</option>
+                <option value="female">Girl / Female</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] text-white/50 mb-0.5">Looking for</label>
+              <select
+                value={authUser.lookingFor || 'any'}
+                onChange={(e) => onSavePreferences?.(authUser.gender || 'unspecified', e.target.value)}
+                className="w-full bg-[#110c21]/80 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none"
+              >
+                <option value="any">Anyone</option>
+                <option value="female">Girl / Female</option>
+                <option value="male">Boy / Male</option>
+              </select>
+            </div>
+          </div>
         </div>
       )}
 

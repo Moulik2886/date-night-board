@@ -28,10 +28,133 @@ function emitRoomPlayers(roomCode) {
   io.to(roomCode).emit('room:players', list);
 }
 
+// Matchmaking queue for Random 1v1 Blind Vibe Match
+const matchQueue = []; // { socketId, userId, name, avatar, avatarUrl, gender, lookingFor, blockCount }
+
+function isGenderCompatible(a, b) {
+  const aWantsB = a.lookingFor === 'any' || b.gender === 'unspecified' || a.lookingFor === b.gender;
+  const bWantsA = b.lookingFor === 'any' || a.gender === 'unspecified' || b.gender === a.lookingFor;
+  return aWantsB && bWantsA;
+}
+
 io.on('connection', (socket) => {
   socket.on('user:join', ({ userId }) => {
     if (!userId) return;
     socket.join(`user:${userId}`);
+  });
+
+  socket.on('match:find', async (profile) => {
+    // Remove if already in queue
+    const existingIdx = matchQueue.findIndex((q) => q.socketId === socket.id);
+    if (existingIdx !== -1) matchQueue.splice(existingIdx, 1);
+
+    const seeker = {
+      socketId: socket.id,
+      userId: profile?.userId || null,
+      name: profile?.name || 'Player',
+      avatar: profile?.avatar || 'bear',
+      avatarUrl: profile?.avatarUrl || null,
+      gender: profile?.gender || 'unspecified',
+      lookingFor: profile?.lookingFor || 'any',
+      blockCount: Number(profile?.blockCount || 0),
+    };
+
+    // Check blocked users in DB if signed in
+    let blockedIds = new Set();
+    if (seeker.userId) {
+      try {
+        const pool = getPool();
+        const [bRows] = await pool.query(
+          'SELECT blocker_id, blocked_id FROM user_blocks WHERE blocker_id = ? OR blocked_id = ?',
+          [seeker.userId, seeker.userId]
+        );
+        bRows.forEach((r) => {
+          blockedIds.add(Number(r.blocker_id));
+          blockedIds.add(Number(r.blocked_id));
+        });
+        blockedIds.delete(Number(seeker.userId));
+      } catch {
+        // Ignore if DB unavailable
+      }
+    }
+
+    const matchIdx = matchQueue.findIndex((cand) => {
+      if (cand.socketId === socket.id) return false;
+      if (seeker.userId && cand.userId && Number(seeker.userId) === Number(cand.userId)) return false;
+      if (cand.userId && blockedIds.has(Number(cand.userId))) return false;
+      return isGenderCompatible(seeker, cand);
+    });
+
+    if (matchIdx === -1) {
+      matchQueue.push(seeker);
+      socket.emit('match:waiting');
+      return;
+    }
+
+    const partner = matchQueue.splice(matchIdx, 1)[0];
+    const roomCode = `B${Math.floor(100 + Math.random() * 900)}`;
+
+    // Create blind match room (no real photo revealed until both vote!)
+    rooms.set(roomCode, {
+      players: new Map(),
+      secretCards: [],
+      hostUserId: partner.userId || null,
+      allowedPartnerId: null,
+      blindMatch: true,
+      revealVotes: new Set(),
+      profiles: { p1: partner, p2: seeker },
+    });
+
+    io.to(partner.socketId).emit('match:found', {
+      roomCode,
+      role: 'p1',
+      partner: {
+        userId: seeker.userId,
+        name: seeker.name,
+        avatar: seeker.avatar,
+        blockCount: seeker.blockCount,
+      },
+    });
+
+    socket.emit('match:found', {
+      roomCode,
+      role: 'p2',
+      partner: {
+        userId: partner.userId,
+        name: partner.name,
+        avatar: partner.avatar,
+        blockCount: partner.blockCount,
+      },
+    });
+  });
+
+  socket.on('match:cancel', () => {
+    const idx = matchQueue.findIndex((q) => q.socketId === socket.id);
+    if (idx !== -1) matchQueue.splice(idx, 1);
+  });
+
+  socket.on('match:reveal-vote', ({ roomCode }) => {
+    const room = rooms.get(roomCode);
+    if (!room) return;
+    room.revealVotes.add(socket.id);
+    io.to(roomCode).emit('match:reveal-status', { count: room.revealVotes.size });
+
+    if (room.revealVotes.size >= 2 && room.profiles) {
+      io.to(roomCode).emit('match:revealed', {
+        p1: {
+          userId: room.profiles.p1.userId,
+          name: room.profiles.p1.name,
+          avatar: room.profiles.p1.avatar,
+          avatarUrl: room.profiles.p1.avatarUrl,
+        },
+        p2: {
+          userId: room.profiles.p2.userId,
+          name: room.profiles.p2.name,
+          avatar: room.profiles.p2.avatar,
+          avatarUrl: room.profiles.p2.avatarUrl,
+        },
+      });
+    }
   });
 
   socket.on('room:join', ({ roomCode, mode, name, avatar, userId, allowedPartnerId }) => {
@@ -133,6 +256,9 @@ io.on('connection', (socket) => {
   });
 
   const handleLeave = () => {
+    const qIdx = matchQueue.findIndex((q) => q.socketId === socket.id);
+    if (qIdx !== -1) matchQueue.splice(qIdx, 1);
+
     const roomCode = socket.data.roomCode;
     if (!roomCode) return;
     const room = rooms.get(roomCode);
@@ -220,7 +346,7 @@ function evaluateStreakStatus(streakVal, lastPlayedStr) {
 
 async function fetchFullUser(pool, userId) {
   const [rows] = await pool.query(
-    'SELECT id, name, email, avatar, avatar_url, partner_code, partner_id, anniversary_date, next_meet_date, next_meet_city, streak, last_played_date, latest_note, latest_note_from, latest_note_at FROM users WHERE id = ?',
+    'SELECT id, name, email, avatar, avatar_url, partner_code, partner_id, anniversary_date, next_meet_date, next_meet_city, streak, last_played_date, latest_note, latest_note_from, latest_note_at, gender, looking_for, block_count FROM users WHERE id = ?',
     [userId]
   );
   if (rows.length === 0) return null;
@@ -284,6 +410,9 @@ async function fetchFullUser(pool, userId) {
     partner,
     streak: evalResult.streak,
     streakStatus: evalResult.streakStatus,
+    gender: row.gender || 'unspecified',
+    lookingFor: row.looking_for || 'any',
+    blockCount: Number(row.block_count || 0),
     latestNote: row.latest_note
       ? {
           text: row.latest_note,
@@ -721,6 +850,60 @@ app.post('/api/profile/complete-date', requireAuth, async (req, res) => {
   } catch (err) {
     console.error('Complete date error:', err);
     return res.status(500).json({ error: 'Server error updating date count' });
+  }
+});
+
+app.patch('/api/profile/preferences', requireAuth, async (req, res) => {
+  try {
+    const validGenders = new Set(['male', 'female', 'other', 'unspecified']);
+    const validLooking = new Set(['male', 'female', 'any']);
+    const gender = validGenders.has(req.body.gender) ? req.body.gender : 'unspecified';
+    const lookingFor = validLooking.has(req.body.lookingFor) ? req.body.lookingFor : 'any';
+
+    const pool = getPool();
+    await pool.query('UPDATE users SET gender = ?, looking_for = ? WHERE id = ?', [
+      gender,
+      lookingFor,
+      req.auth.id,
+    ]);
+    const user = await fetchFullUser(pool, req.auth.id);
+    return res.json({ user });
+  } catch (err) {
+    console.error('Preferences error:', err);
+    return res.status(500).json({ error: 'Server error saving preferences.' });
+  }
+});
+
+app.post('/api/safety/block', requireAuth, async (req, res) => {
+  try {
+    const targetUserId = Number(req.body.targetUserId);
+    const reason = String(req.body.reason || 'Reported in Blind Match').slice(0, 120);
+    if (!targetUserId || targetUserId === req.auth.id) {
+      return res.status(400).json({ error: 'Invalid user to block.' });
+    }
+
+    const pool = getPool();
+    const [existing] = await pool.query(
+      'SELECT id FROM user_blocks WHERE blocker_id = ? AND blocked_id = ?',
+      [req.auth.id, targetUserId]
+    );
+    if (existing.length === 0) {
+      await pool.query(
+        'INSERT INTO user_blocks (blocker_id, blocked_id, reason) VALUES (?, ?, ?)',
+        [req.auth.id, targetUserId, reason]
+      );
+      await pool.query('UPDATE users SET block_count = block_count + 1 WHERE id = ?', [
+        targetUserId,
+      ]);
+    }
+
+    const [[target]] = await pool.query('SELECT block_count FROM users WHERE id = ?', [
+      targetUserId,
+    ]);
+    return res.json({ ok: true, blockCount: Number(target?.block_count || 1) });
+  } catch (err) {
+    console.error('Block user error:', err);
+    return res.status(500).json({ error: 'Server error blocking user.' });
   }
 });
 
