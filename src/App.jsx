@@ -1000,54 +1000,54 @@ export default function App() {
             />
           )}
         </AnimatePresence>
-
-        {/* Floating Bottom Navigation Bar */}
-        {(screen === 'home' || screen === 'leaderboard' || screen === 'profile') && (
-          <BottomNavBar
-            activeTab={showSpinWheel ? 'spin' : screen}
-            pendingRequestsCount={authUser?.incomingRequests?.length || 0}
-            muted={muted}
-            onSelectTab={(tab) => {
-              if (tab === 'spin') {
-                setShowSpinWheel(true);
-              } else {
-                setShowSpinWheel(false);
-                setScreen(tab);
-              }
-            }}
-          />
-        )}
-
-        {/* Quick Spin Wheel Modal */}
-        <SpinWheelModal
-          open={showSpinWheel}
-          muted={muted}
-          onClose={() => setShowSpinWheel(false)}
-        />
-
-        {/* Legal, Safety, Support & Delete Account Modal */}
-        <LegalSupportModal
-          open={legalModal.open}
-          initialTab={legalModal.tab}
-          canDeleteAccount={Boolean(!isGuest && authToken && authUser)}
-          onClose={() => setLegalModal((prev) => ({ ...prev, open: false }))}
-          onDeleteAccount={handleDeleteAccount}
-        />
-
-        {/* Toast Notification */}
-        <AnimatePresence>
-          {toast && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 20 }}
-              className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#241b42] border border-[#FFD166]/40 text-xs font-medium text-[#FFE8A3] shadow-xl whitespace-nowrap"
-            >
-              {toast}
-            </motion.div>
-          )}
-        </AnimatePresence>
       </main>
+
+      {/* Floating Bottom Navigation Bar (outside main backdrop-filter so it stays pinned while scrolling) */}
+      {(screen === 'home' || screen === 'leaderboard' || screen === 'profile') && (
+        <BottomNavBar
+          activeTab={showSpinWheel ? 'spin' : screen}
+          pendingRequestsCount={authUser?.incomingRequests?.length || 0}
+          muted={muted}
+          onSelectTab={(tab) => {
+            if (tab === 'spin') {
+              setShowSpinWheel(true);
+            } else {
+              setShowSpinWheel(false);
+              setScreen(tab);
+            }
+          }}
+        />
+      )}
+
+      {/* Quick Spin Wheel Modal */}
+      <SpinWheelModal
+        open={showSpinWheel}
+        muted={muted}
+        onClose={() => setShowSpinWheel(false)}
+      />
+
+      {/* Legal, Safety, Support & Delete Account Modal */}
+      <LegalSupportModal
+        open={legalModal.open}
+        initialTab={legalModal.tab}
+        canDeleteAccount={Boolean(!isGuest && authToken && authUser)}
+        onClose={() => setLegalModal((prev) => ({ ...prev, open: false }))}
+        onDeleteAccount={handleDeleteAccount}
+      />
+
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-[#241b42] border border-[#FFD166]/40 text-xs font-medium text-[#FFE8A3] shadow-xl whitespace-nowrap"
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
