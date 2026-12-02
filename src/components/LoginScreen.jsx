@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, Lock, Eye, EyeOff, Volume2, VolumeX } from 'lucide-react';
 import { HeartDiceLogo } from './Avatars';
-import { apiUrl } from '../utils/api';
+import { postJsonWithRetry } from '../utils/api';
 import { playPop, playChime } from '../utils/sound';
 
 export default function LoginScreen({
@@ -18,6 +18,7 @@ export default function LoginScreen({
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [statusNote, setStatusNote] = useState('');
   const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
@@ -35,27 +36,29 @@ export default function LoginScreen({
     }
 
     setError('');
+    setStatusNote('');
     setLoading(true);
     try {
-      const res = await fetch(apiUrl('/api/auth/login'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: trimmedEmail, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
+      const { ok, data } = await postJsonWithRetry(
+        '/api/auth/login',
+        { email: trimmedEmail, password },
+        { onSlow: () => setStatusNote('Waking up server (~20s)...') }
+      );
+      if (!ok) {
         setError(data.error || 'Invalid email or password.');
         playPop(muted, 300);
         setLoading(false);
+        setStatusNote('');
         return;
       }
 
       playChime(muted);
       onLoginSuccess(data.token, data.user);
     } catch {
-      setError('Cannot reach server. Make sure backend is running.');
+      setError('Server is taking too long to respond. Please tap Sign In again.');
       playPop(muted, 300);
       setLoading(false);
+      setStatusNote('');
     }
   };
 
@@ -107,6 +110,9 @@ export default function LoginScreen({
             <Mail className="w-4 h-4 text-white/45 shrink-0" />
             <input
               type="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="email"
               value={email}
               onChange={(e) => {
                 setError('');
@@ -170,7 +176,7 @@ export default function LoginScreen({
             type="submit"
             className="w-full py-3.5 rounded-full btn-primary-glow text-[#161129] font-display font-bold text-base tracking-wide transition cursor-pointer disabled:opacity-60"
           >
-            {loading ? 'Signing In...' : 'Sign In'}
+            {loading ? (statusNote || 'Signing In...') : 'Sign In'}
           </motion.button>
         </form>
       </div>

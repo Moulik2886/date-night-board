@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, Lock, User, Eye, EyeOff, ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { AVATARS, AnimalAvatar, HeartDiceLogo } from './Avatars';
-import { apiUrl } from '../utils/api';
+import { postJsonWithRetry } from '../utils/api';
 import { playPop, playChime } from '../utils/sound';
 
 export default function RegisterScreen({
@@ -20,6 +20,7 @@ export default function RegisterScreen({
   const [agreedLegal, setAgreedLegal] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [statusNote, setStatusNote] = useState('');
   const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
@@ -54,32 +55,34 @@ export default function RegisterScreen({
     }
 
     setError('');
+    setStatusNote('');
     setLoading(true);
     try {
-      const res = await fetch(apiUrl('/api/auth/register'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const { ok, data } = await postJsonWithRetry(
+        '/api/auth/register',
+        {
           name: trimmedName,
           email: trimmedEmail,
           password,
           avatar,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
+        },
+        { onSlow: () => setStatusNote('Waking up server (~20s)...') }
+      );
+      if (!ok) {
         setError(data.error || 'Could not create account.');
         playPop(muted, 300);
         setLoading(false);
+        setStatusNote('');
         return;
       }
 
       playChime(muted);
       onRegisterSuccess(data.token, data.user);
     } catch {
-      setError('Cannot reach server. Make sure backend is running.');
+      setError('Server is taking too long to respond. Please tap Sign Up again.');
       playPop(muted, 300);
       setLoading(false);
+      setStatusNote('');
     }
   };
 
@@ -154,6 +157,9 @@ export default function RegisterScreen({
             <Mail className="w-4 h-4 text-white/45 shrink-0" />
             <input
               type="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="email"
               value={email}
               onChange={(e) => {
                 setError('');
@@ -289,7 +295,7 @@ export default function RegisterScreen({
             type="submit"
             className="w-full py-3.5 rounded-full btn-primary-glow text-[#161129] font-display font-bold text-base tracking-wide transition cursor-pointer disabled:opacity-60 mt-1"
           >
-            {loading ? 'Creating Account...' : 'Sign Up'}
+            {loading ? (statusNote || 'Creating Account...') : 'Sign Up'}
           </motion.button>
         </form>
       </div>

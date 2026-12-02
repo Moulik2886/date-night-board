@@ -13,7 +13,7 @@ import SpinWheelModal from './components/SpinWheelModal';
 import UpgradeModal from './components/UpgradeModal';
 import LeaderboardScreen from './components/LeaderboardScreen';
 import { useRoomCall } from './hooks/useRoomCall';
-import { apiUrl, createAppSocket } from './utils/api';
+import { apiUrl, createAppSocket, wakeServer } from './utils/api';
 import { startCozyMusic, stopCozyMusic } from './utils/sound';
 
 const TOKEN_KEY = 'dnb_token';
@@ -108,6 +108,7 @@ export default function App() {
 
     const token = localStorage.getItem(TOKEN_KEY);
     if (!token) {
+      wakeServer();
       setNextScreenAfterLoad(hasInvite ? 'lobby' : 'login');
       return;
     }
