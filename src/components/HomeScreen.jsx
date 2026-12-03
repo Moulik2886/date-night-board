@@ -214,45 +214,54 @@ export default function HomeScreen({
       transition={{ duration: 0.28 }}
       className="relative flex flex-col justify-between min-h-dvh px-5 pt-5 pb-24"
     >
-      {/* Top Bar: Account/Guest Badge & Sound Toggle */}
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => {
-            playPop(muted, 460);
-            onBackToLogin?.();
-          }}
-          title={authUser ? `Signed in as ${authUser.email} — Click to sign out` : 'Sign In / Register'}
-          className="glass-pill px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs text-white/85 hover:text-white transition cursor-pointer"
-        >
-          {authUser ? (
-            <>
-              <LogOut className="w-3.5 h-3.5 text-[#FF6B8B]" />
-              <span>{authUser.name} • Sign Out</span>
-            </>
-          ) : (
-            <>
-              <Sparkles className="w-3.5 h-3.5 text-[#FFD166]" />
-              <span>{isGuest ? 'Guest Mode' : 'Sign In'}</span>
-            </>
-          )}
-        </button>
+      {/* Top Bar: Couple Avatars + Streak + Plus Pill */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => {
+              playPop(muted, 460);
+              onBackToLogin?.();
+            }}
+            title={authUser ? `Signed in as ${authUser.email} — Click to sign out` : 'Sign In / Register'}
+            className="flex items-center gap-1.5 cursor-pointer group shrink-0"
+          >
+            <div className="flex -space-x-2">
+              <div className="w-8 h-8 rounded-full overflow-hidden ring-2 ring-[#FF6B8B] bg-[#1c1635]">
+                <AnimalAvatar id={selectedAvatar} size="sm" />
+              </div>
+              {authUser?.partner && (
+                <div className="w-8 h-8 rounded-full overflow-hidden ring-2 ring-[#FFD166] bg-[#1c1635]">
+                  <AnimalAvatar id={authUser.partner.avatar || 'bunny'} size="sm" />
+                </div>
+              )}
+            </div>
+            {!authUser && (
+              <span className="text-[11px] font-semibold text-white/80 group-hover:text-white">
+                {isGuest ? 'Guest' : 'Sign In'}
+              </span>
+            )}
+          </button>
 
-        <div className="flex items-center gap-1.5">
+          {authUser && (
+            <span className="glass-pill px-2.5 py-1 rounded-full flex items-center gap-1 text-[11px] font-semibold text-[#FFD166] shrink-0">
+              <Flame className="w-3 h-3 text-[#FF9F68] fill-current" />
+              <span>{authUser.streak || 1}-Day Streak</span>
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => {
               playPop(muted, 620);
               onOpenUpgrade?.('');
             }}
-            className={`px-2.5 py-1.5 rounded-full text-[11px] font-display font-bold flex items-center gap-1 transition cursor-pointer ${
-              isPlus
-                ? 'bg-[#FFD166]/20 border border-[#FFD166]/45 text-[#FFD166]'
-                : 'bg-gradient-to-r from-[#FFD166] to-[#FF9F68] text-[#161129] shadow-[0_4px_14px_rgba(255,209,102,0.35)]'
-            }`}
+            className="px-3 py-1.5 rounded-full text-[11px] font-display font-bold flex items-center gap-1 transition cursor-pointer bg-gradient-to-r from-[#FFE082] via-[#FFD166] to-[#FF9F68] text-[#161129] shadow-[0_4px_16px_rgba(255,209,102,0.4)]"
           >
             <Crown className="w-3 h-3" />
-            <span>{isPlus ? 'Plus' : 'Upgrade'}</span>
+            <span>{isPlus ? 'Plus' : 'Plus'}</span>
           </button>
 
           <button
@@ -263,27 +272,31 @@ export default function HomeScreen({
             }}
             aria-label={musicOn ? 'Turn off cozy music' : 'Turn on cozy music'}
             title="Cozy Lo-Fi Music"
-            className={`glass-pill w-9 h-9 rounded-full flex items-center justify-center transition cursor-pointer ${
-              musicOn ? 'text-[#FF9EBB] ring-1 ring-[#FF6B8B]/60 shadow-[0_0_12px_rgba(255,107,139,0.45)]' : 'text-white/60 hover:text-white'
+            className={`glass-pill w-8 h-8 rounded-full flex items-center justify-center transition cursor-pointer ${
+              musicOn ? 'text-[#FF9EBB] ring-1 ring-[#FF6B8B]/60' : 'text-white/60 hover:text-white'
             }`}
           >
-            <Music className="w-4 h-4" />
+            <Music className="w-3.5 h-3.5" />
           </button>
 
           <button
             type="button"
             onClick={() => setMuted(!muted)}
             aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
-            className="glass-card w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            className="glass-card w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:text-white transition cursor-pointer"
           >
-            {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-[#FFD166]" />}
+            {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 text-[#FFD166]" />}
           </button>
         </div>
       </div>
 
       {/* 24-Hour Couple Stories Row (Instagram-style) */}
       {!isGuest && authUser && (
-        <div className="flex items-center gap-3.5 mt-3 px-1">
+        <div className="mt-4">
+          <p className="text-xs font-display font-semibold text-white/85 px-1 mb-2">
+            24h Couple Stories
+          </p>
+          <div className="flex items-center gap-3.5 px-1">
           <input
             ref={storyInputRef}
             type="file"
@@ -360,6 +373,7 @@ export default function HomeScreen({
               </span>
             </div>
           )}
+          </div>
         </div>
       )}
 
@@ -605,15 +619,36 @@ export default function HomeScreen({
       )}
 
       {/* Bottom CTA Buttons */}
-      <div className="space-y-3 mt-6">
+      <div className="space-y-3 mt-5">
         <motion.button
           whileTap={{ scale: 0.97 }}
           type="button"
           onClick={handleCreate}
-          className="w-full py-3.5 rounded-full btn-primary-glow text-[#161129] font-display font-bold text-base tracking-wide transition cursor-pointer"
+          className="w-full py-4 rounded-full btn-coral-glow text-white font-display font-bold text-base tracking-wide transition cursor-pointer"
         >
-          Create Date Room
+          Start Date Night
         </motion.button>
+
+        {!authUser?.partner && (
+          <motion.button
+            whileTap={{ scale: 0.98 }}
+            type="button"
+            onClick={() => {
+              playChime(muted);
+              onFindBlindMatch?.();
+            }}
+            className="relative w-full py-4 px-5 rounded-2xl glass-card border border-white/15 text-center transition hover:border-[#FF6B8B]/45 cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[#FFD166]/80 absolute top-3 right-3.5" />
+            <Sparkles className="w-3 h-3 text-[#FF6B8B]/75 absolute bottom-3 left-3.5" />
+            <p className="font-display text-sm font-bold text-white">
+              Blind 1v1 Match
+            </p>
+            <p className="text-[11px] text-white/60 mt-0.5">
+              Play a live challenge with a random match
+            </p>
+          </motion.button>
+        )}
 
         <motion.button
           whileTap={{ scale: 0.97 }}
@@ -623,26 +658,11 @@ export default function HomeScreen({
             setJoinError('');
             setShowJoinModal(true);
           }}
-          className="w-full py-3.5 rounded-full glass-pill text-white font-display font-semibold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full py-3 rounded-full glass-pill text-white/90 font-display font-semibold text-xs transition flex items-center justify-center gap-2 cursor-pointer"
         >
-          <Users className="w-4 h-4 text-[#FF6B8B]" />
-          Join with Code
+          <Users className="w-3.5 h-3.5 text-[#FF6B8B]" />
+          Join with Room Code
         </motion.button>
-
-        {!authUser?.partner && (
-          <motion.button
-            whileTap={{ scale: 0.97 }}
-            type="button"
-            onClick={() => {
-              playChime(muted);
-              onFindBlindMatch?.();
-            }}
-            className="w-full py-3 rounded-full bg-gradient-to-r from-[#8B5CF6]/35 to-[#FF6B8B]/35 border border-[#FF6B8B]/45 text-white font-display font-semibold text-xs transition flex items-center justify-center gap-2 hover:brightness-110 cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#FFD166]" />
-            <span>Find Random 1v1 Match (Blind Vibe)</span>
-          </motion.button>
-        )}
       </div>
 
       {/* Blind 1v1 Matchmaking Searching Modal */}

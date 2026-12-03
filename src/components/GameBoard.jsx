@@ -41,44 +41,44 @@ import { playPop, playChime } from '../utils/sound';
 
 const TILE_STYLES = {
   talk: {
-    bg: 'from-[#FF6B8B]/85 to-[#EC4899]/75 border-[#FF9EBB]/50 shadow-[0_0_16px_rgba(255,107,139,0.35)]',
-    iconColor: 'text-[#4A0D25]',
+    bg: 'from-[#241938]/95 to-[#181228]/95 border-[#FF5E8A]/65 shadow-[0_0_14px_rgba(255,94,138,0.28)]',
+    iconColor: 'text-[#FF7AA2]',
     badgeBg: 'bg-[#FF6B8B]',
     Icon: MessageCircle,
   },
   dare: {
-    bg: 'from-[#FF9F68]/90 to-[#FB7185]/80 border-[#FFC3A0]/50 shadow-[0_0_16px_rgba(255,142,114,0.35)]',
-    iconColor: 'text-[#4A180D]',
+    bg: 'from-[#261a33]/95 to-[#191227]/95 border-[#FF9F68]/65 shadow-[0_0_14px_rgba(255,159,104,0.28)]',
+    iconColor: 'text-[#FFA97A]',
     badgeBg: 'bg-[#FF7F5C]',
     Icon: Drama,
   },
   sync: {
-    bg: 'from-[#FFE082]/90 to-[#FFD166]/80 border-[#FFF3C4]/60 shadow-[0_0_16px_rgba(255,209,102,0.38)]',
-    iconColor: 'text-[#4D3400]',
+    bg: 'from-[#261e33]/95 to-[#191326]/95 border-[#FFD166]/65 shadow-[0_0_14px_rgba(255,209,102,0.28)]',
+    iconColor: 'text-[#FFD166]',
     badgeBg: 'bg-[#FFD166] text-[#161129]',
     Icon: Zap,
   },
   mystery: {
-    bg: 'from-[#C4B5FD]/85 to-[#A78BFA]/75 border-[#DDD6FE]/50 shadow-[0_0_16px_rgba(167,139,250,0.35)]',
-    iconColor: 'text-[#281457]',
+    bg: 'from-[#21193b]/95 to-[#16112a]/95 border-[#A78BFA]/65 shadow-[0_0_14px_rgba(167,139,250,0.3)]',
+    iconColor: 'text-[#C4B5FD]',
     badgeBg: 'bg-[#A78BFA]',
     Icon: Gift,
   },
   hug: {
-    bg: 'from-[#FDA4AF]/85 to-[#F43F5E]/75 border-[#FECDD3]/55 shadow-[0_0_16px_rgba(244,63,94,0.35)]',
-    iconColor: 'text-[#4C0519]',
+    bg: 'from-[#281834]/95 to-[#191125]/95 border-[#FB7185]/65 shadow-[0_0_14px_rgba(251,113,133,0.3)]',
+    iconColor: 'text-[#FB7185]',
     badgeBg: 'bg-[#F43F5E]',
     Icon: Heart,
   },
   doodle: {
-    bg: 'from-[#7DD3FC]/90 to-[#38BDF8]/80 border-[#BAE6FD]/60 shadow-[0_0_16px_rgba(56,189,248,0.4)]',
-    iconColor: 'text-[#082F49]',
+    bg: 'from-[#182238]/95 to-[#121629]/95 border-[#38BDF8]/65 shadow-[0_0_14px_rgba(56,189,248,0.3)]',
+    iconColor: 'text-[#7DD3FC]',
     badgeBg: 'bg-[#38BDF8] text-[#082032]',
     Icon: Palette,
   },
   finish: {
-    bg: 'from-[#FFE57F] via-[#FFD166] to-[#F59E0B] border-[#FFF8DC]/80 shadow-[0_0_24px_rgba(255,209,102,0.7)]',
-    iconColor: 'text-[#4A2E00]',
+    bg: 'from-[#FFD166]/35 via-[#FF9F68]/30 to-[#FF6B8B]/35 border-[#FFD166] shadow-[0_0_22px_rgba(255,209,102,0.55)]',
+    iconColor: 'text-[#FFD166]',
     badgeBg: 'bg-[#FFD166] text-[#161129]',
     Icon: Crown,
   },
@@ -959,7 +959,7 @@ export default function GameBoard({
                       : ''
                   }`}
                 >
-                  <span className="absolute top-1 left-1.5 text-[9px] font-bold text-black/45">
+                  <span className="absolute top-1 left-1.5 text-[9px] font-bold text-white/35">
                     {tile.id}
                   </span>
 
@@ -1043,7 +1043,7 @@ export default function GameBoard({
           onClick={handleRollDice}
           className={`flex-1 py-3 px-5 rounded-full flex items-center justify-center gap-3 font-display font-bold text-base tracking-wide transition ${
             isMyTurn
-              ? 'btn-primary-glow text-[#161129] cursor-pointer'
+              ? 'btn-coral-glow text-white cursor-pointer'
               : 'glass-pill text-white/50 cursor-not-allowed opacity-75'
           }`}
         >

@@ -36,42 +36,42 @@ const WHEEL_DECKS = {
     label: 'Truth or Dare',
     emoji: '🎭',
     items: [
-      { short: 'First Crush', color: '#FF6B8B', text: 'Truth: What was your exact first impression of me?' },
-      { short: '10s Compliment', color: '#FFD166', text: 'Dare: Give me 3 genuine compliments in 10 seconds!' },
-      { short: 'Secret Habit', color: '#64DFDF', text: 'Truth: What cute habit of mine do you secretly love?' },
-      { short: 'Sing a Line', color: '#C77DFF', text: 'Dare: Sing 1 romantic song line right now!' },
-      { short: 'Dream Trip', color: '#FF9F68', text: 'Truth: Where is our dream honeymoon / trip destination?' },
-      { short: 'Funny Selfie', color: '#4CC9F0', text: 'Dare: Send a goofy selfie or make a funny face!' },
-      { short: 'Best Memory', color: '#F72585', text: 'Truth: Which moment together made you happiest?' },
-      { short: 'Voice Note', color: '#06D6A0', text: 'Dare: Say "I adore you" in your cutest dramatic voice!' },
+      { short: 'First Crush', color: '#E8C07D', textColor: '#1a1126', text: 'Truth: What was your exact first impression of me?' },
+      { short: 'Compliment', color: '#4A1D59', textColor: '#ffffff', text: 'Dare: Give me 3 genuine compliments in 10 seconds!' },
+      { short: 'Secret Habit', color: '#E65178', textColor: '#ffffff', text: 'Truth: What cute habit of mine do you secretly love?' },
+      { short: 'Sing a Line', color: '#2B1442', textColor: '#FFD166', text: 'Dare: Sing 1 romantic song line right now!' },
+      { short: 'Dream Trip', color: '#E8C07D', textColor: '#1a1126', text: 'Truth: Where is our dream honeymoon / trip destination?' },
+      { short: 'Funny Selfie', color: '#6D286B', textColor: '#ffffff', text: 'Dare: Send a goofy selfie or make a funny face!' },
+      { short: 'Best Memory', color: '#E65178', textColor: '#ffffff', text: 'Truth: Which moment together made you happiest?' },
+      { short: 'Voice Note', color: '#2B1442', textColor: '#FFD166', text: 'Dare: Say "I adore you" in your cutest dramatic voice!' },
     ],
   },
   food_movie: {
     label: 'Food & Movie',
     emoji: '🍕',
     items: [
-      { short: 'Pizza Night', color: '#FF6B8B', text: 'Order Pizza & Garlic Bread tonight! 🍕' },
-      { short: 'Rom-Com', color: '#FFD166', text: 'Watch a cozy Rom-Com movie together! 🎬' },
-      { short: 'Ice Cream', color: '#64DFDF', text: 'Late night Ice Cream / Dessert run! 🍨' },
-      { short: 'Horror Flick', color: '#C77DFF', text: 'Watch a Thriller / Horror movie with lights off! 👻' },
-      { short: 'Street Food', color: '#FF9F68', text: 'Go for Momos / Chaat / Street Food date! 🥟' },
-      { short: 'Anime / Series', color: '#4CC9F0', text: 'Binge 2 episodes of a new series together! 📺' },
-      { short: 'Cook Together', color: '#F72585', text: 'Cook Maggi / Pasta together on video call or kitchen! 🍝' },
-      { short: 'Coffee & Talk', color: '#06D6A0', text: 'Just Iced Coffee + deep 30-min late night talk! ☕' },
+      { short: 'Pizza Night', color: '#E8C07D', textColor: '#1a1126', text: 'Order Pizza & Garlic Bread tonight! 🍕' },
+      { short: 'Rom-Com', color: '#4A1D59', textColor: '#ffffff', text: 'Watch a cozy Rom-Com movie together! 🎬' },
+      { short: 'Ice Cream', color: '#E65178', textColor: '#ffffff', text: 'Late night Ice Cream / Dessert run! 🍨' },
+      { short: 'Thriller', color: '#2B1442', textColor: '#FFD166', text: 'Watch a Thriller movie with lights off! 👻' },
+      { short: 'Street Food', color: '#E8C07D', textColor: '#1a1126', text: 'Go for Momos / Chaat / Street Food date! 🥟' },
+      { short: 'Series Night', color: '#6D286B', textColor: '#ffffff', text: 'Binge 2 episodes of a new series together! 📺' },
+      { short: 'Cook-Off', color: '#E65178', textColor: '#ffffff', text: 'Make each other’s favorite pasta live on call! 🍝' },
+      { short: 'Iced Coffee', color: '#2B1442', textColor: '#FFD166', text: 'Iced Coffee + deep 30-min late night talk! ☕' },
     ],
   },
   date_tasks: {
     label: 'Couple Tasks',
     emoji: '💖',
     items: [
-      { short: '5-Min Hug', color: '#FF6B8B', text: 'Next time we meet: 1-minute tight hug mandatory! 🤗' },
-      { short: 'Plan Next Date', color: '#FFD166', text: 'You get to plan our entire next weekend date! 📅' },
-      { short: 'Love Letter', color: '#64DFDF', text: 'Write a 3-line sweet note in chat or Memory Jar! 💌' },
-      { short: 'Photo Swap', color: '#C77DFF', text: 'Take a cute Snap right now and send it! 📸' },
-      { short: 'No Phones', color: '#FF9F68', text: '15 minutes of zero distractions — just us talking! ✨' },
-      { short: 'Song Dedicate', color: '#4CC9F0', text: 'Dedicate a song that reminds you of me! 🎵' },
-      { short: 'Wish Granted', color: '#F72585', text: 'Lucky Spin! Ask for 1 small cute wish right now! 🌟' },
-      { short: 'Goodnight Call', color: '#06D6A0', text: 'Stay on call for 5 extra minutes tonight! 📞' },
+      { short: 'Tight Hug', color: '#E8C07D', textColor: '#1a1126', text: 'Next time we meet: 1-minute tight hug mandatory! 🤗' },
+      { short: 'Plan Date', color: '#4A1D59', textColor: '#ffffff', text: 'You get to plan our entire next weekend date! 📅' },
+      { short: 'Love Letter', color: '#E65178', textColor: '#ffffff', text: 'Write a 3-line sweet note in chat or Memory Jar! 💌' },
+      { short: 'Photo Swap', color: '#2B1442', textColor: '#FFD166', text: 'Take a cute Snap right now and send it! 📸' },
+      { short: 'No Phones', color: '#E8C07D', textColor: '#1a1126', text: '15 minutes of zero distractions — just us talking! ✨' },
+      { short: 'Song Dedicate', color: '#6D286B', textColor: '#ffffff', text: 'Dedicate a song that reminds you of me! 🎵' },
+      { short: 'Wish Granted', color: '#E65178', textColor: '#ffffff', text: 'Lucky Spin! Ask for 1 small cute wish right now! 🌟' },
+      { short: 'Extra Call', color: '#2B1442', textColor: '#FFD166', text: 'Stay on call for 5 extra minutes tonight! 📞' },
     ],
   },
 };
@@ -242,8 +242,8 @@ export default function SpinWheelModal({ open, muted, isPlus = false, onOpenUpgr
                       <text
                         x="100"
                         y="32"
-                        fill="#161129"
-                        fontSize="7.5"
+                        fill={item.textColor || '#161129'}
+                        fontSize="7.4"
                         fontWeight="800"
                         textAnchor="middle"
                         transform={`rotate(${midAngle} 100 100)`}
