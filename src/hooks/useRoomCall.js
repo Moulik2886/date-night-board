@@ -37,6 +37,7 @@ export function useRoomCall({
   const onJoinErrorRef = useRef(onJoinError);
   const onSecretCardsSyncRef = useRef(onSecretCardsSync);
   const onGameActionRef = useRef(onGameAction);
+  const gameActionListenersRef = useRef(new Set());
   const joinInfoRef = useRef({ playerName, avatar, userId, allowedPartnerId });
   onRemoteStartRef.current = onRemoteStart;
   onJoinErrorRef.current = onJoinError;
@@ -152,7 +153,15 @@ export function useRoomCall({
     });
 
     socket.on('game:action', (action) => {
-      if (!cancelled) onGameActionRef.current?.(action);
+      if (cancelled) return;
+      gameActionListenersRef.current.forEach((listener) => {
+        try {
+          listener(action);
+        } catch {
+          // Ignore listener errors
+        }
+      });
+      onGameActionRef.current?.(action);
     });
 
     socket.on('room:started', () => {
@@ -262,6 +271,14 @@ export function useRoomCall({
     [roomCode]
   );
 
+  const subscribeGameAction = useCallback((listener) => {
+    if (typeof listener !== 'function') return () => {};
+    gameActionListenersRef.current.add(listener);
+    return () => {
+      gameActionListenersRef.current.delete(listener);
+    };
+  }, []);
+
   const myPlayer = roomPlayers.find((p) => p.id === mySocketId);
   const myRole = myPlayer?.role || 'p1';
 
@@ -279,5 +296,6 @@ export function useRoomCall({
     emitStartGame,
     emitSecretCard,
     emitGameAction,
+    subscribeGameAction,
   };
 }

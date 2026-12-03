@@ -1321,6 +1321,8 @@ export default function GameBoard({
             guesserName={turn === 'p1' ? p2Info.name : p1Info.name}
             incomingStroke={incomingStroke}
             clearSignal={clearSignal}
+            subscribeGameAction={roomCall?.subscribeGameAction}
+            mySocketId={roomCall?.mySocketId}
             muted={muted}
             onStroke={(stroke) => {
               if (isMultiplayer) roomCall?.emitGameAction?.('DOODLE_STROKE', stroke);

@@ -13,6 +13,8 @@ export default function DoodleMiniGame({
   guesserName,
   incomingStroke,
   clearSignal,
+  subscribeGameAction,
+  mySocketId,
   muted,
   onStroke,
   onClear,
@@ -40,9 +42,26 @@ export default function DoodleMiniGame({
     ctx.stroke();
   };
 
-  // Draw remote partner strokes
+  // Direct zero-drop subscription for real-time partner strokes & clears
   useEffect(() => {
-    if (!incomingStroke) return;
+    if (!subscribeGameAction) return;
+    return subscribeGameAction((action) => {
+      if (!action || (mySocketId && action.from === mySocketId)) return;
+      if (action.type === 'DOODLE_STROKE' && action.payload) {
+        const { x0, y0, x1, y1, color: strokeColor } = action.payload;
+        drawSegment(x0, y0, x1, y1, strokeColor);
+      } else if (action.type === 'DOODLE_CLEAR') {
+        const canvas = canvasRef.current;
+        if (canvas) {
+          canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+    });
+  }, [subscribeGameAction, mySocketId]);
+
+  // Fallback: Draw remote partner strokes if passed via prop
+  useEffect(() => {
+    if (subscribeGameAction || !incomingStroke) return;
     drawSegment(
       incomingStroke.x0,
       incomingStroke.y0,
@@ -50,7 +69,7 @@ export default function DoodleMiniGame({
       incomingStroke.y1,
       incomingStroke.color
     );
-  }, [incomingStroke]);
+  }, [incomingStroke, subscribeGameAction]);
 
   // Clear canvas on remote clear
   useEffect(() => {
@@ -89,8 +108,18 @@ export default function DoodleMiniGame({
 
   const handlePointerDown = (e) => {
     if ((!isDrawer && isMultiplayer) || doodleState.resolved || secondsLeft === 0) return;
+    e.currentTarget?.setPointerCapture?.(e.pointerId);
+    const pt = getPoint(e);
     drawingRef.current = true;
-    lastPtRef.current = getPoint(e);
+    lastPtRef.current = pt;
+    drawSegment(pt.x, pt.y, pt.x + 0.01, pt.y + 0.01, color);
+    onStroke?.({
+      x0: pt.x,
+      y0: pt.y,
+      x1: pt.x + 0.01,
+      y1: pt.y + 0.01,
+      color,
+    });
   };
 
   const handlePointerMove = (e) => {
@@ -182,6 +211,7 @@ export default function DoodleMiniGame({
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
             onPointerLeave={handlePointerUp}
             className={`w-full h-[190px] touch-none block ${
               isDrawer || !isMultiplayer ? 'cursor-crosshair' : 'cursor-default'
