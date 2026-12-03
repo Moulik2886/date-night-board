@@ -427,7 +427,7 @@ export default function ProfileMemoryScreen({
                   setPartnerInput(e.target.value);
                 }}
                 placeholder="Partner's email or code (e.g. MIA482)"
-                className="flex-1 min-w-0 bg-white/90 border border-[#E9DDFB] rounded-xl px-3 py-2 text-xs text-[#302344] placeholder:text-[#A69AAF] focus:outline-none focus:border-[#FF6B8B]"
+                className="flex-1 min-w-0 bg-white/90 border border-[#E9DDFB] rounded-xl px-3 py-2 text-xs text-[#302344] placeholder:text-[#766A86]/80 focus:outline-none focus:border-[#E04D7E]"
               />
               <button
                 type="submit"
@@ -569,7 +569,7 @@ export default function ProfileMemoryScreen({
                   value={cityInput}
                   onChange={(e) => setCityInput(e.target.value)}
                   placeholder="Meetup city (e.g. Mumbai)"
-                  className="flex-1 bg-white/90 border border-[#E9DDFB] rounded-xl px-3 py-1.5 text-xs text-[#302344] placeholder:text-[#A69AAF] focus:outline-none focus:border-[#FFD166]"
+                  className="flex-1 bg-white/90 border border-[#E9DDFB] rounded-xl px-3 py-1.5 text-xs text-[#302344] placeholder:text-[#766A86]/80 focus:outline-none focus:border-[#FFD166]"
                 />
                 <button
                   type="submit"
@@ -601,7 +601,7 @@ export default function ProfileMemoryScreen({
         </div>
 
         <div className="glass-card rounded-2xl py-3 px-2 text-center">
-          <p className="font-display text-xl font-bold text-[#FF6B8B]">
+          <p className="font-display text-xl font-bold text-[#D64174]">
             {memories.length}
           </p>
           <p className="text-[11px] text-[#766A86] mt-0.5">Memories</p>
@@ -619,7 +619,7 @@ export default function ProfileMemoryScreen({
             }}
             className={`py-2 rounded-full text-xs font-display font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
               activeTab === 'memories'
-                ? 'bg-gradient-to-r from-[#FF8EAC] to-[#F36F9A] text-white shadow-md'
+                ? 'bg-gradient-to-r from-[#E04D7E] to-[#F36F9A] text-white shadow-md'
                 : 'text-[#766A86] hover:text-[#302344]'
             }`}
           >
@@ -712,7 +712,7 @@ export default function ProfileMemoryScreen({
                   onClick={() => setCardType('talk')}
                   className={`px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
                     cardType === 'talk'
-                      ? 'bg-[#FF6B8B] text-white'
+                      ? 'bg-[#E04D7E] text-white shadow-sm'
                       : 'bg-[#F8F5FF] text-[#766A86]'
                   }`}
                 >
@@ -740,7 +740,7 @@ export default function ProfileMemoryScreen({
                     setCardDraft(e.target.value);
                   }}
                   placeholder="Write a personal question or dare..."
-                  className="flex-1 min-w-0 bg-white/90 border border-[#E9DDFB] rounded-xl px-3 py-2 text-xs text-[#302344] placeholder:text-[#A69AAF] focus:outline-none focus:border-[#FFD166]"
+                  className="flex-1 min-w-0 bg-white/90 border border-[#E9DDFB] rounded-xl px-3 py-2 text-xs text-[#302344] placeholder:text-[#766A86]/80 focus:outline-none focus:border-[#E04D7E]"
                 />
                 <button
                   type="submit"
@@ -826,7 +826,7 @@ export default function ProfileMemoryScreen({
         }}
         className="w-full py-2.5 px-4 rounded-2xl glass-pill text-xs font-semibold text-[#766A86] hover:text-[#302344] flex items-center justify-center gap-2 mt-3 cursor-pointer"
       >
-        <Shield className="w-3.5 h-3.5 text-[#64DFDF]" />
+        <Shield className="w-3.5 h-3.5 text-[#0D9488]" />
         <span>Privacy, Terms (18+), Support &amp; Delete Account</span>
       </button>
 
@@ -838,7 +838,7 @@ export default function ProfileMemoryScreen({
           playChime(muted);
           onStartNewDate();
         }}
-        className="w-full py-3.5 rounded-full btn-primary-glow text-[#161129] font-display font-bold text-base tracking-wide mt-4 cursor-pointer"
+        className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#E04D7E] via-[#F36F9A] to-[#FF759F] text-white shadow-[0_10px_24px_rgba(224,77,126,0.32)] font-display font-bold text-base tracking-wide mt-4 cursor-pointer"
       >
         Start New Date Night
       </motion.button>
