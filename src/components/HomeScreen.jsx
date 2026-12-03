@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Users, Volume2, VolumeX, X, ArrowRight, LogOut, Heart, AlertTriangle, Flame, Music, Send, Bell, Camera, Plus, Crown } from 'lucide-react';
-import { AVATARS, AnimalAvatar, HeartDiceLogo } from './Avatars';
+import { AVATARS, AnimalAvatar } from './Avatars';
 import { resizeImageToDataUrl } from '../utils/imageResize';
 import { playPop, playChime } from '../utils/sound';
 
@@ -212,7 +212,7 @@ export default function HomeScreen({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.28 }}
-      className="relative flex flex-col justify-between min-h-dvh px-5 pt-5 pb-24"
+      className="relative flex flex-col justify-between min-h-dvh px-5 pt-5 pb-28"
     >
       {/* Top Bar: Couple Avatars + Streak + Plus Pill */}
       <div className="flex items-center justify-between gap-2">
@@ -406,82 +406,52 @@ export default function HomeScreen({
         </div>
       )}
 
-      {/* Hero Logo & Title */}
-      <div className="flex flex-col items-center text-center mt-3 mb-4">
-        <motion.div
-          animate={{ y: [0, -5, 0] }}
-          transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          <HeartDiceLogo className="w-24 h-24" />
-        </motion.div>
-        <h1 className="font-display text-[28px] font-bold tracking-tight text-white mt-2 leading-tight">
-          Date Night Board
-        </h1>
-        <p className="text-sm text-white/60 mt-0.5">Play Together Anywhere</p>
-      </div>
-
-      {/* Setup Form */}
-      <div className="space-y-5 my-auto">
-        {/* Name Input */}
-        <div className="glass-card rounded-2xl px-4 py-2.5 focus-within:border-[#FF6B8B]/60 transition">
-          <label htmlFor="player-name" className="block text-[11px] font-medium text-white/50 uppercase tracking-wider">
-            Name
-          </label>
-          <input
-            id="player-name"
-            type="text"
-            maxLength={16}
-            value={playerName}
-            onChange={(e) => setPlayerName(e.target.value)}
-            placeholder="Your nickname..."
-            className="w-full bg-transparent text-white text-base font-semibold placeholder:text-white/30 focus:outline-none mt-0.5"
-          />
-        </div>
-
-        {/* Avatar Picker */}
-        <div>
-          <h2 className="font-display text-sm font-semibold text-white/90 mb-2.5 px-1">
-            Choose Avatar
-          </h2>
-          <div className="grid grid-cols-4 gap-2.5">
-            {AVATARS.map((av) => {
-              const isSelected = selectedAvatar === av.id;
-              return (
-                <button
-                  key={av.id}
-                  type="button"
-                  onClick={() => {
-                    playPop(muted, 620);
-                    setSelectedAvatar(av.id);
-                  }}
-                  className="flex flex-col items-center gap-1.5 group cursor-pointer"
-                >
-                  <div
-                    className={`w-16 h-16 rounded-full overflow-hidden flex items-center justify-center transition-all duration-200 bg-[#1c1635] border ${
-                      isSelected
-                        ? `ring-2 ${av.ring} border-transparent scale-105 shadow-[0_0_24px_rgba(255,107,139,0.55)]`
-                        : 'border-white/12 group-hover:border-white/25'
-                    }`}
-                  >
-                    <AnimalAvatar id={av.id} size="md" />
-                  </div>
-                  <span
-                    className={`text-xs font-medium transition ${
-                      isSelected ? 'text-white' : 'text-white/55'
-                    }`}
-                  >
-                    {av.label}
-                  </span>
-                </button>
-              );
-            })}
+      {/* Guest Quick Profile Pill (keeps Home clean like mockup) */}
+      {(isGuest || !authUser) && (
+        <div className="mt-3 flex items-center justify-between gap-2 glass-card rounded-2xl px-3.5 py-2.5">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <div className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-[#FF6B8B]/70 shrink-0 bg-[#1c1635]">
+              <AnimalAvatar id={selectedAvatar} size="sm" />
+            </div>
+            <input
+              id="player-name"
+              type="text"
+              maxLength={16}
+              value={playerName}
+              onChange={(e) => setPlayerName(e.target.value)}
+              placeholder="Your nickname..."
+              className="w-full bg-transparent text-white text-sm font-semibold placeholder:text-white/35 focus:outline-none"
+            />
+          </div>
+          <div className="flex items-center gap-1 shrink-0">
+            {AVATARS.map((av) => (
+              <button
+                key={av.id}
+                type="button"
+                onClick={() => {
+                  playPop(muted, 620);
+                  setSelectedAvatar(av.id);
+                }}
+                className={`w-7 h-7 rounded-full overflow-hidden border transition cursor-pointer ${
+                  selectedAvatar === av.id
+                    ? 'ring-2 ring-[#FFD166] border-transparent scale-110'
+                    : 'border-white/15 opacity-60 hover:opacity-100'
+                }`}
+                title={av.label}
+              >
+                <AnimalAvatar id={av.id} size="sm" />
+              </button>
+            ))}
           </div>
         </div>
+      )}
 
-        {/* Tonight's Vibe */}
+      {/* Setup Form */}
+      <div className="space-y-4 my-auto pt-3">
+        {/* Vibe */}
         <div>
           <h2 className="font-display text-sm font-semibold text-white/90 mb-2.5 px-1">
-            Tonight&apos;s Vibe
+            Vibe
           </h2>
           <div className="grid grid-cols-4 gap-2">
             {VIBES.map((vibe) => {

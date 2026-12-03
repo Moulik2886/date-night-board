@@ -174,7 +174,7 @@ export default function LoginScreen({
             whileTap={{ scale: 0.97 }}
             disabled={loading}
             type="submit"
-            className="w-full py-3.5 rounded-full btn-primary-glow text-[#161129] font-display font-bold text-base tracking-wide transition cursor-pointer disabled:opacity-60"
+            className="w-full py-3.5 rounded-full btn-coral-glow text-white font-display font-bold text-base tracking-wide transition cursor-pointer disabled:opacity-60"
           >
             {loading ? (statusNote || 'Signing In...') : 'Sign In'}
           </motion.button>
