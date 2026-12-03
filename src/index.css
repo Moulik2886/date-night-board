@@ -1,15 +1,42 @@
 @import "tailwindcss";
 
-@layer base {
-  :root {
-    --font-display: 'Fredoka', system-ui, sans-serif;
-    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
-  }
+:root {
+  --bg-main: #F8F5FF;
+  --bg-secondary: #F2EBFC;
+  --bg-card: rgba(255, 255, 255, 0.78);
+  --bg-card-solid: #FFFFFF;
 
+  --primary: #FF8EAC;
+  --primary-dark: #F36F9A;
+  --secondary: #C5A8F4;
+  --lavender: #E9DDFB;
+  --peach: #FFD6C2;
+  --gold: #FFE5A1;
+  --mint: #BFECE3;
+
+  --text-main: #302344;
+  --text-secondary: #766A86;
+  --text-light: #A69AAF;
+
+  --gradient-primary: linear-gradient(135deg, #FFAAC0 0%, #F68EB4 55%, #FFD1AD 100%);
+  --gradient-lavender: linear-gradient(135deg, #E8D9FC 0%, #DCCBFA 100%);
+  --gradient-peach: linear-gradient(135deg, #FFE9D8 0%, #FFD4C5 100%);
+  --gradient-gold: linear-gradient(135deg, #FFE9AD 0%, #FFD28D 100%);
+  --gradient-background: linear-gradient(145deg, #F8F5FF 0%, #FCEEF5 50%, #F0E9FF 100%);
+
+  --shadow-soft: 0 8px 28px rgba(120, 85, 150, 0.10);
+  --shadow-card: 0 5px 18px rgba(120, 85, 150, 0.08);
+  --shadow-button: 0 7px 18px rgba(243, 111, 154, 0.24);
+
+  --font-display: 'Fredoka', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+@layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #110c21;
-    color: #ffffff;
+    background: var(--gradient-background);
+    color: var(--text-main);
     margin: 0;
   }
 
@@ -18,70 +45,38 @@
   }
 }
 
-/* True frosted glassmorphism with top specular highlight */
+/* Soft Pastel Luxury Glassmorphism */
 .glass-card {
-  background: linear-gradient(
-    155deg,
-    rgba(35, 27, 58, 0.82) 0%,
-    rgba(22, 17, 38, 0.88) 100%
-  );
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 14px 36px -10px rgba(6, 4, 15, 0.72);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 8px 28px rgba(120, 85, 150, 0.10);
 }
 
 .glass-pill {
-  background: linear-gradient(
-    145deg,
-    rgba(38, 30, 62, 0.85) 0%,
-    rgba(24, 18, 42, 0.9) 100%
-  );
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 8px 20px -6px rgba(0, 0, 0, 0.5);
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 5px 16px rgba(120, 85, 150, 0.08);
 }
 
 .glass-pill:hover {
-  background: linear-gradient(
-    145deg,
-    rgba(48, 38, 76, 0.9) 0%,
-    rgba(30, 23, 52, 0.95) 100%
-  );
-  border-color: rgba(255, 255, 255, 0.24);
+  background: #ffffff;
+  border-color: #E9DDFB;
 }
 
-/* Mockup-matched glowing coral CTA button */
+/* Primary Pink-Peach Pastel CTA */
+.btn-primary-glow,
 .btn-coral-glow {
-  background: linear-gradient(95deg, #FF5E8A 0%, #FF846B 55%, #FF9F68 100%);
-  box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.4),
-    0 12px 34px -4px rgba(255, 94, 138, 0.62);
+  background: linear-gradient(135deg, #FFAAC0 0%, #F68EB4 55%, #FFD1AD 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(243, 111, 154, 0.28);
 }
 
+.btn-primary-glow:hover,
 .btn-coral-glow:hover {
-  filter: brightness(1.05);
-}
-
-/* Glossy glowing pink-to-gold CTA button */
-.btn-primary-glow {
-  background: linear-gradient(95deg, #FF658E 0%, #FF8E72 48%, #FFD26F 100%);
-  box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.55),
-    inset 0 -2px 4px rgba(180, 45, 85, 0.25),
-    0 12px 32px -4px rgba(255, 107, 139, 0.55),
-    0 6px 20px -4px rgba(255, 209, 102, 0.4);
-}
-
-.btn-primary-glow:hover {
-  filter: brightness(1.04);
-  box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
-    0 16px 38px -4px rgba(255, 107, 139, 0.7),
-    0 8px 24px -4px rgba(255, 209, 102, 0.5);
+  filter: brightness(1.03);
+  box-shadow: 0 10px 26px rgba(243, 111, 154, 0.34);
 }

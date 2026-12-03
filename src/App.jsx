@@ -858,19 +858,19 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-dvh w-full bg-[#110c21] flex items-center justify-center relative overflow-hidden">
-      {/* Ambient cozy background glows for frosted glass refraction */}
+    <div className="min-h-dvh w-full bg-gradient-to-br from-[#F8F5FF] via-[#FCEEF5] to-[#F0E9FF] text-[#302344] flex items-center justify-center relative overflow-hidden">
+      {/* Ambient soft pastel glows */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute top-[12%] left-[12%] w-96 h-96 rounded-full bg-[#FF6B8B]/24 blur-[130px]" />
-        <div className="absolute bottom-[10%] right-[10%] w-96 h-96 rounded-full bg-[#FFD166]/20 blur-[130px]" />
-        <div className="absolute top-[45%] left-[40%] w-72 h-72 rounded-full bg-[#8B5CF6]/14 blur-[120px]" />
+        <div className="absolute top-[10%] left-[10%] w-96 h-96 rounded-full bg-[#FFB6C9]/30 blur-[130px]" />
+        <div className="absolute bottom-[10%] right-[10%] w-96 h-96 rounded-full bg-[#E9DDFB]/60 blur-[130px]" />
+        <div className="absolute top-[45%] left-[40%] w-72 h-72 rounded-full bg-[#FFD6C2]/40 blur-[120px]" />
       </div>
 
-      {/* Mobile-first 9:16 Glassmorphic App Shell */}
-      <main className="relative z-10 w-full max-w-[430px] min-h-dvh sm:min-h-[820px] sm:max-h-[860px] sm:my-6 sm:rounded-[42px] sm:border sm:border-white/18 bg-gradient-to-b from-[#1a1333]/85 via-[#151029]/90 to-[#120d24]/95 backdrop-blur-2xl shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_30px_90px_rgba(0,0,0,0.75)] overflow-y-auto overflow-x-hidden">
-        {/* Subtle internal color blobs so glass cards inside refract warm light */}
-        <div className="pointer-events-none absolute -top-12 -left-12 w-56 h-56 rounded-full bg-[#FF6B8B]/20 blur-[70px]" />
-        <div className="pointer-events-none absolute bottom-16 -right-12 w-56 h-56 rounded-full bg-[#FFD166]/16 blur-[75px]" />
+      {/* Mobile-first 9:16 Pastel Luxury App Shell */}
+      <main className="relative z-10 w-full max-w-[430px] min-h-dvh sm:min-h-[820px] sm:max-h-[860px] sm:my-6 sm:rounded-[42px] sm:border sm:border-white bg-gradient-to-br from-[#F8F5FF] via-[#FCEEF5] to-[#F0E9FF] shadow-[0_24px_70px_rgba(120,85,150,0.16)] overflow-y-auto overflow-x-hidden">
+        {/* Subtle internal pastel highlights */}
+        <div className="pointer-events-none absolute -top-12 -left-12 w-56 h-56 rounded-full bg-[#FFB6C9]/25 blur-[70px]" />
+        <div className="pointer-events-none absolute bottom-16 -right-12 w-56 h-56 rounded-full bg-[#FFE8A3]/35 blur-[75px]" />
 
         <AnimatePresence mode="wait">
           {screen === 'loading' && (

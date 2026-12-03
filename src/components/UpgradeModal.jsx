@@ -64,7 +64,7 @@ export default function UpgradeModal({
           exit={{ scale: 0.93, y: 14, opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-md glass-card rounded-3xl p-5 border border-[#FFD166]/35 shadow-[0_20px_60px_rgba(255,209,102,0.18)] space-y-4"
+          className="w-full max-w-md rounded-3xl p-5 bg-[#1e1638]/96 border border-[#FFD166]/35 shadow-[0_20px_60px_rgba(255,209,102,0.18)] space-y-4 text-white"
         >
           {/* Header */}
           <div className="flex items-start justify-between gap-2">

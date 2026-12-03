@@ -1,35 +1,36 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Users, Volume2, VolumeX, X, ArrowRight, LogOut, Heart, AlertTriangle, Flame, Music, Send, Bell, Camera, Plus, Crown } from 'lucide-react';
+import {
+  Sparkles,
+  Users,
+  Volume2,
+  VolumeX,
+  X,
+  ArrowRight,
+  LogOut,
+  Heart,
+  AlertTriangle,
+  Flame,
+  Music,
+  Send,
+  Bell,
+  Camera,
+  Plus,
+  Crown,
+  Coffee,
+  Smile,
+  Moon,
+  DoorOpen,
+} from 'lucide-react';
 import { AVATARS, AnimalAvatar } from './Avatars';
 import { resizeImageToDataUrl } from '../utils/imageResize';
 import { playPop, playChime } from '../utils/sound';
 
 const VIBES = [
-  {
-    id: 'cozy',
-    label: 'Cozy',
-    activeClass:
-      'bg-[#FF6B8B]/25 border-[#FF6B8B] text-white shadow-[0_0_18px_rgba(255,107,139,0.45)]',
-  },
-  {
-    id: 'funny',
-    label: 'Funny',
-    activeClass:
-      'bg-[#FFD166]/25 border-[#FFD166] text-[#FFE8A3] shadow-[0_0_18px_rgba(255,209,102,0.4)]',
-  },
-  {
-    id: 'deep',
-    label: 'Deep',
-    activeClass:
-      'bg-[#A78BFA]/25 border-[#A78BFA] text-[#EDE9FE] shadow-[0_0_18px_rgba(167,139,250,0.4)]',
-  },
-  {
-    id: 'flirty',
-    label: 'Flirty',
-    activeClass:
-      'bg-[#FB7185]/25 border-[#FB7185] text-[#FFE4E6] shadow-[0_0_18px_rgba(251,113,133,0.45)]',
-  },
+  { id: 'cozy', label: 'Cozy', Icon: Coffee },
+  { id: 'funny', label: 'Funny', Icon: Smile },
+  { id: 'deep', label: 'Deep', Icon: Moon },
+  { id: 'flirty', label: 'Flirty', Icon: Flame },
 ];
 
 export default function HomeScreen({
@@ -212,56 +213,45 @@ export default function HomeScreen({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.28 }}
-      className="relative flex flex-col justify-start gap-5 min-h-dvh px-5 pt-5 pb-28"
+      className="relative flex flex-col gap-4 min-h-dvh px-[18px] pt-4 pb-28 text-[#302344]"
     >
-      {/* Top Bar: Couple Avatars + Streak + Plus Pill */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <button
-            type="button"
-            onClick={() => {
-              playPop(muted, 460);
-              onBackToLogin?.();
-            }}
-            title={authUser ? `Signed in as ${authUser.email} — Click to sign out` : 'Sign In / Register'}
-            className="flex items-center gap-1.5 cursor-pointer group shrink-0"
-          >
-            <div className="flex -space-x-2">
-              <div className="w-8 h-8 rounded-full overflow-hidden ring-2 ring-[#FF6B8B] bg-[#1c1635]">
-                <AnimalAvatar id={selectedAvatar} size="sm" />
-              </div>
-              {authUser?.partner && (
-                <div className="w-8 h-8 rounded-full overflow-hidden ring-2 ring-[#FFD166] bg-[#1c1635]">
-                  <AnimalAvatar id={authUser.partner.avatar || 'bunny'} size="sm" />
-                </div>
-              )}
-            </div>
-            {!authUser && (
-              <span className="text-[11px] font-semibold text-white/80 group-hover:text-white">
-                {isGuest ? 'Guest' : 'Sign In'}
-              </span>
-            )}
-          </button>
-
-          {authUser && (
-            <span className="glass-pill px-2.5 py-1 rounded-full flex items-center gap-1 text-[11px] font-semibold text-[#FFD166] shrink-0">
-              <Flame className="w-3 h-3 text-[#FF9F68] fill-current" />
-              <span>{authUser.streak || 1}-Day Streak</span>
-            </span>
-          )}
-        </div>
+      {/* 1. App Header */}
+      <header className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            playPop(muted, 460);
+            onBackToLogin?.();
+          }}
+          title={authUser ? `Signed in as ${authUser.email} — Click to sign out` : 'Sign In / Register'}
+          className="flex items-center gap-2 cursor-pointer text-left min-w-0"
+        >
+          <img
+            src="./assets/pastel/heart-dice-3d.png"
+            alt="Logo"
+            className="w-8 h-8 object-contain shrink-0"
+          />
+          <span className="font-display text-[17px] font-semibold leading-tight text-[#302344] truncate">
+            Date Night Board
+          </span>
+        </button>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          <span className="bg-white border border-white rounded-full px-2.5 py-1.5 shadow-[0_5px_18px_rgba(120,85,150,0.08)] flex items-center gap-1 text-[11px] font-bold text-[#302344]">
+            <Flame className="w-3.5 h-3.5 text-[#F36F9A] fill-current" />
+            <span>{authUser?.streak || 1}d</span>
+          </span>
+
           <button
             type="button"
             onClick={() => {
               playPop(muted, 620);
               onOpenUpgrade?.('');
             }}
-            className="px-3 py-1.5 rounded-full text-[11px] font-display font-bold flex items-center gap-1 transition cursor-pointer bg-gradient-to-r from-[#FFE082] via-[#FFD166] to-[#FF9F68] text-[#161129] shadow-[0_4px_16px_rgba(255,209,102,0.4)]"
+            className="rounded-full px-2.5 py-1.5 bg-gradient-to-br from-[#FFE9AD] to-[#FFD28D] text-[#614A30] text-[11px] font-extrabold shadow-[0_5px_14px_rgba(255,210,141,0.35)] flex items-center gap-1 cursor-pointer"
           >
             <Crown className="w-3 h-3" />
-            <span>{isPlus ? 'Plus' : 'Plus'}</span>
+            <span>Plus</span>
           </button>
 
           <button
@@ -271,111 +261,139 @@ export default function HomeScreen({
               setMusicOn?.(!musicOn);
             }}
             aria-label={musicOn ? 'Turn off cozy music' : 'Turn on cozy music'}
-            title="Cozy Lo-Fi Music"
-            className={`glass-pill w-8 h-8 rounded-full flex items-center justify-center transition cursor-pointer ${
-              musicOn ? 'text-[#FF9EBB] ring-1 ring-[#FF6B8B]/60' : 'text-white/60 hover:text-white'
+            className={`w-9 h-9 rounded-full flex items-center justify-center bg-white/80 border border-white shadow-[0_5px_18px_rgba(120,85,150,0.08)] cursor-pointer transition ${
+              musicOn ? 'text-[#F36F9A]' : 'text-[#766A86]'
             }`}
           >
-            <Music className="w-3.5 h-3.5" />
+            <Music className="w-4 h-4" />
           </button>
 
           <button
             type="button"
             onClick={() => setMuted(!muted)}
             aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
-            className="glass-card w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:text-white transition cursor-pointer"
+            className="w-9 h-9 rounded-full flex items-center justify-center bg-white/80 border border-white shadow-[0_5px_18px_rgba(120,85,150,0.08)] text-[#766A86] cursor-pointer"
           >
-            {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 text-[#FFD166]" />}
+            {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-[#F36F9A]" />}
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* 24-Hour Couple Stories Row (Instagram-style, always visible like mockup) */}
-      <div className="mt-4">
-        <p className="text-xs font-display font-semibold text-white/85 px-1 mb-2.5">
-          24h Couple Stories
-        </p>
+      {/* Streak Warning Banner */}
+      {authUser?.streakStatus === 'warning' && (
+        <div className="rounded-2xl px-3.5 py-2.5 bg-[#FFE9AD]/70 border border-[#FFD28D] flex items-center gap-2.5">
+          <AlertTriangle className="w-4 h-4 text-[#9A6B21] shrink-0" />
+          <p className="text-[11px] font-semibold text-[#614A30] leading-snug">
+            Streak Warning! Play today or your {authUser.streak}-day streak breaks!
+          </p>
+        </div>
+      )}
+
+      {/* 2. Hero Section */}
+      <section className="relative min-h-[195px] flex items-center overflow-hidden rounded-[30px] bg-gradient-to-br from-[#E8D9FC] to-[#DCCBFA] border border-white shadow-[0_8px_28px_rgba(120,85,150,0.10)]">
+        <div className="relative z-10 w-[57%] py-5 pl-5 pr-2">
+          <h1 className="font-display text-[24px] font-semibold leading-[1.15] text-[#302344]">
+            Your Perfect Date Night Awaits!
+          </h1>
+          <p className="text-[12px] text-[#766A86] mt-2 leading-relaxed font-medium">
+            Play, Connect, Fall in Love.
+          </p>
+        </div>
+        <img
+          src="./assets/pastel/hero-couple.png"
+          alt="Romantic Couple"
+          className="absolute right-0 bottom-0 w-[48%] h-[96%] object-contain object-bottom pointer-events-none"
+        />
+      </section>
+
+      {/* 3. Couple Stories (24h) */}
+      <section>
+        <div className="flex items-center justify-between mb-2.5 px-0.5">
+          <h2 className="font-display text-[17px] font-semibold text-[#302344]">
+            Couple Stories
+          </h2>
+          <span className="text-[11px] font-bold text-[#F36F9A]">24h Stories</span>
+        </div>
+
+        <input
+          ref={storyInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleStoryFileChange}
+          className="hidden"
+        />
+
         {!isGuest && authUser ? (
-          <div className="flex items-center gap-3.5 px-1">
-          <input
-            ref={storyInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleStoryFileChange}
-            className="hidden"
-          />
-
-          {/* Your Story */}
-          <div className="flex flex-col items-center gap-1">
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  playPop(muted, 580);
-                  if (myStories.length > 0) {
-                    setStoryViewer({ items: myStories, index: 0 });
-                  } else {
+          <div className="flex items-center gap-3 overflow-x-auto pb-1">
+            <div className="flex flex-col items-center gap-1 shrink-0">
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playPop(muted, 580);
+                    if (myStories.length > 0) {
+                      setStoryViewer({ items: myStories, index: 0 });
+                    } else {
+                      storyInputRef.current?.click();
+                    }
+                  }}
+                  className={`w-[64px] h-[64px] rounded-full p-[3px] cursor-pointer ${
+                    myStories.length > 0
+                      ? 'bg-gradient-to-tr from-[#FF8EAC] via-[#C5A8F4] to-[#FFD6A5]'
+                      : 'bg-[#E9DDFB]'
+                  }`}
+                >
+                  <div className="w-full h-full rounded-full overflow-hidden bg-white p-[2px]">
+                    <AnimalAvatar id={selectedAvatar} avatarUrl={authUser.avatarUrl} size="md" />
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playPop(muted, 640);
                     storyInputRef.current?.click();
-                  }
-                }}
-                className={`w-14 h-14 rounded-full p-[2.5px] cursor-pointer ${
-                  myStories.length > 0
-                    ? 'bg-gradient-to-tr from-[#FF6B8B] via-[#FF9F68] to-[#FFD166] shadow-[0_0_16px_rgba(255,107,139,0.5)]'
-                    : 'bg-white/15'
-                }`}
-              >
-                <div className="w-full h-full rounded-full overflow-hidden bg-[#161129] p-[2px]">
-                  <AnimalAvatar id={selectedAvatar} avatarUrl={authUser.avatarUrl} size="md" />
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  playPop(muted, 620);
-                  storyInputRef.current?.click();
-                }}
-                aria-label="Add 24h Story"
-                className="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#FFD166] text-[#161129] flex items-center justify-center border-2 border-[#161129] shadow cursor-pointer"
-              >
-                <Plus className="w-3 h-3 stroke-[3]" />
-              </button>
+                  }}
+                  aria-label="Add 24h story"
+                  className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-gradient-to-r from-[#FF8EAC] to-[#F36F9A] text-white flex items-center justify-center ring-2 ring-white shadow cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                </button>
+              </div>
+              <span className="text-[10px] text-[#766A86] font-semibold">Your Story</span>
             </div>
-            <span className="text-[10px] text-white/70 font-medium">Your Story</span>
-          </div>
 
-          {/* Partner's Story */}
-          {authUser.partner && (
-            <div className="flex flex-col items-center gap-1">
-              <button
-                type="button"
-                disabled={partnerStories.length === 0}
-                onClick={() => {
-                  if (partnerStories.length === 0) return;
-                  playPop(muted, 600);
-                  setStoryViewer({ items: partnerStories, index: 0 });
-                }}
-                className={`w-14 h-14 rounded-full p-[2.5px] transition ${
-                  partnerStories.length > 0
-                    ? 'bg-gradient-to-tr from-[#FF6B8B] via-[#FF9F68] to-[#FFD166] shadow-[0_0_18px_rgba(255,209,102,0.55)] cursor-pointer'
-                    : 'bg-white/10 opacity-50 cursor-default'
-                }`}
-              >
-                <div className="w-full h-full rounded-full overflow-hidden bg-[#161129] p-[2px]">
-                  <AnimalAvatar
-                    id={authUser.partner.avatar}
-                    avatarUrl={authUser.partner.avatarUrl}
-                    size="md"
-                  />
-                </div>
-              </button>
-              <span className="text-[10px] text-white/70 font-medium truncate max-w-[60px]">
-                {authUser.partner.name}
-              </span>
-            </div>
-          )}
+            {authUser.partner && (
+              <div className="flex flex-col items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (partnerStories.length > 0) {
+                      playPop(muted, 620);
+                      setStoryViewer({ items: partnerStories, index: 0 });
+                    }
+                  }}
+                  className={`w-[64px] h-[64px] rounded-full p-[3px] ${
+                    partnerStories.length > 0
+                      ? 'bg-gradient-to-tr from-[#FF8EAC] via-[#C5A8F4] to-[#FFD6A5] cursor-pointer'
+                      : 'bg-[#E9DDFB]/60 opacity-65 cursor-default'
+                  }`}
+                >
+                  <div className="w-full h-full rounded-full overflow-hidden bg-white p-[2px]">
+                    <AnimalAvatar
+                      id={authUser.partner.avatar}
+                      avatarUrl={authUser.partner.avatarUrl}
+                      size="md"
+                    />
+                  </div>
+                </button>
+                <span className="text-[10px] text-[#766A86] font-semibold truncate max-w-[64px]">
+                  {authUser.partner.name}
+                </span>
+              </div>
+            )}
           </div>
         ) : (
-          <div className="flex items-center gap-3.5 px-1">
+          <div className="flex items-center gap-3 overflow-x-auto pb-1">
             {AVATARS.map((av) => (
               <button
                 key={av.id}
@@ -384,128 +402,27 @@ export default function HomeScreen({
                   playPop(muted, 540);
                   onBackToLogin?.();
                 }}
-                className="flex flex-col items-center gap-1 cursor-pointer group"
+                className="flex flex-col items-center gap-1 shrink-0 cursor-pointer"
                 title="Sign in to post 24h Couple Stories"
               >
-                <div className="w-14 h-14 rounded-full p-[2.5px] bg-gradient-to-tr from-[#FF5E8A] via-[#FF9F68] to-[#FFD166] shadow-[0_0_16px_rgba(255,107,139,0.35)]">
-                  <div className="w-full h-full rounded-full overflow-hidden bg-[#161129] p-[2px]">
+                <div className="w-[62px] h-[62px] rounded-full p-[3px] bg-gradient-to-tr from-[#FF8EAC] via-[#C5A8F4] to-[#FFD6A5]">
+                  <div className="w-full h-full rounded-full overflow-hidden bg-white p-[2px]">
                     <AnimalAvatar id={av.id} size="md" />
                   </div>
                 </div>
+                <span className="text-[10px] text-[#766A86] font-medium">{av.label}</span>
               </button>
             ))}
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Partner's Live Screen Note (No Widget Needed) */}
-      {authUser?.latestNote && (
-        <div className="mt-2.5 rounded-2xl px-3.5 py-2.5 bg-[#FF6B8B]/16 border border-[#FF6B8B]/45 flex items-center justify-between gap-2 shadow-[0_0_16px_rgba(255,107,139,0.25)]">
-          <p className="text-xs font-medium text-white leading-snug">
-            <span className="text-[#FF9EBB] font-bold">💌 {authUser.latestNote.from}: </span>
-            {authUser.latestNote.text}
-          </p>
-        </div>
-      )}
-
-      {/* Streak Warning / Broken Banner */}
-      {authUser?.streakStatus === 'warning' && (
-        <div className="mt-2.5 rounded-2xl px-3.5 py-2.5 bg-[#FFD166]/15 border border-[#FFD166]/55 flex items-center gap-2.5 shadow-[0_0_18px_rgba(255,209,102,0.2)]">
-          <AlertTriangle className="w-4 h-4 text-[#FFD166] shrink-0 animate-pulse" />
-          <p className="text-[11px] font-semibold text-[#FFE8A3] leading-snug">
-            Streak Warning! You missed 1 day — play today or your{' '}
-            <span className="font-bold text-white">{authUser.streak}-day streak</span> breaks!
-          </p>
-        </div>
-      )}
-      {authUser?.streakStatus === 'broken' && (
-        <div className="mt-2.5 rounded-2xl px-3.5 py-2.5 bg-[#FF6B8B]/15 border border-[#FF6B8B]/45 flex items-center gap-2.5">
-          <Flame className="w-4 h-4 text-[#FF6B8B] shrink-0" />
-          <p className="text-[11px] font-medium text-[#FFC2D1] leading-snug">
-            Streak broke after missing 2 days — play a Date Night today to start fresh!
-          </p>
-        </div>
-      )}
-
-      {/* Guest Quick Profile Pill (keeps Home clean like mockup) */}
-      {(isGuest || !authUser) && (
-        <div className="mt-3 flex items-center justify-between gap-2 glass-card rounded-2xl px-3.5 py-2.5">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-            <div className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-[#FF6B8B]/70 shrink-0 bg-[#1c1635]">
-              <AnimalAvatar id={selectedAvatar} size="sm" />
-            </div>
-            <input
-              id="player-name"
-              type="text"
-              maxLength={16}
-              value={playerName}
-              onChange={(e) => setPlayerName(e.target.value)}
-              placeholder="Your nickname..."
-              className="w-full bg-transparent text-white text-sm font-semibold placeholder:text-white/35 focus:outline-none"
-            />
-          </div>
-          <div className="flex items-center gap-1 shrink-0">
-            {AVATARS.map((av) => (
-              <button
-                key={av.id}
-                type="button"
-                onClick={() => {
-                  playPop(muted, 620);
-                  setSelectedAvatar(av.id);
-                }}
-                className={`w-7 h-7 rounded-full overflow-hidden border transition cursor-pointer ${
-                  selectedAvatar === av.id
-                    ? 'ring-2 ring-[#FFD166] border-transparent scale-110'
-                    : 'border-white/15 opacity-60 hover:opacity-100'
-                }`}
-                title={av.label}
-              >
-                <AnimalAvatar id={av.id} size="sm" />
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Setup Form */}
-      <div className="space-y-4 pt-1">
-        {/* Vibe */}
-        <div>
-          <h2 className="font-display text-sm font-semibold text-white/90 mb-2.5 px-1">
-            Vibe
-          </h2>
-          <div className="grid grid-cols-4 gap-2">
-            {VIBES.map((vibe) => {
-              const active = selectedVibes.includes(vibe.id);
-              return (
-                <button
-                  key={vibe.id}
-                  type="button"
-                  onClick={() => toggleVibe(vibe.id)}
-                  className={`py-2 px-2 rounded-full text-xs font-semibold border transition-all duration-200 cursor-pointer flex items-center justify-center gap-1 ${
-                    active
-                      ? vibe.activeClass
-                      : 'glass-pill text-white/65 hover:text-white'
-                  }`}
-                >
-                  <span>{vibe.label}</span>
-                  {(vibe.id === 'deep' || vibe.id === 'flirty') && !isPlus && (
-                    <Crown className="w-3 h-3 text-[#FFD166]" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Send Love Note & Daily Snaps (No Widget Needed) */}
+      {/* 4. Daily Snaps & Live Note */}
       {!isGuest && authUser?.partner && (
-        <div className="glass-card rounded-2xl p-3 mt-4 space-y-2.5 border-[#FF6B8B]/25">
-          {/* Daily Snaps Header + Strip */}
-          <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
-            <span className="text-[11px] font-semibold text-[#FFD166] flex items-center gap-1">
-              <Camera className="w-3.5 h-3.5" />
+        <section className="glass-card rounded-[24px] p-3.5 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[#302344] flex items-center gap-1.5">
+              <Camera className="w-4 h-4 text-[#F36F9A]" />
               <span>Daily Snaps ({snaps.length})</span>
             </span>
             <input
@@ -522,9 +439,9 @@ export default function HomeScreen({
                 playPop(muted, 600);
                 snapInputRef.current?.click();
               }}
-              className="px-3 py-1 rounded-full bg-[#FFD166] text-[#161129] text-[11px] font-display font-bold hover:brightness-105 transition cursor-pointer"
+              className="px-3 py-1 rounded-full bg-gradient-to-r from-[#FFE9AD] to-[#FFD28D] text-[#614A30] text-[11px] font-bold cursor-pointer"
             >
-              + Send Snap 📸
+              + Send Snap
             </button>
           </div>
 
@@ -538,123 +455,211 @@ export default function HomeScreen({
                     playPop(muted, 580);
                     setViewingSnap(s);
                   }}
-                  className="relative w-14 h-16 rounded-xl overflow-hidden border border-[#FF6B8B]/50 shrink-0 group cursor-pointer"
+                  className="relative w-[72px] h-[72px] rounded-[15px] overflow-hidden border-2 border-white shadow shrink-0 cursor-pointer"
                 >
                   <img
                     src={s.imageData}
                     alt={s.caption}
-                    className="w-full h-full object-cover group-hover:scale-105 transition"
+                    className="w-full h-full object-cover"
                   />
-                  <span className="absolute bottom-0 inset-x-0 bg-black/60 text-[9px] text-white px-1 py-0.5 truncate">
-                    {s.senderName}
-                  </span>
                 </button>
               ))}
             </div>
           )}
-
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-[#FF9EBB]">
-              💌 Send Note to {authUser.partner.name}&apos;s Screen
-            </span>
-            {!notifEnabled && typeof Notification !== 'undefined' && (
-              <button
-                type="button"
-                onClick={handleEnableNotif}
-                className="text-[10px] text-[#FFD166] hover:underline flex items-center gap-1 cursor-pointer"
-              >
-                <Bell className="w-3 h-3" />
-                <span>Enable Lock-Screen Alerts</span>
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {['Miss you ❤️', 'Call me? 📞', 'Thinking of you 🥺'].map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => handleSendNote(preset)}
-                className="px-2.5 py-1 rounded-full glass-pill text-[10px] font-medium text-white/85 hover:text-white cursor-pointer"
-              >
-                {preset}
-              </button>
-            ))}
-          </div>
 
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleSendNote();
             }}
-            className="flex items-center gap-1.5"
+            className="flex items-center gap-2 bg-white border border-[#E9DDFB] rounded-full px-3.5 py-2"
           >
             <input
               type="text"
               maxLength={140}
               value={noteDraft}
               onChange={(e) => setNoteDraft(e.target.value)}
-              placeholder="Write a quick screen note..."
-              className="flex-1 min-w-0 bg-[#110c21]/60 border border-white/14 rounded-xl px-3 py-1.5 text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-[#FF6B8B]"
+              placeholder="Write a screen note..."
+              className="flex-1 min-w-0 bg-transparent text-xs text-[#302344] placeholder:text-[#A69AAF] focus:outline-none"
             />
             <button
               type="submit"
               disabled={sendingNote || !noteDraft.trim()}
               aria-label="Send screen note"
-              className="w-8 h-8 rounded-xl bg-[#FF6B8B] text-white flex items-center justify-center cursor-pointer disabled:opacity-50 shrink-0"
+              className="w-7 h-7 rounded-full bg-[#F36F9A] text-white flex items-center justify-center cursor-pointer disabled:opacity-45 shrink-0"
             >
               <Send className="w-3.5 h-3.5" />
             </button>
           </form>
+        </section>
+      )}
+
+      {/* Guest Quick Nickname/Avatar Bar */}
+      {(isGuest || !authUser) && (
+        <div className="glass-card rounded-[22px] px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <div className="w-8 h-8 rounded-full overflow-hidden ring-2 ring-[#FFB6C9] shrink-0 bg-white">
+              <AnimalAvatar id={selectedAvatar} size="sm" />
+            </div>
+            <input
+              id="player-name"
+              type="text"
+              maxLength={16}
+              value={playerName}
+              onChange={(e) => setPlayerName(e.target.value)}
+              placeholder="Your nickname..."
+              className="w-full bg-transparent text-xs font-bold text-[#302344] placeholder:text-[#A69AAF] focus:outline-none"
+            />
+          </div>
+          <div className="flex items-center gap-1 shrink-0">
+            {AVATARS.map((av) => (
+              <button
+                key={av.id}
+                type="button"
+                onClick={() => {
+                  playPop(muted, 620);
+                  setSelectedAvatar(av.id);
+                }}
+                className={`w-7 h-7 rounded-full overflow-hidden border transition cursor-pointer ${
+                  selectedAvatar === av.id
+                    ? 'ring-2 ring-[#F36F9A] border-white scale-110'
+                    : 'border-white/80 opacity-65 hover:opacity-100'
+                }`}
+                title={av.label}
+              >
+                <AnimalAvatar id={av.id} size="sm" />
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
-      {/* Bottom CTA Buttons */}
-      <div className="space-y-3 mt-1">
+      {/* 5. Vibe Selector */}
+      <section>
+        <h2 className="font-display text-[17px] font-semibold text-[#302344] mb-2.5 px-0.5">
+          Vibe
+        </h2>
+        <div className="grid grid-cols-4 gap-2">
+          {VIBES.map((vibe) => {
+            const active = selectedVibes.includes(vibe.id);
+            const Icon = vibe.Icon;
+            const locked = (vibe.id === 'deep' || vibe.id === 'flirty') && !isPlus;
+            return (
+              <button
+                key={vibe.id}
+                type="button"
+                onClick={() => toggleVibe(vibe.id)}
+                className={`relative flex flex-col items-center gap-1.5 py-3 px-1 rounded-[18px] text-[11px] font-bold transition-all cursor-pointer ${
+                  active
+                    ? 'bg-gradient-to-br from-[#E8D9FC] to-[#DCCBFA] border-2 border-[#C5A8F4] text-[#302344] -translate-y-0.5 shadow-[0_5px_18px_rgba(120,85,150,0.12)]'
+                    : 'bg-white/80 border border-white text-[#766A86] shadow-[0_5px_18px_rgba(120,85,150,0.06)]'
+                }`}
+              >
+                {locked && (
+                  <Crown className="w-3 h-3 text-[#D49B27] absolute top-1.5 right-1.5" />
+                )}
+                <Icon className={`w-5 h-5 ${active ? 'text-[#F36F9A]' : 'text-[#8C7AA8]'}`} />
+                <span>{vibe.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 6. Primary CTA */}
+      <motion.button
+        whileTap={{ scale: 0.98 }}
+        type="button"
+        onClick={handleCreate}
+        className="w-full min-h-[66px] px-5 rounded-full btn-primary-glow flex items-center justify-center gap-3 font-display text-[20px] font-semibold text-white cursor-pointer"
+      >
+        <img
+          src="./assets/pastel/heart-dice-3d.png"
+          alt=""
+          className="w-10 h-10 object-contain drop-shadow"
+        />
+        <span>Start Date Night</span>
+      </motion.button>
+
+      {/* 7. Secondary Action Cards */}
+      <div className="grid grid-cols-2 gap-3">
         <motion.button
-          whileTap={{ scale: 0.97 }}
+          whileTap={{ scale: 0.98 }}
           type="button"
-          onClick={handleCreate}
-          className="w-full py-4 rounded-full btn-coral-glow text-white font-display font-bold text-base tracking-wide transition cursor-pointer"
+          onClick={() => {
+            playChime(muted);
+            onFindBlindMatch?.();
+          }}
+          className="min-h-[108px] flex items-center gap-2.5 p-3 rounded-[24px] bg-gradient-to-br from-[#E8D9FC] to-[#DCCBFA] border border-white shadow-[0_5px_18px_rgba(120,85,150,0.08)] text-left cursor-pointer"
         >
-          Start Date Night
+          <img
+            src="./assets/pastel/controller-3d.png"
+            alt=""
+            className="w-12 h-12 object-contain shrink-0"
+          />
+          <div className="min-w-0">
+            <h3 className="text-[12px] font-extrabold text-[#302344] leading-tight">
+              Blind 1v1 Match
+            </h3>
+            <p className="text-[10px] text-[#766A86] mt-1 leading-snug">
+              Play &amp; reveal later
+            </p>
+          </div>
         </motion.button>
 
-        {!authUser?.partner && (
-          <motion.button
-            whileTap={{ scale: 0.98 }}
-            type="button"
-            onClick={() => {
-              playChime(muted);
-              onFindBlindMatch?.();
-            }}
-            className="relative w-full py-4 px-5 rounded-2xl glass-card border border-white/15 text-center transition hover:border-[#FF6B8B]/45 cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-[#FFD166]/80 absolute top-3 right-3.5" />
-            <Sparkles className="w-3 h-3 text-[#FF6B8B]/75 absolute bottom-3 left-3.5" />
-            <p className="font-display text-sm font-bold text-white">
-              Blind 1v1 Match
-            </p>
-            <p className="text-[11px] text-white/60 mt-0.5">
-              Play a live challenge with a random match
-            </p>
-          </motion.button>
-        )}
-
         <motion.button
-          whileTap={{ scale: 0.97 }}
+          whileTap={{ scale: 0.98 }}
           type="button"
           onClick={() => {
             playPop(muted, 480);
             setJoinError('');
             setShowJoinModal(true);
           }}
-          className="w-full py-3 rounded-full glass-pill text-white/90 font-display font-semibold text-xs transition flex items-center justify-center gap-2 cursor-pointer"
+          className="min-h-[108px] flex items-center gap-2.5 p-3 rounded-[24px] bg-gradient-to-br from-[#FFE9D8] to-[#FFD4C5] border border-white shadow-[0_5px_18px_rgba(120,85,150,0.08)] text-left cursor-pointer"
         >
-          <Users className="w-3.5 h-3.5 text-[#FF6B8B]" />
-          Join with Room Code
+          <div className="w-11 h-11 rounded-2xl bg-white/80 flex items-center justify-center shrink-0 shadow-sm">
+            <DoorOpen className="w-6 h-6 text-[#F36F9A]" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-[12px] font-extrabold text-[#302344] leading-tight">
+              Join Room Code
+            </h3>
+            <p className="text-[10px] text-[#766A86] mt-1 leading-snug">
+              Enter 4-digit code
+            </p>
+          </div>
         </motion.button>
       </div>
+
+      {/* 8. Plus Membership Banner */}
+      <section className="flex items-center justify-between gap-2 p-3.5 rounded-[24px] bg-gradient-to-br from-[#FFE9D8] to-[#FFD4C5] border border-white shadow-[0_5px_18px_rgba(120,85,150,0.08)]">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <img
+            src="./assets/pastel/crown-3d.png"
+            alt=""
+            className="w-11 h-11 object-contain shrink-0"
+          />
+          <div className="min-w-0">
+            <h3 className="font-display text-[15px] font-semibold text-[#302344]">
+              {isPlus ? 'Date Night Plus Active' : 'Date Night Plus'}
+            </h3>
+            <p className="text-[10px] text-[#766A86] mt-0.5 truncate">
+              {isPlus ? 'All vibes & unlimited spins unlocked' : 'Unlock Flirty, Deep & Unlimited Spins'}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            playPop(muted, 600);
+            onOpenUpgrade?.('');
+          }}
+          className="px-3.5 py-2.5 rounded-full bg-gradient-to-br from-[#FFE9AD] to-[#FFD28D] text-[#614A30] text-[11px] font-extrabold whitespace-nowrap shadow cursor-pointer shrink-0"
+        >
+          {isPlus ? 'Manage' : 'Upgrade Now'}
+        </button>
+      </section>
+
 
       {/* Blind 1v1 Matchmaking Searching Modal */}
       <AnimatePresence>

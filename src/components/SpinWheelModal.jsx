@@ -165,7 +165,7 @@ export default function SpinWheelModal({ open, muted, isPlus = false, onOpenUpgr
           exit={{ scale: 0.93, y: 14, opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-md glass-card rounded-3xl p-5 border border-white/15 flex flex-col items-center gap-3.5"
+          className="w-full max-w-md rounded-3xl p-5 bg-[#1e1638]/96 border border-white/15 shadow-2xl flex flex-col items-center gap-3.5 text-white"
         >
           {/* Header */}
           <div className="w-full flex items-center justify-between">

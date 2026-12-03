@@ -72,12 +72,12 @@ export default function RoomLobby({
             onBack();
           }}
           aria-label="Go back"
-          className="glass-card w-10 h-10 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition cursor-pointer"
+          className="glass-card w-10 h-10 rounded-full flex items-center justify-center text-[#766A86] hover:text-[#302344] hover:bg-white/10 transition cursor-pointer"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
 
-        <h1 className="font-display text-lg font-bold text-white">Room Ready!</h1>
+        <h1 className="font-display text-lg font-bold text-[#302344]">Room Ready!</h1>
 
         <div className="w-10" />
       </div>
@@ -103,7 +103,7 @@ export default function RoomLobby({
 
         {/* Room Code Card */}
         <div className="glass-card rounded-3xl p-5 text-center shadow-lg">
-          <p className="text-[11px] font-semibold tracking-[0.18em] text-white/50 uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.18em] text-[#766A86] uppercase">
             Room Code
           </p>
 
@@ -111,7 +111,7 @@ export default function RoomLobby({
             {digits.map((d, i) => (
               <div
                 key={i}
-                className="w-12 h-14 rounded-2xl bg-[#0e0a1d]/75 backdrop-blur-md border border-white/15 flex items-center justify-center font-display text-3xl font-bold text-[#FFD166] shadow-[inset_0_2px_6px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.12)]"
+                className="w-12 h-14 rounded-2xl bg-[#0e0a1d]/75 backdrop-blur-md border border-white/15 flex items-center justify-center font-display text-3xl font-bold text-[#B87A14] shadow-[inset_0_2px_6px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.12)]"
               >
                 {d}
               </div>
@@ -121,16 +121,16 @@ export default function RoomLobby({
           <button
             type="button"
             onClick={handleCopyLink}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-pill text-xs font-semibold text-white transition cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-pill text-xs font-semibold text-[#302344] transition cursor-pointer"
           >
             {copied ? (
               <>
                 <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-300">Invite Link Copied!</span>
+                <span className="text-emerald-700">Invite Link Copied!</span>
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5 text-[#FFD166]" />
+                <Copy className="w-3.5 h-3.5 text-[#B87A14]" />
                 <span>Copy Invite Link</span>
               </>
             )}
@@ -155,7 +155,7 @@ export default function RoomLobby({
             <div className="w-16 h-16 rounded-full overflow-hidden bg-[#1c1635] border border-white/15 flex items-center justify-center mt-1 shadow-[0_0_18px_rgba(255,107,139,0.25)]">
               <AnimalAvatar id={selectedAvatar} avatarUrl={avatarUrl} size="md" />
             </div>
-            <p className="text-sm font-semibold text-white mt-3 truncate max-w-full">
+            <p className="text-sm font-semibold text-[#302344] mt-3 truncate max-w-full">
               {playerName || 'Leo'}{' '}
               <span className="text-emerald-400 text-xs font-medium">• Ready</span>
             </p>
@@ -179,7 +179,7 @@ export default function RoomLobby({
                 <div className="w-16 h-16 rounded-full overflow-hidden bg-[#1c1635] border border-white/15 flex items-center justify-center mt-1 shadow-[0_0_18px_rgba(255,158,187,0.25)]">
                   <AnimalAvatar id={partnerAvatar} avatarUrl={partnerAvatarUrl} size="md" />
                 </div>
-                <p className="text-sm font-semibold text-white mt-3">
+                <p className="text-sm font-semibold text-[#302344] mt-3">
                   {partnerName} <span className="text-emerald-400 text-xs font-medium">• Ready</span>
                 </p>
               </>
@@ -188,7 +188,7 @@ export default function RoomLobby({
                 <div className="w-16 h-16 rounded-full border-2 border-dashed border-[#FF6B8B]/50 bg-[#FF6B8B]/10 flex items-center justify-center mt-1 animate-pulse">
                   <UserPlus className="w-6 h-6 text-[#FF6B8B]/80" />
                 </div>
-                <p className="text-xs font-medium text-white/60 mt-3 leading-snug">
+                <p className="text-xs font-medium text-[#766A86] mt-3 leading-snug">
                   Waiting for Partner...
                 </p>
               </>
@@ -204,7 +204,7 @@ export default function RoomLobby({
               playPop(muted, 540);
               setPartnerJoined(!partnerJoined);
             }}
-            className="text-[11px] text-white/45 hover:text-white/80 underline underline-offset-4 transition cursor-pointer"
+            className="text-[11px] text-[#766A86] hover:text-[#766A86] underline underline-offset-4 transition cursor-pointer"
           >
             {partnerJoined ? 'Reset to waiting state' : 'Preview: Simulate partner joining'}
           </button>
@@ -226,16 +226,16 @@ export default function RoomLobby({
               }}
               className="w-full text-center cursor-pointer"
             >
-              <div className="flex items-center justify-center gap-1.5 font-display font-semibold text-sm text-[#FFD166]">
+              <div className="flex items-center justify-center gap-1.5 font-display font-semibold text-sm text-[#B87A14]">
                 <Plus className="w-4 h-4" />
                 <span>Add Secret Card</span>
                 {secretCards.length > 0 && (
-                  <span className="ml-1 px-2 py-0.5 rounded-full bg-[#FF6B8B]/30 text-white text-[11px]">
+                  <span className="ml-1 px-2 py-0.5 rounded-full bg-[#FF6B8B]/30 text-[#302344] text-[11px]">
                     {secretCards.length} added
                   </span>
                 )}
               </div>
-              <p className="text-xs text-white/50 mt-1">
+              <p className="text-xs text-[#766A86] mt-1">
                 Write a surprise dare or question for your partner...
               </p>
             </button>
@@ -247,13 +247,13 @@ export default function RoomLobby({
                 value={secretDraft}
                 onChange={(e) => setSecretDraft(e.target.value)}
                 placeholder="e.g. Sing the chorus of our favourite song!"
-                className="w-full bg-[#161129]/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-[#FF6B8B] resize-none"
+                className="w-full bg-[#161129]/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-[#302344] placeholder:text-[#A69AAF] focus:outline-none focus:border-[#FF6B8B] resize-none"
               />
               <div className="flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowSecretInput(false)}
-                  className="px-3 py-1.5 rounded-full text-xs text-white/60 hover:text-white cursor-pointer"
+                  className="px-3 py-1.5 rounded-full text-xs text-[#766A86] hover:text-[#302344] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -270,11 +270,11 @@ export default function RoomLobby({
 
         {/* Selected Vibes Summary */}
         <div className="flex items-center justify-center gap-1.5 flex-wrap">
-          <span className="text-[11px] text-white/45">Vibes:</span>
+          <span className="text-[11px] text-[#766A86]">Vibes:</span>
           {selectedVibes.map((v) => (
             <span
               key={v}
-              className="text-[11px] capitalize px-2.5 py-0.5 rounded-full bg-white/8 text-white/75 border border-white/10"
+              className="text-[11px] capitalize px-2.5 py-0.5 rounded-full bg-white/8 text-[#766A86] border border-white/10"
             >
               {v}
             </span>
@@ -296,14 +296,14 @@ export default function RoomLobby({
           className={`w-full py-3.5 rounded-full font-display font-bold text-base tracking-wide flex items-center justify-center gap-2 transition ${
             partnerJoined
               ? 'btn-primary-glow text-[#161129] cursor-pointer'
-              : 'glass-pill text-white/40 cursor-not-allowed opacity-70'
+              : 'glass-pill text-[#766A86] cursor-not-allowed opacity-70'
           }`}
         >
           <Sparkles className="w-4 h-4" />
           <span>{partnerJoined ? 'Start Date Night' : 'Waiting for Partner to Join...'}</span>
         </motion.button>
         {!partnerJoined && (
-          <p className="text-[11px] text-center text-white/45">
+          <p className="text-[11px] text-center text-[#766A86]">
             Share the room code so your partner can join before starting
           </p>
         )}

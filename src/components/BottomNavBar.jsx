@@ -17,10 +17,10 @@ export default function BottomNavBar({
   muted,
 }) {
   return (
-    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-28px)] max-w-[404px] pointer-events-auto">
+    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-28px)] max-w-[398px] pointer-events-auto">
       <nav
         aria-label="Bottom Navigation"
-        className="grid grid-cols-4 gap-1 p-1.5 rounded-[28px] bg-[#171226]/94 backdrop-blur-md border border-white/12 shadow-[0_16px_38px_rgba(6,4,14,0.75)]"
+        className="grid grid-cols-4 gap-1 p-2 rounded-[25px] bg-white/88 backdrop-blur-xl border border-white shadow-[0_8px_35px_rgba(90,65,120,0.15)]"
       >
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -33,44 +33,36 @@ export default function BottomNavBar({
                 playPop(muted, isActive ? 500 : 600);
                 onSelectTab(tab.id);
               }}
-              className="relative flex flex-col items-center justify-center py-2 px-1 rounded-2xl cursor-pointer transition-colors"
+              className="relative flex flex-col items-center justify-center py-2 px-1 rounded-[17px] cursor-pointer transition-colors"
             >
               {isActive && (
                 <motion.div
                   layoutId="bottom-nav-active-pill"
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-2xl bg-gradient-to-b from-[#FF6B8B]/20 to-[#FFD166]/10 border border-[#FF6B8B]/25"
+                  className="absolute inset-0 rounded-[17px] bg-[#FFF0F5] border border-[#FFB6C9]/45"
                 />
               )}
 
               <div className="relative z-10 flex flex-col items-center gap-0.5">
                 <div className="relative">
                   <Icon
-                    className={`w-[19px] h-[19px] transition-colors ${
-                      isActive ? 'text-[#FF859D]' : 'text-white/50'
+                    className={`w-[21px] h-[21px] transition-colors ${
+                      isActive ? 'text-[#F36F9A]' : 'text-[#A69AAF]'
                     }`}
                   />
                   {tab.id === 'profile' && pendingRequestsCount > 0 && (
-                    <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-[#FF6B8B] ring-2 ring-[#171226]" />
+                    <span className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-[#F36F9A] ring-2 ring-white" />
                   )}
                 </div>
 
                 <span
-                  className={`text-[10px] font-display tracking-wide transition-colors ${
-                    isActive ? 'text-[#FF859D] font-bold' : 'text-white/50 font-medium'
+                  className={`text-[10px] font-sans tracking-wide transition-colors ${
+                    isActive ? 'text-[#F36F9A] font-bold' : 'text-[#A69AAF] font-semibold'
                   }`}
                 >
                   {tab.label}
                 </span>
               </div>
-
-              {isActive && (
-                <motion.span
-                  layoutId="bottom-nav-indicator"
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="relative z-10 mt-1 h-[3px] w-7 rounded-full bg-gradient-to-r from-[#FF5E8A] to-[#FFD166]"
-                />
-              )}
             </button>
           );
         })}

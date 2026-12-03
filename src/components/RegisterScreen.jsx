@@ -103,7 +103,7 @@ export default function RegisterScreen({
             onGoToLogin();
           }}
           aria-label="Back to Sign In"
-          className="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white transition cursor-pointer"
+          className="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-[#766A86] hover:text-[#302344] transition cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
@@ -112,12 +112,12 @@ export default function RegisterScreen({
           type="button"
           onClick={() => setMuted(!muted)}
           aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
-          className="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white transition cursor-pointer"
+          className="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-[#766A86] hover:text-[#302344] transition cursor-pointer"
         >
           {muted ? (
             <VolumeX className="w-4 h-4" />
           ) : (
-            <Volume2 className="w-4 h-4 text-[#FFD166]" />
+            <Volume2 className="w-4 h-4 text-[#B87A14]" />
           )}
         </button>
       </div>
@@ -125,10 +125,10 @@ export default function RegisterScreen({
       {/* Header */}
       <div className="flex flex-col items-center text-center mt-1 mb-3">
         <HeartDiceLogo className="w-16 h-16" />
-        <h1 className="font-display text-2xl font-bold tracking-tight text-white mt-1">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-[#302344] mt-1">
           Create Account
         </h1>
-        <p className="text-xs text-[#FF9EBB]/80 mt-0.5">
+        <p className="text-xs text-[#D64174]/80 mt-0.5">
           Save your profile, avatars &amp; date memories
         </p>
       </div>
@@ -137,8 +137,8 @@ export default function RegisterScreen({
       <div className="glass-card rounded-[28px] p-5 my-auto">
         <form onSubmit={handleSubmit} className="space-y-3">
           {/* Name */}
-          <div className="flex items-center gap-3 rounded-2xl bg-[#110c21]/55 border border-white/14 px-3.5 py-2.5 focus-within:border-[#FF6B8B]/70 transition">
-            <User className="w-4 h-4 text-white/45 shrink-0" />
+          <div className="flex items-center gap-3 rounded-2xl bg-white/90 border border-[#E9DDFB] px-3.5 py-2.5 focus-within:border-[#FF6B8B]/70 transition">
+            <User className="w-4 h-4 text-[#766A86] shrink-0" />
             <input
               type="text"
               maxLength={60}
@@ -148,13 +148,13 @@ export default function RegisterScreen({
                 setName(e.target.value);
               }}
               placeholder="Your Name (e.g. Leo)"
-              className="w-full bg-transparent text-sm text-white placeholder:text-white/40 focus:outline-none"
+              className="w-full bg-transparent text-sm text-[#302344] placeholder:text-[#A69AAF] focus:outline-none"
             />
           </div>
 
           {/* Email */}
-          <div className="flex items-center gap-3 rounded-2xl bg-[#110c21]/55 border border-white/14 px-3.5 py-2.5 focus-within:border-[#FF6B8B]/70 transition">
-            <Mail className="w-4 h-4 text-white/45 shrink-0" />
+          <div className="flex items-center gap-3 rounded-2xl bg-white/90 border border-[#E9DDFB] px-3.5 py-2.5 focus-within:border-[#FF6B8B]/70 transition">
+            <Mail className="w-4 h-4 text-[#766A86] shrink-0" />
             <input
               type="email"
               autoCapitalize="none"
@@ -166,13 +166,13 @@ export default function RegisterScreen({
                 setEmail(e.target.value);
               }}
               placeholder="Email"
-              className="w-full bg-transparent text-sm text-white placeholder:text-white/40 focus:outline-none"
+              className="w-full bg-transparent text-sm text-[#302344] placeholder:text-[#A69AAF] focus:outline-none"
             />
           </div>
 
           {/* Password */}
-          <div className="flex items-center gap-3 rounded-2xl bg-[#110c21]/55 border border-white/14 px-3.5 py-2.5 focus-within:border-[#FF6B8B]/70 transition">
-            <Lock className="w-4 h-4 text-white/45 shrink-0" />
+          <div className="flex items-center gap-3 rounded-2xl bg-white/90 border border-[#E9DDFB] px-3.5 py-2.5 focus-within:border-[#FF6B8B]/70 transition">
+            <Lock className="w-4 h-4 text-[#766A86] shrink-0" />
             <input
               type={showPassword ? 'text' : 'password'}
               value={password}
@@ -181,13 +181,13 @@ export default function RegisterScreen({
                 setPassword(e.target.value);
               }}
               placeholder="Password (min 6 chars)"
-              className="w-full bg-transparent text-sm text-white placeholder:text-white/40 focus:outline-none"
+              className="w-full bg-transparent text-sm text-[#302344] placeholder:text-[#A69AAF] focus:outline-none"
             />
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="text-white/45 hover:text-white/80 transition cursor-pointer"
+              className="text-[#766A86] hover:text-[#766A86] transition cursor-pointer"
             >
               {showPassword ? (
                 <EyeOff className="w-4 h-4" />
@@ -198,8 +198,8 @@ export default function RegisterScreen({
           </div>
 
           {/* Confirm Password */}
-          <div className="flex items-center gap-3 rounded-2xl bg-[#110c21]/55 border border-white/14 px-3.5 py-2.5 focus-within:border-[#FF6B8B]/70 transition">
-            <Lock className="w-4 h-4 text-white/45 shrink-0" />
+          <div className="flex items-center gap-3 rounded-2xl bg-white/90 border border-[#E9DDFB] px-3.5 py-2.5 focus-within:border-[#FF6B8B]/70 transition">
+            <Lock className="w-4 h-4 text-[#766A86] shrink-0" />
             <input
               type={showPassword ? 'text' : 'password'}
               value={confirmPassword}
@@ -208,13 +208,13 @@ export default function RegisterScreen({
                 setConfirmPassword(e.target.value);
               }}
               placeholder="Confirm Password"
-              className="w-full bg-transparent text-sm text-white placeholder:text-white/40 focus:outline-none"
+              className="w-full bg-transparent text-sm text-[#302344] placeholder:text-[#A69AAF] focus:outline-none"
             />
           </div>
 
           {/* Choose Avatar */}
           <div className="pt-1">
-            <p className="text-[11px] font-semibold text-white/65 uppercase tracking-wider mb-2 px-1">
+            <p className="text-[11px] font-semibold text-[#766A86] uppercase tracking-wider mb-2 px-1">
               Choose Your Avatar
             </p>
             <div className="grid grid-cols-4 gap-2">
@@ -241,7 +241,7 @@ export default function RegisterScreen({
                     </div>
                     <span
                       className={`text-[11px] ${
-                        active ? 'text-white font-semibold' : 'text-white/50'
+                        active ? 'text-[#302344] font-semibold' : 'text-[#766A86]'
                       }`}
                     >
                       {av.label}
@@ -253,7 +253,7 @@ export default function RegisterScreen({
           </div>
 
           {/* 18+ & Legal Confirmation */}
-          <label className="flex items-start gap-2.5 px-1 pt-1 text-[11px] text-white/75 cursor-pointer select-none">
+          <label className="flex items-start gap-2.5 px-1 pt-1 text-[11px] text-[#766A86] cursor-pointer select-none">
             <input
               type="checkbox"
               checked={agreedLegal}
@@ -264,11 +264,11 @@ export default function RegisterScreen({
               className="mt-0.5 accent-[#FF6B8B] w-3.5 h-3.5 rounded cursor-pointer shrink-0"
             />
             <span className="leading-snug">
-              I confirm I am <strong className="text-[#FFD166]">18+</strong> and agree to the{' '}
+              I confirm I am <strong className="text-[#B87A14]">18+</strong> and agree to the{' '}
               <button
                 type="button"
                 onClick={() => onOpenLegal?.('terms')}
-                className="text-[#FF9EBB] underline cursor-pointer"
+                className="text-[#D64174] underline cursor-pointer"
               >
                 Terms
               </button>{' '}
@@ -302,7 +302,7 @@ export default function RegisterScreen({
 
       {/* Bottom Link */}
       <div className="text-center mt-4">
-        <p className="text-xs text-white/65">
+        <p className="text-xs text-[#766A86]">
           Already have an account?{' '}
           <button
             type="button"

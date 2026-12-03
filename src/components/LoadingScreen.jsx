@@ -61,16 +61,16 @@ export default function LoadingScreen({ onComplete }) {
           <HeartDiceLogo className="w-28 h-28 relative z-10" />
         </motion.div>
 
-        <h1 className="font-display text-3xl font-bold tracking-tight text-white mt-4">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-[#302344] mt-4">
           Date Night Board
         </h1>
-        <p className="text-xs text-[#FF9EBB]/80 mt-1">
+        <p className="text-xs text-[#766A86] mt-1 font-medium">
           Cozy Co-op Game for Two
         </p>
 
         {/* Frosted Glass Progress Bar */}
         <div className="w-full mt-8 glass-card rounded-full p-1.5">
-          <div className="w-full h-2.5 rounded-full bg-[#110c21]/70 overflow-hidden">
+          <div className="w-full h-2.5 rounded-full bg-[#E9DDFB]/80 overflow-hidden">
             <motion.div
               className="h-full rounded-full"
               style={{

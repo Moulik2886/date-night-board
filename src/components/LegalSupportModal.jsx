@@ -55,7 +55,7 @@ export default function LegalSupportModal({
           exit={{ scale: 0.94, y: 12, opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-md glass-card rounded-3xl p-5 border border-white/15 max-h-[85dvh] flex flex-col"
+          className="w-full max-w-md rounded-3xl p-5 bg-[#1e1638]/96 border border-white/15 shadow-2xl max-h-[85dvh] flex flex-col text-white"
         >
           {/* Header */}
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/10">

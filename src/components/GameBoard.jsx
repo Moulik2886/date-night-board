@@ -41,45 +41,45 @@ import { playPop, playChime } from '../utils/sound';
 
 const TILE_STYLES = {
   talk: {
-    bg: 'from-[#241938]/95 to-[#181228]/95 border-[#FF5E8A]/65 shadow-[0_0_14px_rgba(255,94,138,0.28)]',
-    iconColor: 'text-[#FF7AA2]',
-    badgeBg: 'bg-[#FF6B8B]',
+    bg: 'from-[#FFE4EC] to-[#FFD2E0] border-[#FFB6C9] shadow-[0_4px_12px_rgba(243,111,154,0.16)]',
+    iconColor: 'text-[#C23B6B]',
+    badgeBg: 'bg-[#F36F9A] text-white',
     Icon: MessageCircle,
   },
   dare: {
-    bg: 'from-[#261a33]/95 to-[#191227]/95 border-[#FF9F68]/65 shadow-[0_0_14px_rgba(255,159,104,0.28)]',
-    iconColor: 'text-[#FFA97A]',
-    badgeBg: 'bg-[#FF7F5C]',
+    bg: 'from-[#FFEBE0] to-[#FFD6C2] border-[#FFC3A6] shadow-[0_4px_12px_rgba(255,159,104,0.16)]',
+    iconColor: 'text-[#B85124]',
+    badgeBg: 'bg-[#FF8E72] text-white',
     Icon: Drama,
   },
   sync: {
-    bg: 'from-[#261e33]/95 to-[#191326]/95 border-[#FFD166]/65 shadow-[0_0_14px_rgba(255,209,102,0.28)]',
-    iconColor: 'text-[#FFD166]',
-    badgeBg: 'bg-[#FFD166] text-[#161129]',
+    bg: 'from-[#FFF5D6] to-[#FFE8A3] border-[#FFD97D] shadow-[0_4px_12px_rgba(212,155,39,0.16)]',
+    iconColor: 'text-[#8C610B]',
+    badgeBg: 'bg-[#FFD28D] text-[#614A30]',
     Icon: Zap,
   },
   mystery: {
-    bg: 'from-[#21193b]/95 to-[#16112a]/95 border-[#A78BFA]/65 shadow-[0_0_14px_rgba(167,139,250,0.3)]',
-    iconColor: 'text-[#C4B5FD]',
-    badgeBg: 'bg-[#A78BFA]',
+    bg: 'from-[#F1E8FF] to-[#E4D4FC] border-[#D3BBFA] shadow-[0_4px_12px_rgba(167,139,250,0.16)]',
+    iconColor: 'text-[#6A3FA8]',
+    badgeBg: 'bg-[#B388EB] text-white',
     Icon: Gift,
   },
   hug: {
-    bg: 'from-[#281834]/95 to-[#191125]/95 border-[#FB7185]/65 shadow-[0_0_14px_rgba(251,113,133,0.3)]',
-    iconColor: 'text-[#FB7185]',
-    badgeBg: 'bg-[#F43F5E]',
+    bg: 'from-[#FFE4EC] to-[#FFCCD9] border-[#FFB6C9] shadow-[0_4px_12px_rgba(243,111,154,0.16)]',
+    iconColor: 'text-[#D6336C]',
+    badgeBg: 'bg-[#F36F9A] text-white',
     Icon: Heart,
   },
   doodle: {
-    bg: 'from-[#182238]/95 to-[#121629]/95 border-[#38BDF8]/65 shadow-[0_0_14px_rgba(56,189,248,0.3)]',
-    iconColor: 'text-[#7DD3FC]',
-    badgeBg: 'bg-[#38BDF8] text-[#082032]',
+    bg: 'from-[#E2F7F3] to-[#BFECE3] border-[#96DED0] shadow-[0_4px_12px_rgba(64,180,160,0.16)]',
+    iconColor: 'text-[#187A6A]',
+    badgeBg: 'bg-[#5CC8B5] text-white',
     Icon: Palette,
   },
   finish: {
-    bg: 'from-[#FFD166]/35 via-[#FF9F68]/30 to-[#FF6B8B]/35 border-[#FFD166] shadow-[0_0_22px_rgba(255,209,102,0.55)]',
-    iconColor: 'text-[#FFD166]',
-    badgeBg: 'bg-[#FFD166] text-[#161129]',
+    bg: 'from-[#FFE9AD] via-[#FFD28D] to-[#FFAAC0] border-white shadow-[0_6px_18px_rgba(243,111,154,0.28)]',
+    iconColor: 'text-[#614A30]',
+    badgeBg: 'bg-[#FFE5A1] text-[#614A30]',
     Icon: Crown,
   },
 };
@@ -748,11 +748,11 @@ export default function GameBoard({
             )}
           </div>
           <div className="flex flex-col leading-tight">
-            <span className={`text-xs font-semibold max-w-[52px] truncate ${turn === 'p1' ? 'text-white' : 'text-white/55'}`}>
+            <span className={`text-xs font-semibold max-w-[52px] truncate ${turn === 'p1' ? 'text-[#302344]' : 'text-[#766A86]'}`}>
               {p1Info.name}
             </span>
             {turn === 'p1' && (
-              <span className="text-[9px] font-bold uppercase tracking-wider text-[#FF6B8B]">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-[#F36F9A]">
                 Turn
               </span>
             )}
@@ -778,11 +778,11 @@ export default function GameBoard({
         {/* Player 2 (Partner) */}
         <div className="flex items-center gap-1.5">
           <div className="flex flex-col items-end leading-tight">
-            <span className={`text-xs font-semibold max-w-[52px] truncate ${turn === 'p2' ? 'text-white' : 'text-white/55'}`}>
+            <span className={`text-xs font-semibold max-w-[52px] truncate ${turn === 'p2' ? 'text-[#302344]' : 'text-[#766A86]'}`}>
               {p2Info.name}
             </span>
             {turn === 'p2' && (
-              <span className="text-[9px] font-bold uppercase tracking-wider text-[#FFD166]">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-[#B87A14]">
                 Turn
               </span>
             )}
@@ -906,7 +906,7 @@ export default function GameBoard({
         <div className="w-6 h-6 rounded-full overflow-hidden ring-1 ring-white/40 shrink-0">
           <AnimalAvatar id={turn === 'p1' ? p1Info.avatar : p2Info.avatar} size="sm" />
         </div>
-        <span className="font-display text-sm font-bold text-white tracking-wide">
+        <span className="font-display text-sm font-bold text-[#302344] tracking-wide">
           {isMyTurn ? "Your Turn!" : `${activePlayerName}'s Turn`}
         </span>
         <span
@@ -959,7 +959,7 @@ export default function GameBoard({
                       : ''
                   }`}
                 >
-                  <span className="absolute top-1 left-1.5 text-[9px] font-bold text-white/35">
+                  <span className="absolute top-1 left-1.5 text-[9px] font-bold text-[#302344]/45">
                     {tile.id}
                   </span>
 
@@ -1022,9 +1022,9 @@ export default function GameBoard({
             setUnreadCount(0);
             setChatOpen(true);
           }}
-          className="relative glass-pill px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-semibold text-white/90 hover:text-white cursor-pointer"
+          className="relative glass-pill px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-semibold text-[#302344] hover:text-[#F36F9A] cursor-pointer"
         >
-          <MessageCircle className="w-3.5 h-3.5 text-[#FFD166]" />
+          <MessageCircle className="w-3.5 h-3.5 text-[#F36F9A]" />
           <span>Chat</span>
           {unreadCount > 0 && (
             <span className="px-1.5 py-0.5 rounded-full bg-[#FF6B8B] text-white text-[10px] font-bold leading-none">

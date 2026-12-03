@@ -149,7 +149,7 @@ export default function DateRecapScreen({
       <div className="relative z-10 w-full max-w-md mx-auto flex-1 flex flex-col justify-between gap-4">
         {/* Top Badge */}
         <div className="text-center">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full glass-pill text-[11px] font-display font-bold uppercase tracking-wider text-[#FFD166] border border-[#FFD166]/30">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full glass-pill text-[11px] font-display font-bold uppercase tracking-wider text-[#B87A14] border border-[#FFD166]/30">
             <Trophy className="w-3.5 h-3.5" />
             <span>Date Night Champion</span>
           </span>
@@ -182,11 +182,11 @@ export default function DateRecapScreen({
             </span>
           </div>
 
-          <h1 className="font-display text-3xl font-extrabold text-white mt-4 tracking-tight">
+          <h1 className="font-display text-3xl font-extrabold text-[#302344] mt-4 tracking-tight">
             {winner?.name || p1Info.name} Wins!
           </h1>
-          <p className="text-xs text-white/65 mt-0.5">
-            What a night! Sync Chemistry: <span className="text-[#FFD166] font-semibold">{syncRate}%</span> ✨
+          <p className="text-xs text-[#766A86] mt-0.5">
+            What a night! Sync Chemistry: <span className="text-[#B87A14] font-semibold">{syncRate}%</span> ✨
           </p>
         </motion.div>
 
@@ -211,12 +211,12 @@ export default function DateRecapScreen({
                   </div>
                   <div className="min-w-0 flex-1 text-left">
                     <div className="flex items-center gap-1">
-                      <p className="text-xs font-bold text-white truncate">
+                      <p className="text-xs font-bold text-[#302344] truncate">
                         {player.info.name}
                       </p>
-                      {player.isWin && <Crown className="w-3 h-3 text-[#FFD166] shrink-0" />}
+                      {player.isWin && <Crown className="w-3 h-3 text-[#B87A14] shrink-0" />}
                     </div>
-                    <p className="text-[10px] text-white/60">
+                    <p className="text-[10px] text-[#766A86]">
                       Tile {player.pos}/28
                     </p>
                   </div>
@@ -247,7 +247,7 @@ export default function DateRecapScreen({
           }}
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-[#FFD166] flex items-center gap-1">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[#B87A14] flex items-center gap-1">
               <Sparkles className="w-3 h-3" />
               Winner&apos;s Date Wish
             </span>
@@ -259,17 +259,17 @@ export default function DateRecapScreen({
                   setCustomWishDraft(wish);
                   setEditingWish((v) => !v);
                 }}
-                className="text-[11px] text-white/75 hover:text-white flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 cursor-pointer"
+                className="text-[11px] text-[#766A86] hover:text-[#302344] flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 cursor-pointer"
               >
-                <Pencil className="w-2.5 h-2.5 text-[#FF9EBB]" />
+                <Pencil className="w-2.5 h-2.5 text-[#D64174]" />
                 <span>Custom</span>
               </button>
               <button
                 type="button"
                 onClick={handleRerollWish}
-                className="text-[11px] text-white/80 hover:text-white flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 cursor-pointer"
+                className="text-[11px] text-[#766A86] hover:text-[#302344] flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/10 cursor-pointer"
               >
-                <Sparkles className="w-2.5 h-2.5 text-[#FFD166]" />
+                <Sparkles className="w-2.5 h-2.5 text-[#B87A14]" />
                 <span>Swap</span>
               </button>
             </div>
@@ -283,7 +283,7 @@ export default function DateRecapScreen({
                 onChange={(e) => setCustomWishDraft(e.target.value)}
                 maxLength={120}
                 placeholder="Type your special date wish..."
-                className="flex-1 px-3 py-1.5 rounded-xl bg-black/30 border border-white/20 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-[#FFD166]"
+                className="flex-1 px-3 py-1.5 rounded-xl bg-white/90 border border-[#E9DDFB] text-xs text-[#302344] placeholder:text-[#A69AAF] focus:outline-none focus:border-[#FFD166]"
                 autoFocus
               />
               <button
@@ -301,7 +301,7 @@ export default function DateRecapScreen({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
-                className="font-display text-base font-semibold text-white mt-2.5 leading-snug"
+                className="font-display text-base font-semibold text-[#302344] mt-2.5 leading-snug"
               >
                 &ldquo;{wish}&rdquo;
               </motion.p>
@@ -315,18 +315,18 @@ export default function DateRecapScreen({
             <div className="w-7 h-7 rounded-full bg-[#FF9F68]/15 flex items-center justify-center mx-auto mb-1">
               <Dice5 className="w-3.5 h-3.5 text-[#FF9F68]" />
             </div>
-            <p className="font-display text-lg font-bold text-white">{rollsCount}</p>
-            <p className="text-[10px] text-white/55">Dice Rolls</p>
+            <p className="font-display text-lg font-bold text-[#302344]">{rollsCount}</p>
+            <p className="text-[10px] text-[#766A86]">Dice Rolls</p>
           </div>
 
           <div className="glass-card rounded-2xl py-2.5 px-2 text-center border border-white/10">
             <div className="w-7 h-7 rounded-full bg-[#FFD166]/15 flex items-center justify-center mx-auto mb-1">
-              <Zap className="w-3.5 h-3.5 text-[#FFD166]" />
+              <Zap className="w-3.5 h-3.5 text-[#B87A14]" />
             </div>
-            <p className="font-display text-lg font-bold text-[#FFD166]">
+            <p className="font-display text-lg font-bold text-[#B87A14]">
               {syncStats.matched}/{syncStats.total}
             </p>
-            <p className="text-[10px] text-white/55">Sync Match</p>
+            <p className="text-[10px] text-[#766A86]">Sync Match</p>
           </div>
 
           <div className="glass-card rounded-2xl py-2.5 px-2 text-center border border-white/10">
@@ -336,20 +336,20 @@ export default function DateRecapScreen({
             <p className="font-display text-lg font-bold text-[#FF6B8B]">
               {savedMemories.length}
             </p>
-            <p className="text-[10px] text-white/55">Saved Cards</p>
+            <p className="text-[10px] text-[#766A86]">Saved Cards</p>
           </div>
         </div>
 
         {/* Saved Memories Tonight Preview */}
         {savedMemories.length > 0 && (
           <div className="space-y-1.5 max-h-[120px] overflow-y-auto pr-0.5">
-            <p className="text-[11px] font-semibold text-white/60 px-1">
+            <p className="text-[11px] font-semibold text-[#766A86] px-1">
               Saved Tonight ❤️
             </p>
             {savedMemories.map((m, i) => (
               <div key={i} className="glass-card rounded-2xl px-3.5 py-2 flex items-start gap-2.5">
                 <Heart className="w-3.5 h-3.5 text-[#FF6B8B] fill-current shrink-0 mt-0.5" />
-                <p className="text-xs text-white/90 leading-snug">{m.text}</p>
+                <p className="text-xs text-[#302344] leading-snug">{m.text}</p>
               </div>
             ))}
           </div>
@@ -375,7 +375,7 @@ export default function DateRecapScreen({
               type="button"
               disabled={downloading}
               onClick={handleDownloadPoster}
-              className="py-3 rounded-full glass-pill text-xs font-semibold text-[#FFD166] flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+              className="py-3 rounded-full glass-pill text-xs font-semibold text-[#B87A14] flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
             >
               {downloaded ? (
                 <>
@@ -396,7 +396,7 @@ export default function DateRecapScreen({
                 playPop(muted, 580);
                 onOpenMemoryJar();
               }}
-              className="py-3 rounded-full glass-pill text-xs font-semibold text-white flex items-center justify-center gap-1.5 cursor-pointer"
+              className="py-3 rounded-full glass-pill text-xs font-semibold text-[#302344] flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Heart className="w-3.5 h-3.5 text-[#FF6B8B] fill-current" />
               <span>Memories</span>
@@ -408,7 +408,7 @@ export default function DateRecapScreen({
                 playPop(muted, 440);
                 onGoHome();
               }}
-              className="py-3 rounded-full glass-pill text-xs font-semibold text-white/80 flex items-center justify-center gap-1.5 cursor-pointer"
+              className="py-3 rounded-full glass-pill text-xs font-semibold text-[#766A86] flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Home className="w-3.5 h-3.5" />
               <span>Home</span>

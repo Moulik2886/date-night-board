@@ -50,14 +50,14 @@ export default function LeaderboardScreen({ authUser, muted, onBack }) {
             onBack();
           }}
           aria-label="Go back"
-          className="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white transition cursor-pointer"
+          className="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-[#766A86] hover:text-[#302344] transition cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
 
         <div className="flex items-center gap-1.5">
-          <Trophy className="w-4 h-4 text-[#FFD166]" />
-          <h1 className="font-display text-lg font-bold text-white">
+          <Trophy className="w-4 h-4 text-[#B87A14]" />
+          <h1 className="font-display text-lg font-bold text-[#302344]">
             Couples Leaderboard
           </h1>
         </div>
@@ -69,31 +69,31 @@ export default function LeaderboardScreen({ authUser, muted, onBack }) {
             fetchLeaderboard();
           }}
           aria-label="Refresh leaderboard"
-          className="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white transition cursor-pointer"
+          className="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-[#766A86] hover:text-[#302344] transition cursor-pointer"
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#FFD166]' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#B87A14]' : ''}`} />
         </button>
       </div>
 
       {/* Scoring Formula Info */}
-      <p className="text-[11px] text-center text-white/50 mt-2 mb-4">
+      <p className="text-[11px] text-center text-[#766A86] mt-2 mb-4">
         Rankings by Date Nights (+100), Streak (+25) &amp; Memories (+15)
       </p>
 
       {/* Content */}
       {loading && couples.length === 0 ? (
         <div className="flex-1 flex items-center justify-center">
-          <p className="text-xs text-white/60 animate-pulse">Loading global rankings...</p>
+          <p className="text-xs text-[#766A86] animate-pulse">Loading global rankings...</p>
         </div>
       ) : couples.length === 0 ? (
         <div className="glass-card rounded-3xl p-6 text-center my-auto">
-          <Sparkles className="w-8 h-8 text-[#FFD166] mx-auto mb-2" />
-          <h2 className="font-display text-lg font-bold text-white">
+          <Sparkles className="w-8 h-8 text-[#B87A14] mx-auto mb-2" />
+          <h2 className="font-display text-lg font-bold text-[#302344]">
             No Linked Couples Yet!
           </h2>
-          <p className="text-xs text-white/60 mt-1.5 leading-relaxed">
+          <p className="text-xs text-[#766A86] mt-1.5 leading-relaxed">
             Link your partner in your Profile and play a Date Night to claim the{' '}
-            <span className="text-[#FFD166] font-semibold">#1 Spot</span>!
+            <span className="text-[#B87A14] font-semibold">#1 Spot</span>!
           </p>
         </div>
       ) : (
@@ -113,7 +113,7 @@ export default function LeaderboardScreen({ authUser, muted, onBack }) {
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-7 text-center font-display text-base font-bold text-[#FFD166] shrink-0">
+                  <span className="w-7 text-center font-display text-base font-bold text-[#B87A14] shrink-0">
                     {medal}
                   </span>
 
@@ -127,18 +127,18 @@ export default function LeaderboardScreen({ authUser, muted, onBack }) {
                   </div>
 
                   <div className="min-w-0">
-                    <p className="font-display text-sm font-bold text-white truncate">
+                    <p className="font-display text-sm font-bold text-[#302344] truncate">
                       {c.p1.name} &amp; {c.p2.name}
                       {mine && (
-                        <span className="ml-1.5 text-[10px] font-semibold text-[#FF9EBB]">
+                        <span className="ml-1.5 text-[10px] font-semibold text-[#D64174]">
                           (You)
                         </span>
                       )}
                     </p>
-                    <div className="flex items-center gap-2.5 text-[10px] text-white/55 mt-0.5">
+                    <div className="flex items-center gap-2.5 text-[10px] text-[#766A86] mt-0.5">
                       <span>🎲 {c.totalDates} Dates</span>
                       <span className="inline-flex items-center gap-0.5">
-                        <Flame className="w-2.5 h-2.5 text-[#FFD166]" />
+                        <Flame className="w-2.5 h-2.5 text-[#B87A14]" />
                         {c.streak}
                       </span>
                       <span className="inline-flex items-center gap-0.5">
@@ -150,10 +150,10 @@ export default function LeaderboardScreen({ authUser, muted, onBack }) {
                 </div>
 
                 <div className="text-right shrink-0">
-                  <p className="font-display text-base font-bold text-[#FFD166]">
+                  <p className="font-display text-base font-bold text-[#B87A14]">
                     {c.score}
                   </p>
-                  <p className="text-[9px] uppercase tracking-wider text-white/45">
+                  <p className="text-[9px] uppercase tracking-wider text-[#766A86]">
                     pts
                   </p>
                 </div>
