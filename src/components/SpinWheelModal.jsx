@@ -169,25 +169,23 @@ export default function SpinWheelModal({ open, muted, isPlus = false, onOpenUpgr
         >
           {/* Header */}
           <div className="w-full flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#FFD166]" />
-              <h2 className="font-display text-lg font-bold text-white">
-                Quick Spin Wheel
-              </h2>
-            </div>
+            <div className="w-8" />
+            <h2 className="font-display text-lg font-bold text-white tracking-tight">
+              Quick Spin
+            </h2>
             <button
               type="button"
               disabled={spinning}
               onClick={onClose}
               aria-label="Close"
-              className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/75 hover:text-white cursor-pointer disabled:opacity-40"
+              className="w-8 h-8 rounded-full bg-white/8 border border-white/12 flex items-center justify-center text-white/75 hover:text-white cursor-pointer disabled:opacity-40"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Category Tabs */}
-          <div className="w-full grid grid-cols-3 gap-1.5">
+          <div className="w-full grid grid-cols-3 gap-2">
             {Object.entries(WHEEL_DECKS).map(([key, d]) => {
               const active = deckKey === key;
               return (
@@ -196,82 +194,83 @@ export default function SpinWheelModal({ open, muted, isPlus = false, onOpenUpgr
                   type="button"
                   disabled={spinning}
                   onClick={() => handleSelectDeck(key)}
-                  className={`py-2 px-1.5 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 transition cursor-pointer ${
+                  className={`py-2 px-2 rounded-full text-[11px] font-semibold flex items-center justify-center gap-1 border transition cursor-pointer ${
                     active
-                      ? 'bg-[#FFD166] text-[#161129]'
-                      : 'bg-white/8 text-white/70 hover:text-white'
+                      ? 'bg-[#FF6B8B]/18 border-[#FF6B8B]/65 text-white shadow-[0_0_16px_rgba(255,107,139,0.22)]'
+                      : 'bg-white/5 border-white/12 text-white/60 hover:text-white'
                   }`}
                 >
-                  <span>{d.emoji}</span>
                   <span className="truncate">{d.label}</span>
                 </button>
               );
             })}
           </div>
 
-          {/* Wheel + Top Pointer */}
-          <div className="relative w-64 h-64 my-1 flex items-center justify-center">
-            {/* Pointer */}
-            <div className="absolute -top-2 left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_4px_8px_rgba(0,0,0,0.6)]">
-              <div className="w-0 h-0 border-l-[11px] border-r-[11px] border-t-[18px] border-l-transparent border-r-transparent border-t-[#FFD166]" />
+          {/* Wheel + Top Champagne Pointer */}
+          <div className="relative w-64 h-64 my-2 flex items-center justify-center">
+            {/* Champagne-Gold Teardrop Pointer */}
+            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_6px_12px_rgba(0,0,0,0.7)]">
+              <div className="w-7 h-7 rounded-full bg-gradient-to-b from-[#FFE6A3] to-[#C89B54] border border-white/50 flex items-center justify-center rotate-45 rounded-br-none">
+                <div className="w-2 h-2 rounded-full bg-[#161129] -rotate-45" />
+              </div>
             </div>
 
-            {/* Rotating Wheel */}
-            <div
-              className="w-full h-full rounded-full shadow-[0_0_32px_rgba(255,107,139,0.28)] ring-4 ring-white/20"
-              style={{
-                transform: `rotate(${rotation}deg)`,
-                transition: spinning
-                  ? 'transform 3.2s cubic-bezier(0.16, 1, 0.3, 1)'
-                  : 'none',
-              }}
-            >
-              <svg viewBox="0 0 200 200" className="w-full h-full rounded-full">
-                {items.map((item, i) => {
-                  const startAngle = i * sliceDeg - sliceDeg / 2;
-                  const endAngle = startAngle + sliceDeg;
-                  const midAngle = i * sliceDeg;
-                  return (
-                    <g key={item.short}>
-                      <path
-                        d={createSlicePath(100, 100, 98, startAngle, endAngle)}
-                        fill={item.color}
-                        stroke="#161129"
-                        strokeWidth="1.5"
-                      />
-                      <text
-                        x="100"
-                        y="32"
-                        fill={item.textColor || '#161129'}
-                        fontSize="7.4"
-                        fontWeight="800"
-                        textAnchor="middle"
-                        transform={`rotate(${midAngle} 100 100)`}
-                      >
-                        {item.short}
-                      </text>
-                    </g>
-                  );
-                })}
-                <circle
-                  cx="100"
-                  cy="100"
-                  r="18"
-                  fill="#161129"
-                  stroke="#FFD166"
-                  strokeWidth="3"
-                />
-                <text
-                  x="100"
-                  y="103"
-                  fill="#FFD166"
-                  fontSize="9"
-                  fontWeight="800"
-                  textAnchor="middle"
-                >
-                  GO
-                </text>
-              </svg>
+            {/* Outer Glowing Halo Ring */}
+            <div className="w-full h-full p-1.5 rounded-full bg-gradient-to-tr from-[#FF5E8A]/45 via-[#FFD166]/35 to-[#8B5CF6]/40 shadow-[0_0_44px_rgba(255,107,139,0.32)]">
+              {/* Rotating Wheel */}
+              <div
+                className="w-full h-full rounded-full ring-2 ring-white/25 overflow-hidden"
+                style={{
+                  transform: `rotate(${rotation}deg)`,
+                  transition: spinning
+                    ? 'transform 3.2s cubic-bezier(0.16, 1, 0.3, 1)'
+                    : 'none',
+                }}
+              >
+                <svg viewBox="0 0 200 200" className="w-full h-full rounded-full">
+                  <defs>
+                    <radialGradient id="hubGrad" cx="35%" cy="30%" r="70%">
+                      <stop offset="0%" stopColor="#F3D9FA" />
+                      <stop offset="50%" stopColor="#9C6ADE" />
+                      <stop offset="100%" stopColor="#2B1442" />
+                    </radialGradient>
+                  </defs>
+                  {items.map((item, i) => {
+                    const startAngle = i * sliceDeg - sliceDeg / 2;
+                    const endAngle = startAngle + sliceDeg;
+                    const midAngle = i * sliceDeg;
+                    return (
+                      <g key={item.short}>
+                        <path
+                          d={createSlicePath(100, 100, 99, startAngle, endAngle)}
+                          fill={item.color}
+                          stroke="rgba(255,255,255,0.16)"
+                          strokeWidth="1.2"
+                        />
+                        <text
+                          x="100"
+                          y="32"
+                          fill={item.textColor || '#161129'}
+                          fontSize="7.4"
+                          fontWeight="800"
+                          textAnchor="middle"
+                          transform={`rotate(${midAngle} 100 100)`}
+                        >
+                          {item.short}
+                        </text>
+                      </g>
+                    );
+                  })}
+                  <circle
+                    cx="100"
+                    cy="100"
+                    r="19"
+                    fill="url(#hubGrad)"
+                    stroke="#FFE6A3"
+                    strokeWidth="2"
+                  />
+                </svg>
+              </div>
             </div>
           </div>
 

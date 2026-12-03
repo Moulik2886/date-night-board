@@ -290,12 +290,12 @@ export default function HomeScreen({
         </div>
       </div>
 
-      {/* 24-Hour Couple Stories Row (Instagram-style) */}
-      {!isGuest && authUser && (
-        <div className="mt-4">
-          <p className="text-xs font-display font-semibold text-white/85 px-1 mb-2">
-            24h Couple Stories
-          </p>
+      {/* 24-Hour Couple Stories Row (Instagram-style, always visible like mockup) */}
+      <div className="mt-4">
+        <p className="text-xs font-display font-semibold text-white/85 px-1 mb-2.5">
+          24h Couple Stories
+        </p>
+        {!isGuest && authUser ? (
           <div className="flex items-center gap-3.5 px-1">
           <input
             ref={storyInputRef}
@@ -374,8 +374,29 @@ export default function HomeScreen({
             </div>
           )}
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="flex items-center gap-3.5 px-1">
+            {AVATARS.map((av) => (
+              <button
+                key={av.id}
+                type="button"
+                onClick={() => {
+                  playPop(muted, 540);
+                  onBackToLogin?.();
+                }}
+                className="flex flex-col items-center gap-1 cursor-pointer group"
+                title="Sign in to post 24h Couple Stories"
+              >
+                <div className="w-14 h-14 rounded-full p-[2.5px] bg-gradient-to-tr from-[#FF5E8A] via-[#FF9F68] to-[#FFD166] shadow-[0_0_16px_rgba(255,107,139,0.35)]">
+                  <div className="w-full h-full rounded-full overflow-hidden bg-[#161129] p-[2px]">
+                    <AnimalAvatar id={av.id} size="md" />
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Partner's Live Screen Note (No Widget Needed) */}
       {authUser?.latestNote && (
