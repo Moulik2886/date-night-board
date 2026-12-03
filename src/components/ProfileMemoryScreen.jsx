@@ -200,7 +200,7 @@ export default function ProfileMemoryScreen({
         </button>
 
         <span className="text-xs font-semibold text-[#766A86]">
-          {isGuest ? 'Guest Session' : 'MySQL Synced ❤️'}
+          {isGuest ? 'Guest Session' : 'Cloud Synced'}
         </span>
 
         <button
@@ -238,7 +238,7 @@ export default function ProfileMemoryScreen({
                   disabled={uploadingPhoto}
                   onClick={() => fileInputRef.current?.click()}
                   title="Upload your profile photo"
-                  className="absolute -bottom-1 -left-1 z-20 w-7 h-7 rounded-full bg-[#FFD166] text-[#161129] flex items-center justify-center shadow-md border-2 border-[#161129] hover:scale-110 transition cursor-pointer"
+                  className="absolute -bottom-1 -left-1 z-20 w-7 h-7 rounded-full bg-gradient-to-r from-[#FFE9AD] to-[#FFD28D] text-[#614A30] flex items-center justify-center shadow-md border-2 border-white hover:scale-110 transition cursor-pointer"
                 >
                   <Camera className="w-3.5 h-3.5" />
                 </button>
@@ -249,7 +249,7 @@ export default function ProfileMemoryScreen({
           <motion.div
             animate={{ scale: [1, 1.18, 1] }}
             transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-            className="-mx-2.5 z-10 w-9 h-9 rounded-full bg-[#FF6B8B] flex items-center justify-center shadow-[0_0_18px_rgba(255,107,139,0.85)] border-2 border-[#161129]"
+            className="-mx-2.5 z-10 w-9 h-9 rounded-full bg-[#FF6B8B] flex items-center justify-center shadow-[0_0_18px_rgba(255,107,139,0.85)] border-2 border-white"
           >
             <Heart className="w-4 h-4 text-[#302344] fill-current" />
           </motion.div>
@@ -379,7 +379,7 @@ export default function ProfileMemoryScreen({
 
       {/* Add Partner Box (when signed in & not linked yet) */}
       {!isGuest && authUser && !linkedPartner && (
-        <div className="glass-card rounded-2xl p-3.5 mt-3.5 space-y-2.5 border-[#FF6B8B]/30">
+        <div className="glass-card rounded-2xl p-3.5 mt-3.5 space-y-2.5 border-white">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] text-[#766A86]">Your Couple Code:</span>
             <button
@@ -397,7 +397,7 @@ export default function ProfileMemoryScreen({
           </div>
 
           {outgoingRequest ? (
-            <div className="flex items-center justify-between gap-2 rounded-xl bg-[#110c21]/55 border border-[#FFD166]/30 px-3 py-2">
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-white/90 border border-[#FFD166]/30 px-3 py-2">
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-[#B87A14] truncate">
                   Waiting for {outgoingRequest.receiver.name} to approve...
@@ -444,7 +444,7 @@ export default function ProfileMemoryScreen({
 
       {/* Matchmaking Preferences (for Singles / Blind 1v1) */}
       {!isGuest && authUser && !linkedPartner && (
-        <div className="glass-card rounded-2xl p-3 mt-3 space-y-2 border-[#8B5CF6]/30">
+        <div className="glass-card rounded-2xl p-3 mt-3 space-y-2 border-white">
           <p className="text-[11px] font-display font-bold uppercase tracking-wider text-[#C4B5FD]">
             1v1 Matchmaking Preferences
           </p>
@@ -454,7 +454,7 @@ export default function ProfileMemoryScreen({
               <select
                 value={authUser.gender || 'unspecified'}
                 onChange={(e) => onSavePreferences?.(e.target.value, authUser.lookingFor || 'any')}
-                className="w-full bg-[#110c21]/80 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-[#302344] focus:outline-none"
+                className="w-full bg-white/90 border border-[#E9DDFB] rounded-xl px-2.5 py-1.5 text-xs text-[#302344] focus:outline-none"
               >
                 <option value="unspecified">Prefer not to say</option>
                 <option value="male">Boy / Male</option>
@@ -467,7 +467,7 @@ export default function ProfileMemoryScreen({
               <select
                 value={authUser.lookingFor || 'any'}
                 onChange={(e) => onSavePreferences?.(authUser.gender || 'unspecified', e.target.value)}
-                className="w-full bg-[#110c21]/80 border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-[#302344] focus:outline-none"
+                className="w-full bg-white/90 border border-[#E9DDFB] rounded-xl px-2.5 py-1.5 text-xs text-[#302344] focus:outline-none"
               >
                 <option value="any">Anyone</option>
                 <option value="female">Girl / Female</option>
@@ -489,7 +489,7 @@ export default function ProfileMemoryScreen({
 
       {/* LDR Countdown & Milestones Widget */}
       {!isGuest && authUser && (
-        <div className="glass-card rounded-2xl p-3.5 mt-3.5 border-[#FFD166]/25">
+        <div className="glass-card rounded-2xl p-3.5 mt-3.5 border-white">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[11px] font-display font-bold uppercase tracking-wider text-[#B87A14]">
               LDR Countdown &amp; Milestones
@@ -512,7 +512,7 @@ export default function ProfileMemoryScreen({
 
           {!editingMilestones ? (
             <div className="grid grid-cols-2 gap-2">
-              <div className="rounded-xl bg-[#110c21]/55 border border-white/10 p-2.5 flex items-center gap-2.5">
+              <div className="rounded-xl bg-white/90 border border-[#E9DDFB] p-2.5 flex items-center gap-2.5">
                 <CalendarHeart className="w-5 h-5 text-[#FF6B8B] shrink-0" />
                 <div className="min-w-0">
                   <p className="text-[10px] text-[#766A86]">Together For</p>
@@ -522,7 +522,7 @@ export default function ProfileMemoryScreen({
                 </div>
               </div>
 
-              <div className="rounded-xl bg-[#110c21]/55 border border-white/10 p-2.5 flex items-center gap-2.5">
+              <div className="rounded-xl bg-white/90 border border-[#E9DDFB] p-2.5 flex items-center gap-2.5">
                 <Plane className="w-5 h-5 text-[#B87A14] shrink-0" />
                 <div className="min-w-0">
                   <p className="text-[10px] text-[#766A86] truncate">
@@ -549,7 +549,7 @@ export default function ProfileMemoryScreen({
                     type="date"
                     value={annivInput}
                     onChange={(e) => setAnnivInput(e.target.value)}
-                    className="w-full bg-[#110c21]/70 border border-white/15 rounded-xl px-2.5 py-1.5 text-[11px] text-[#302344] focus:outline-none focus:border-[#FF6B8B]"
+                    className="w-full bg-white/90 border border-[#E9DDFB] rounded-xl px-2.5 py-1.5 text-[11px] text-[#302344] focus:outline-none focus:border-[#FF6B8B]"
                   />
                 </div>
                 <div>
@@ -558,7 +558,7 @@ export default function ProfileMemoryScreen({
                     type="date"
                     value={meetInput}
                     onChange={(e) => setMeetInput(e.target.value)}
-                    className="w-full bg-[#110c21]/70 border border-white/15 rounded-xl px-2.5 py-1.5 text-[11px] text-[#302344] focus:outline-none focus:border-[#FFD166]"
+                    className="w-full bg-white/90 border border-[#E9DDFB] rounded-xl px-2.5 py-1.5 text-[11px] text-[#302344] focus:outline-none focus:border-[#FFD166]"
                   />
                 </div>
               </div>
@@ -569,12 +569,12 @@ export default function ProfileMemoryScreen({
                   value={cityInput}
                   onChange={(e) => setCityInput(e.target.value)}
                   placeholder="Meetup city (e.g. Mumbai)"
-                  className="flex-1 bg-[#110c21]/70 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-[#302344] placeholder:text-[#A69AAF] focus:outline-none focus:border-[#FFD166]"
+                  className="flex-1 bg-white/90 border border-[#E9DDFB] rounded-xl px-3 py-1.5 text-xs text-[#302344] placeholder:text-[#A69AAF] focus:outline-none focus:border-[#FFD166]"
                 />
                 <button
                   type="submit"
                   disabled={savingMilestones}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#FFD166] text-[#161129] text-xs font-display font-bold cursor-pointer shrink-0"
+                  className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#FFE9AD] to-[#FFD28D] text-[#614A30] text-xs font-display font-bold cursor-pointer shrink-0"
                 >
                   {savingMilestones ? '...' : 'Save'}
                 </button>
@@ -609,21 +609,22 @@ export default function ProfileMemoryScreen({
       </div>
 
       {/* Segmented Tab: Memory Jar vs Custom Deck */}
-      <div className="mt-4 flex-1 flex flex-col min-h-0">
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-full glass-card mb-3">
+      <div className="mt-4 flex-1 flex flex-col">
+        <div className="grid grid-cols-2 gap-1.5 p-1.5 rounded-full glass-card mb-3.5">
           <button
             type="button"
             onClick={() => {
               playPop(muted, 540);
               setActiveTab('memories');
             }}
-            className={`py-1.5 rounded-full text-xs font-display font-bold transition cursor-pointer ${
+            className={`py-2 rounded-full text-xs font-display font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
               activeTab === 'memories'
-                ? 'bg-[#FF6B8B] text-white shadow-md'
+                ? 'bg-gradient-to-r from-[#FF8EAC] to-[#F36F9A] text-white shadow-md'
                 : 'text-[#766A86] hover:text-[#302344]'
             }`}
           >
-            Memory Jar 🫙 ({memories.length})
+            <Heart className="w-3.5 h-3.5" />
+            <span>Memory Jar ({memories.length})</span>
           </button>
           <button
             type="button"
@@ -631,55 +632,56 @@ export default function ProfileMemoryScreen({
               playPop(muted, 580);
               setActiveTab('deck');
             }}
-            className={`py-1.5 rounded-full text-xs font-display font-bold transition cursor-pointer ${
+            className={`py-2 rounded-full text-xs font-display font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
               activeTab === 'deck'
-                ? 'bg-[#FFD166] text-[#161129] shadow-md'
+                ? 'bg-gradient-to-r from-[#FFE9AD] to-[#FFD28D] text-[#614A30] shadow-md'
                 : 'text-[#766A86] hover:text-[#302344]'
             }`}
           >
-            Custom Deck 🃏 ({customCards.length})
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Custom Deck ({customCards.length})</span>
           </button>
         </div>
 
         {activeTab === 'memories' ? (
-          <div className="space-y-2.5 overflow-y-auto max-h-[220px] pr-0.5">
+          <div className="space-y-3">
             {memories.length === 0 ? (
-              <div className="glass-card rounded-2xl p-4 text-center">
-                <Sparkles className="w-5 h-5 text-[#B87A14] mx-auto mb-1.5 opacity-80" />
-                <p className="text-xs font-medium text-[#766A86]">
+              <div className="glass-card rounded-[24px] p-5 text-center">
+                <Sparkles className="w-6 h-6 text-[#F36F9A] mx-auto mb-2" />
+                <p className="text-sm font-bold text-[#302344]">
                   Your Memory Jar is waiting!
                 </p>
-                <p className="text-[11px] text-[#766A86] mt-1">
-                  Tap &ldquo;Save ❤️&rdquo; on any favorite card while playing to keep it here forever.
+                <p className="text-xs text-[#766A86] mt-1 leading-relaxed">
+                  Tap &ldquo;Save&rdquo; on any favorite card or story while playing to keep it here forever.
                 </p>
               </div>
             ) : (
               memories.map((m, idx) => (
                 <div
                   key={m.id || idx}
-                  className="glass-card rounded-2xl p-3.5 flex items-start gap-3"
+                  className="glass-card rounded-[22px] p-4 flex items-start gap-3"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-[#FF6B8B]/20 border border-[#FF6B8B]/40 flex items-center justify-center shrink-0 mt-0.5 shadow-[0_0_12px_rgba(255,107,139,0.25)]">
-                    <Heart className="w-4 h-4 text-[#FF6B8B] fill-current" />
+                  <div className="w-9 h-9 rounded-xl bg-[#FFF0F5] border border-[#FFB6C9]/60 flex items-center justify-center shrink-0 mt-0.5">
+                    <Heart className="w-4 h-4 text-[#F36F9A] fill-current" />
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#B87A14]">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#F36F9A]">
                         {m.badge || 'MEMORY'}
                       </span>
-                      <span className="text-[10px] text-[#766A86]">
+                      <span className="text-[11px] font-medium text-[#766A86]">
                         {formatShortDate(m.createdAt)}
                       </span>
                     </div>
-                    <p className="text-xs font-medium text-[#302344] mt-1 leading-relaxed">
+                    <p className="text-[13px] font-medium text-[#302344] mt-1.5 leading-relaxed">
                       {m.text}
                     </p>
                     {m.imageData && (
                       <img
                         src={m.imageData}
                         alt={m.text}
-                        className="mt-2 w-full max-h-36 object-cover rounded-xl border border-white/15"
+                        className="mt-2 w-full max-h-36 object-cover rounded-xl border border-[#E9DDFB]"
                       />
                     )}
                   </div>
@@ -711,7 +713,7 @@ export default function ProfileMemoryScreen({
                   className={`px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
                     cardType === 'talk'
                       ? 'bg-[#FF6B8B] text-white'
-                      : 'bg-white/8 text-[#766A86]'
+                      : 'bg-[#F8F5FF] text-[#766A86]'
                   }`}
                 >
                   💬 Heart Talk
@@ -722,7 +724,7 @@ export default function ProfileMemoryScreen({
                   className={`px-3 py-1 rounded-full text-[11px] font-semibold transition cursor-pointer ${
                     cardType === 'dare'
                       ? 'bg-[#FF8E72] text-[#161129]'
-                      : 'bg-white/8 text-[#766A86]'
+                      : 'bg-[#F8F5FF] text-[#766A86]'
                   }`}
                 >
                   🎭 Cute Dare
@@ -743,7 +745,7 @@ export default function ProfileMemoryScreen({
                 <button
                   type="submit"
                   disabled={addingCard}
-                  className="px-3.5 py-2 rounded-xl bg-[#FFD166] text-[#161129] text-xs font-display font-bold cursor-pointer shrink-0 disabled:opacity-60"
+                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#FFE9AD] to-[#FFD28D] text-[#614A30] text-xs font-display font-bold cursor-pointer shrink-0 disabled:opacity-60"
                 >
                   {addingCard ? '...' : 'Add +'}
                 </button>
@@ -810,7 +812,7 @@ export default function ProfileMemoryScreen({
           <Crown className="w-4 h-4 text-[#B87A14]" />
           <span>{isPlus ? 'Date Night Plus Active' : 'Free Plan • Upgrade to Plus'}</span>
         </span>
-        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#FFD166] text-[#161129]">
+        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#FFE9AD] to-[#FFD28D] text-[#614A30]">
           {isPlus ? 'Manage' : '₹99/mo'}
         </span>
       </button>
