@@ -2,6 +2,9 @@ import express from 'express';
 import http from 'http';
 import { Server } from 'socket.io';
 import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import dotenv from 'dotenv';
@@ -13,10 +16,33 @@ import { initDb, getPool } from './db.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.join(__dirname, '.env') });
 
+const DEFAULT_ORIGINS = [
+  'https://labourdnhdd.in',
+  'https://www.labourdnhdd.in',
+  'https://date-night-board.onrender.com',
+  'capacitor://localhost',
+  'http://localhost',
+  'https://localhost',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+];
+const ENV_ORIGINS = (process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+const ALLOWED_ORIGINS = new Set([...DEFAULT_ORIGINS, ...ENV_ORIGINS]);
+
+function corsOriginCheck(origin, callback) {
+  if (!origin || ALLOWED_ORIGINS.has(origin)) {
+    return callback(null, true);
+  }
+  return callback(new Error('Origin not allowed by CORS'));
+}
+
 const app = express();
 const httpServer = http.createServer(app);
 const io = new Server(httpServer, {
-  cors: { origin: '*' },
+  cors: { origin: corsOriginCheck, credentials: true },
 });
 
 // In-memory room membership & secret cards for WebRTC & multiplayer sync
@@ -276,12 +302,47 @@ io.on('connection', (socket) => {
   socket.on('disconnect', handleLeave);
 });
 const PORT = Number(process.env.PORT || 3001);
-const JWT_SECRET = process.env.JWT_SECRET || 'date_night_board_dev_secret';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'MoulikAdmin@2026';
+const JWT_SECRET = process.env.JWT_SECRET || (() => {
+  console.warn('[SECURITY] JWT_SECRET not set in env — using ephemeral random secret for this process.');
+  return crypto.randomBytes(32).toString('hex');
+})();
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || '';
 const VALID_AVATARS = new Set(['bear', 'bunny', 'fox', 'cat']);
 
-app.use(cors());
+app.set('trust proxy', 1);
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use(cors({ origin: corsOriginCheck, credentials: true }));
 app.use(express.json({ limit: '4mb' }));
+
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests, please try again shortly.' },
+});
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many authentication attempts. Please wait 15 minutes.' },
+});
+
+const adminLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many admin login attempts. Please try again later.' },
+});
+
+app.use('/api/', apiLimiter);
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/register', authLimiter);
+app.use('/api/admin/login', adminLoginLimiter);
 
 // Support subfolder hosting (e.g., https://labourdnhdd.in/DateNightBoard)
 // Strip /DateNightBoard prefix if cPanel Passenger forwards the full path
@@ -636,6 +697,25 @@ app.delete('/api/auth/account', requireAuth, async (req, res) => {
 
 app.post('/api/subscription/activate', requireAuth, async (req, res) => {
   try {
+    if (!RAZORPAY_KEY_SECRET) {
+      return res.status(503).json({ error: 'Payment verification is not configured on this server' });
+    }
+    const orderId = String(req.body.razorpay_order_id || '').trim();
+    const paymentId = String(req.body.razorpay_payment_id || '').trim();
+    const signature = String(req.body.razorpay_signature || '').trim();
+    if (!orderId || !paymentId || !signature) {
+      return res.status(400).json({ error: 'Missing payment verification details' });
+    }
+    const expectedSig = crypto
+      .createHmac('sha256', RAZORPAY_KEY_SECRET)
+      .update(`${orderId}|${paymentId}`)
+      .digest('hex');
+    const sigBuf = Buffer.from(signature, 'utf8');
+    const expBuf = Buffer.from(expectedSig, 'utf8');
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      return res.status(403).json({ error: 'Invalid payment signature' });
+    }
+
     const cycle = req.body.billingCycle === 'yearly' ? 'yearly' : 'monthly';
     const days = cycle === 'yearly' ? 365 : 30;
     const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
@@ -1472,8 +1552,13 @@ function requireAdmin(req, res, next) {
 }
 
 app.post('/api/admin/login', (req, res) => {
+  if (!ADMIN_PASSWORD) {
+    return res.status(503).json({ error: 'Admin login is not configured on this server' });
+  }
   const pwd = String(req.body.password || '');
-  if (!pwd || pwd !== ADMIN_PASSWORD) {
+  const pwdBuf = Buffer.from(pwd, 'utf8');
+  const expectedBuf = Buffer.from(ADMIN_PASSWORD, 'utf8');
+  if (!pwd || pwdBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(pwdBuf, expectedBuf)) {
     return res.status(401).json({ error: 'Invalid admin password' });
   }
   const token = jwt.sign({ role: 'admin', at: Date.now() }, JWT_SECRET, { expiresIn: '7d' });
