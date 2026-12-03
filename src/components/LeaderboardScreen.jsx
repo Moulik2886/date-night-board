@@ -118,10 +118,10 @@ export default function LeaderboardScreen({ authUser, muted, onBack }) {
                   </span>
 
                   <div className="flex items-center -space-x-2 shrink-0">
-                    <div className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-[#FF6B8B]/70 bg-[#1c1635]">
+                    <div className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-[#FF8EAC] bg-[#FFF0F5]">
                       <AnimalAvatar id={c.p1.avatar} avatarUrl={c.p1.avatarUrl} size="sm" />
                     </div>
-                    <div className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-[#FFD166]/70 bg-[#1c1635]">
+                    <div className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-[#FFE8A3] bg-[#FFF8E6]">
                       <AnimalAvatar id={c.p2.avatar} avatarUrl={c.p2.avatarUrl} size="sm" />
                     </div>
                   </div>

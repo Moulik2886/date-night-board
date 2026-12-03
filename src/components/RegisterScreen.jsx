@@ -231,10 +231,10 @@ export default function RegisterScreen({
                     className="flex flex-col items-center gap-1 cursor-pointer"
                   >
                     <div
-                      className={`w-13 h-13 rounded-full overflow-hidden bg-[#1c1635] border transition-all ${
+                      className={`w-13 h-13 rounded-full overflow-hidden bg-[#F8F5FF] border transition-all ${
                         active
-                          ? `ring-2 ${av.ring} border-transparent scale-105 shadow-[0_0_18px_rgba(255,107,139,0.5)]`
-                          : 'border-white/15 opacity-75 hover:opacity-100'
+                          ? `ring-2 ${av.ring} border-transparent scale-105 shadow-[0_6px_18px_rgba(243,111,154,0.32)]`
+                          : 'border-[#E9DDFB] opacity-85 hover:opacity-100'
                       }`}
                     >
                       <AnimalAvatar id={av.id} size="md" />

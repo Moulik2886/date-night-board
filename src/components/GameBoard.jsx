@@ -731,7 +731,7 @@ export default function GameBoard({
               />
             )}
             <div
-              className={`relative w-10 h-10 rounded-full overflow-hidden bg-[#1c1635] border transition-all ${
+              className={`relative w-10 h-10 rounded-full overflow-hidden bg-[#FFF0F5] border transition-all ${
                 p1Speaking
                   ? 'ring-2 ring-emerald-400 shadow-[0_0_18px_rgba(52,211,153,0.8)] scale-110'
                   : turn === 'p1'
@@ -761,7 +761,7 @@ export default function GameBoard({
 
         {/* Center Progress + Heart Nudge */}
         <div className="flex items-center gap-1.5">
-          <div className="px-3 py-1 rounded-full bg-gradient-to-r from-[#FF6B8B]/80 to-[#FF8E72]/80 border border-white/25 text-xs font-display font-bold text-[#302344] shadow-md">
+          <div className="px-3 py-1 rounded-full bg-gradient-to-r from-[#FF8EAC] to-[#FFD1AD] border border-white text-xs font-display font-bold text-[#302344] shadow-[0_6px_16px_rgba(243,111,154,0.22)]">
             {currentProgress}/28
           </div>
           <motion.button
@@ -796,7 +796,7 @@ export default function GameBoard({
               />
             )}
             <div
-              className={`relative w-10 h-10 rounded-full overflow-hidden bg-[#1c1635] border transition-all ${
+              className={`relative w-10 h-10 rounded-full overflow-hidden bg-[#FFF0F5] border transition-all ${
                 p2Speaking
                   ? 'ring-2 ring-emerald-400 shadow-[0_0_18px_rgba(52,211,153,0.8)] scale-110'
                   : turn === 'p2'
@@ -973,7 +973,7 @@ export default function GameBoard({
                           initial={{ scale: 0.65, y: -10 }}
                           animate={{ scale: 1, y: 0 }}
                           transition={{ type: 'spring', stiffness: 440, damping: 22 }}
-                          className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-white shadow-[0_4px_14px_rgba(0,0,0,0.6)] bg-[#1c1635]"
+                          className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-white shadow-[0_6px_14px_rgba(120,85,150,0.28)] bg-[#FFF0F5]"
                         >
                           <AnimalAvatar id={p1Info.avatar} avatarUrl={p1Info.avatarUrl} size="sm" />
                         </motion.div>
@@ -984,7 +984,7 @@ export default function GameBoard({
                           initial={{ scale: 0.65, y: -10 }}
                           animate={{ scale: 1, y: 0 }}
                           transition={{ type: 'spring', stiffness: 440, damping: 22 }}
-                          className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-[#FFD166] shadow-[0_4px_14px_rgba(0,0,0,0.6)] bg-[#1c1635]"
+                          className="w-9 h-9 rounded-full overflow-hidden ring-2 ring-[#FFD166] shadow-[0_6px_14px_rgba(120,85,150,0.28)] bg-[#FFF8E6]"
                         >
                           <AnimalAvatar id={p2Info.avatar} avatarUrl={p2Info.avatarUrl} size="sm" />
                         </motion.div>
@@ -1466,12 +1466,12 @@ export default function GameBoard({
                   value={chatDraft}
                   onChange={(e) => setChatDraft(e.target.value)}
                   placeholder="Type a message..."
-                  className="flex-1 bg-[#110c21]/65 border border-[#E9DDFB] rounded-full px-3.5 py-2 text-xs text-[#302344] placeholder:text-[#A69AAF] focus:outline-none focus:border-[#FF6B8B]"
+                  className="flex-1 bg-white/90 border border-[#E9DDFB] rounded-full px-3.5 py-2 text-xs text-[#302344] placeholder:text-[#766A86]/70 focus:outline-none focus:border-[#FF8EAC]"
                 />
                 <button
                   type="submit"
                   aria-label="Send message"
-                  className="w-9 h-9 rounded-full btn-primary-glow flex items-center justify-center text-[#161129] cursor-pointer shrink-0"
+                  className="w-9 h-9 rounded-full btn-primary-glow flex items-center justify-center text-white cursor-pointer shrink-0"
                 >
                   <Send className="w-4 h-4" />
                 </button>

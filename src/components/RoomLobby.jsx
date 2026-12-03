@@ -111,7 +111,7 @@ export default function RoomLobby({
             {digits.map((d, i) => (
               <div
                 key={i}
-                className="w-12 h-14 rounded-2xl bg-[#0e0a1d]/75 backdrop-blur-md border border-white/15 flex items-center justify-center font-display text-3xl font-bold text-[#B87A14] shadow-[inset_0_2px_6px_rgba(0,0,0,0.6),0_1px_0_rgba(255,255,255,0.12)]"
+                className="w-12 h-14 rounded-2xl bg-white/90 backdrop-blur-md border border-[#E9DDFB] flex items-center justify-center font-display text-3xl font-bold text-[#F36F9A] shadow-[0_6px_16px_rgba(120,85,150,0.08)]"
               >
                 {d}
               </div>
@@ -152,7 +152,7 @@ export default function RoomLobby({
             ) : (
               <span className="absolute top-3.5 right-3.5 w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
             )}
-            <div className="w-16 h-16 rounded-full overflow-hidden bg-[#1c1635] border border-white/15 flex items-center justify-center mt-1 shadow-[0_0_18px_rgba(255,107,139,0.25)]">
+            <div className="w-16 h-16 rounded-full overflow-hidden bg-[#FFF0F5] border-2 border-white flex items-center justify-center mt-1 shadow-[0_8px_20px_rgba(243,111,154,0.18)]">
               <AnimalAvatar id={selectedAvatar} avatarUrl={avatarUrl} size="md" />
             </div>
             <p className="text-sm font-semibold text-[#302344] mt-3 truncate max-w-full">
@@ -176,7 +176,7 @@ export default function RoomLobby({
                 ) : (
                   <span className="absolute top-3.5 right-3.5 w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
                 )}
-                <div className="w-16 h-16 rounded-full overflow-hidden bg-[#1c1635] border border-white/15 flex items-center justify-center mt-1 shadow-[0_0_18px_rgba(255,158,187,0.25)]">
+                <div className="w-16 h-16 rounded-full overflow-hidden bg-[#FFF8E6] border-2 border-white flex items-center justify-center mt-1 shadow-[0_8px_20px_rgba(255,209,102,0.22)]">
                   <AnimalAvatar id={partnerAvatar} avatarUrl={partnerAvatarUrl} size="md" />
                 </div>
                 <p className="text-sm font-semibold text-[#302344] mt-3">
@@ -247,7 +247,7 @@ export default function RoomLobby({
                 value={secretDraft}
                 onChange={(e) => setSecretDraft(e.target.value)}
                 placeholder="e.g. Sing the chorus of our favourite song!"
-                className="w-full bg-[#161129]/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-[#302344] placeholder:text-[#A69AAF] focus:outline-none focus:border-[#FF6B8B] resize-none"
+                className="w-full bg-white/90 border border-[#E9DDFB] rounded-xl px-3 py-2 text-xs text-[#302344] placeholder:text-[#766A86]/70 focus:outline-none focus:border-[#FF8EAC] resize-none"
               />
               <div className="flex items-center justify-end gap-2">
                 <button
@@ -274,7 +274,7 @@ export default function RoomLobby({
           {selectedVibes.map((v) => (
             <span
               key={v}
-              className="text-[11px] capitalize px-2.5 py-0.5 rounded-full bg-white/8 text-[#766A86] border border-white/10"
+              className="text-[11px] font-semibold capitalize px-2.5 py-0.5 rounded-full bg-white/85 text-[#766A86] border border-[#E9DDFB]"
             >
               {v}
             </span>
