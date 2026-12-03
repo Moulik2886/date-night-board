@@ -872,7 +872,7 @@ export default function App() {
         <div className="pointer-events-none absolute -top-12 -left-12 w-56 h-56 rounded-full bg-[#FFB6C9]/25 blur-[70px]" />
         <div className="pointer-events-none absolute bottom-16 -right-12 w-56 h-56 rounded-full bg-[#FFE8A3]/35 blur-[75px]" />
 
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           {screen === 'loading' && (
             <LoadingScreen key="loading" onComplete={handleLoadComplete} />
           )}
