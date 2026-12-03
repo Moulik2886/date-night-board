@@ -543,6 +543,21 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, db: 'mysql' });
 });
 
+app.get('/api/app-version', (_req, res) => {
+  res.json({
+    latestVersion: process.env.LATEST_APP_VERSION || '1.1.0',
+    minVersion: process.env.MIN_APP_VERSION || '1.0.0',
+    forceUpdate: process.env.FORCE_APP_UPDATE === 'true',
+    androidUrl:
+      process.env.ANDROID_UPDATE_URL ||
+      'https://play.google.com/store/apps/details?id=in.labourdnhdd.datenightboard',
+    webUrl: process.env.WEB_UPDATE_URL || 'https://labourdnhdd.in/DateNightBoard/',
+    notes:
+      process.env.UPDATE_NOTES ||
+      'New Soft Pastel Luxury UI, Ludo exact-roll win rule, and real-time drawing sync!',
+  });
+});
+
 app.post('/api/auth/register', async (req, res) => {
   try {
     const name = String(req.body.name || '').trim();

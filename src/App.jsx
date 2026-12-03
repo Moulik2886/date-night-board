@@ -12,6 +12,8 @@ import BottomNavBar from './components/BottomNavBar';
 import SpinWheelModal from './components/SpinWheelModal';
 import UpgradeModal from './components/UpgradeModal';
 import LeaderboardScreen from './components/LeaderboardScreen';
+import UpdatePromptModal from './components/UpdatePromptModal';
+import { APP_VERSION, isNewerVersion } from './utils/appVersion';
 import { useRoomCall } from './hooks/useRoomCall';
 import { apiUrl, createAppSocket, wakeServer } from './utils/api';
 import { startCozyMusic, stopCozyMusic } from './utils/sound';
@@ -39,6 +41,28 @@ export default function App() {
   const [muted, setMuted] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
   const [toast, setToast] = useState(null);
+  const [updatePrompt, setUpdatePrompt] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(apiUrl('/api/app-version'))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.latestVersion) return;
+        if (isNewerVersion(data.latestVersion, APP_VERSION)) {
+          const force =
+            Boolean(data.forceUpdate) ||
+            (data.minVersion ? isNewerVersion(data.minVersion, APP_VERSION) : false);
+          setUpdatePrompt({ ...data, forceUpdate: force });
+        }
+      })
+      .catch(() => {
+        // Ignore version check network errors
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (musicOn && !muted) {
@@ -1095,6 +1119,12 @@ export default function App() {
         canDeleteAccount={Boolean(!isGuest && authToken && authUser)}
         onClose={() => setLegalModal((prev) => ({ ...prev, open: false }))}
         onDeleteAccount={handleDeleteAccount}
+      />
+
+      {/* In-App Update Prompt Modal */}
+      <UpdatePromptModal
+        info={updatePrompt}
+        onDismiss={() => setUpdatePrompt(null)}
       />
 
       {/* Toast Notification */}
