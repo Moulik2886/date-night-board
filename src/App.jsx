@@ -859,11 +859,11 @@ export default function App() {
 
   return (
     <div className="min-h-dvh w-full bg-gradient-to-br from-[#F8F5FF] via-[#FCEEF5] to-[#F0E9FF] text-[#302344] flex items-center justify-center relative overflow-hidden">
-      {/* Ambient soft pastel glows */}
+      {/* Ambient soft pastel glows for frosted glass refraction */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute top-[10%] left-[10%] w-96 h-96 rounded-full bg-[#FFB6C9]/30 blur-[130px]" />
-        <div className="absolute bottom-[10%] right-[10%] w-96 h-96 rounded-full bg-[#E9DDFB]/60 blur-[130px]" />
-        <div className="absolute top-[45%] left-[40%] w-72 h-72 rounded-full bg-[#FFD6C2]/40 blur-[120px]" />
+        <div className="absolute top-[8%] left-[8%] w-96 h-96 rounded-full bg-[#FFB6C9]/45 blur-[120px]" />
+        <div className="absolute bottom-[8%] right-[8%] w-96 h-96 rounded-full bg-[#D6BCFA]/65 blur-[120px]" />
+        <div className="absolute top-[45%] left-[38%] w-80 h-80 rounded-full bg-[#FFD6C2]/55 blur-[110px]" />
       </div>
 
       {/* Mobile-first 9:16 Pastel Luxury App Shell */}

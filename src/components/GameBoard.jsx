@@ -49,7 +49,7 @@ const TILE_STYLES = {
   dare: {
     bg: 'from-[#FFEBE0] to-[#FFD6C2] border-[#FFC3A6] shadow-[0_4px_12px_rgba(255,159,104,0.16)]',
     iconColor: 'text-[#B85124]',
-    badgeBg: 'bg-[#FF8E72] text-white',
+    badgeBg: 'bg-[#FF8E72] text-[#302344]',
     Icon: Drama,
   },
   sync: {
@@ -61,7 +61,7 @@ const TILE_STYLES = {
   mystery: {
     bg: 'from-[#F1E8FF] to-[#E4D4FC] border-[#D3BBFA] shadow-[0_4px_12px_rgba(167,139,250,0.16)]',
     iconColor: 'text-[#6A3FA8]',
-    badgeBg: 'bg-[#B388EB] text-white',
+    badgeBg: 'bg-[#B388EB] text-[#302344]',
     Icon: Gift,
   },
   hug: {
@@ -73,7 +73,7 @@ const TILE_STYLES = {
   doodle: {
     bg: 'from-[#E2F7F3] to-[#BFECE3] border-[#96DED0] shadow-[0_4px_12px_rgba(64,180,160,0.16)]',
     iconColor: 'text-[#187A6A]',
-    badgeBg: 'bg-[#5CC8B5] text-white',
+    badgeBg: 'bg-[#5CC8B5] text-[#302344]',
     Icon: Palette,
   },
   finish: {
@@ -715,7 +715,7 @@ export default function GameBoard({
             onExitToLobby();
           }}
           aria-label="Back to Lobby"
-          className="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white cursor-pointer shrink-0"
+          className="glass-pill w-9 h-9 rounded-full flex items-center justify-center text-[#302344] hover:text-[#302344] cursor-pointer shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
@@ -736,7 +736,7 @@ export default function GameBoard({
                   ? 'ring-2 ring-emerald-400 shadow-[0_0_18px_rgba(52,211,153,0.8)] scale-110'
                   : turn === 'p1'
                   ? 'ring-2 ring-[#FF6B8B] shadow-[0_0_18px_rgba(255,107,139,0.75)] scale-110'
-                  : 'border-white/15 opacity-55'
+                  : 'border-[#E9DDFB] opacity-55'
               }`}
             >
               <AnimalAvatar id={p1Info.avatar} avatarUrl={p1Info.avatarUrl} size="md" />
@@ -761,7 +761,7 @@ export default function GameBoard({
 
         {/* Center Progress + Heart Nudge */}
         <div className="flex items-center gap-1.5">
-          <div className="px-3 py-1 rounded-full bg-gradient-to-r from-[#FF6B8B]/80 to-[#FF8E72]/80 border border-white/25 text-xs font-display font-bold text-white shadow-md">
+          <div className="px-3 py-1 rounded-full bg-gradient-to-r from-[#FF6B8B]/80 to-[#FF8E72]/80 border border-white/25 text-xs font-display font-bold text-[#302344] shadow-md">
             {currentProgress}/28
           </div>
           <motion.button
@@ -801,7 +801,7 @@ export default function GameBoard({
                   ? 'ring-2 ring-emerald-400 shadow-[0_0_18px_rgba(52,211,153,0.8)] scale-110'
                   : turn === 'p2'
                   ? 'ring-2 ring-[#FFD166] shadow-[0_0_18px_rgba(255,209,102,0.75)] scale-110'
-                  : 'border-white/15 opacity-55'
+                  : 'border-[#E9DDFB] opacity-55'
               }`}
             >
               <AnimalAvatar id={p2Info.avatar} avatarUrl={p2Info.avatarUrl} size="md" />
@@ -824,7 +824,7 @@ export default function GameBoard({
             aria-label="Toggle cozy music"
             title="Cozy Lo-Fi Music"
             className={`glass-pill w-8 h-8 rounded-full flex items-center justify-center transition cursor-pointer ${
-              musicOn ? 'text-[#FF9EBB] ring-1 ring-[#FF6B8B]/60 shadow-[0_0_12px_rgba(255,107,139,0.45)]' : 'text-white/60'
+              musicOn ? 'text-[#D64174] ring-1 ring-[#FF6B8B]/60 shadow-[0_0_12px_rgba(255,107,139,0.45)]' : 'text-[#766A86]'
             }`}
           >
             <Music className="w-3.5 h-3.5" />
@@ -833,9 +833,9 @@ export default function GameBoard({
             type="button"
             onClick={() => setMuted(!muted)}
             aria-label="Toggle sound"
-            className="glass-pill w-8 h-8 rounded-full flex items-center justify-center text-white/80 cursor-pointer"
+            className="glass-pill w-8 h-8 rounded-full flex items-center justify-center text-[#302344] cursor-pointer"
           >
-            {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 text-[#FFD166]" />}
+            {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5 text-[#B87A14]" />}
           </button>
         </div>
       </div>
@@ -847,8 +847,8 @@ export default function GameBoard({
             <span
               className={`text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
                 (blindMatch.partner?.blockCount || 0) === 0
-                  ? 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30'
-                  : 'bg-[#FF6B8B]/25 text-[#FF9EBB] border-[#FF6B8B]/50'
+                  ? 'bg-emerald-400/15 text-emerald-700 border-emerald-400/30'
+                  : 'bg-[#FF6B8B]/25 text-[#D64174] border-[#FF6B8B]/50'
               }`}
             >
               {(blindMatch.partner?.blockCount || 0) === 0
@@ -883,7 +883,7 @@ export default function GameBoard({
               playPop(muted, 320);
               onBlockAndExit?.(blindMatch.partner?.userId);
             }}
-            className="px-2.5 py-1 rounded-full bg-[#FF6B8B]/20 border border-[#FF6B8B]/50 text-[#FF9EBB] text-[10px] font-bold flex items-center gap-1 hover:bg-[#FF6B8B]/35 transition cursor-pointer shrink-0"
+            className="px-2.5 py-1 rounded-full bg-[#FF6B8B]/20 border border-[#FF6B8B]/50 text-[#D64174] text-[10px] font-bold flex items-center gap-1 hover:bg-[#FF6B8B]/35 transition cursor-pointer shrink-0"
           >
             <ShieldAlert className="w-3 h-3" />
             <span>Block</span>
@@ -1044,7 +1044,7 @@ export default function GameBoard({
           className={`flex-1 py-3 px-5 rounded-full flex items-center justify-center gap-3 font-display font-bold text-base tracking-wide transition ${
             isMyTurn
               ? 'btn-coral-glow text-white cursor-pointer'
-              : 'glass-pill text-white/50 cursor-not-allowed opacity-75'
+              : 'glass-pill text-[#766A86] cursor-not-allowed opacity-75'
           }`}
         >
           {isMyTurn ? (
@@ -1060,7 +1060,7 @@ export default function GameBoard({
             </>
           ) : (
             <>
-              <Lock className="w-4 h-4 text-white/45" />
+              <Lock className="w-4 h-4 text-[#766A86]" />
               <span>
                 {isRolling
                   ? `${activePlayerName} rolling...`
@@ -1074,7 +1074,7 @@ export default function GameBoard({
 
         <div
           title="Saved Memories"
-          className="glass-pill h-14 px-3.5 rounded-full flex items-center gap-1.5 text-xs font-semibold text-white/85 shrink-0"
+          className="glass-pill h-14 px-3.5 rounded-full flex items-center gap-1.5 text-xs font-semibold text-[#302344] shrink-0"
         >
           <Bookmark className="w-4 h-4 text-[#FF6B8B]" />
           <span>{savedMemories.length}</span>
@@ -1098,11 +1098,11 @@ export default function GameBoard({
               className="w-full max-w-[330px] glass-card rounded-[32px] p-6 text-center shadow-[0_24px_60px_rgba(0,0,0,0.75)]"
             >
               <div className="flex items-center justify-center gap-2">
-                <span className="text-[11px] font-semibold text-white/65">
+                <span className="text-[11px] font-semibold text-[#766A86]">
                   For {activePlayerName}
                 </span>
                 <span
-                  className={`inline-block px-3.5 py-1 rounded-full text-[11px] font-display font-bold tracking-wider uppercase text-white ${
+                  className={`inline-block px-3.5 py-1 rounded-full text-[11px] font-display font-bold tracking-wider uppercase text-[#302344] ${
                     TILE_STYLES[activeCard.type]?.badgeBg || 'bg-[#FF6B8B]'
                   }`}
                 >
@@ -1110,7 +1110,7 @@ export default function GameBoard({
                 </span>
               </div>
 
-              <p className="font-display text-xl font-semibold text-white leading-snug my-7 px-1">
+              <p className="font-display text-xl font-semibold text-[#302344] leading-snug my-7 px-1">
                 {activeCard.text}
               </p>
 
@@ -1119,7 +1119,7 @@ export default function GameBoard({
                   type="button"
                   onClick={handleSaveCard}
                   className={`py-2.5 rounded-full glass-pill text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer ${
-                    activeCard.saved ? 'text-[#FF6B8B] border-[#FF6B8B]/50' : 'text-white/85'
+                    activeCard.saved ? 'text-[#FF6B8B] border-[#FF6B8B]/50' : 'text-[#302344]'
                   }`}
                 >
                   <Heart className={`w-3.5 h-3.5 ${activeCard.saved ? 'fill-current' : ''}`} />
@@ -1132,8 +1132,8 @@ export default function GameBoard({
                   onClick={handleCardSkip}
                   className={`py-2.5 rounded-full glass-pill text-xs font-semibold ${
                     isMyTurn
-                      ? 'text-white/75 hover:text-white cursor-pointer'
-                      : 'text-white/30 cursor-not-allowed'
+                      ? 'text-[#766A86] hover:text-[#302344] cursor-pointer'
+                      : 'text-[#302344]/30 cursor-not-allowed'
                   }`}
                 >
                   Skip -1
@@ -1146,7 +1146,7 @@ export default function GameBoard({
                   className={`py-2.5 rounded-full text-xs font-display font-bold flex items-center justify-center gap-1 ${
                     isMyTurn
                       ? 'bg-gradient-to-r from-emerald-400 to-teal-400 text-[#0b2922] shadow-[0_0_18px_rgba(52,211,153,0.45)] cursor-pointer'
-                      : 'glass-pill text-white/35 cursor-not-allowed'
+                      : 'glass-pill text-[#766A86] cursor-not-allowed'
                   }`}
                 >
                   <Check className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -1177,20 +1177,20 @@ export default function GameBoard({
                 ⚡ SYNC CHALLENGE
               </span>
 
-              <p className="font-display text-lg font-semibold text-white mt-4 mb-5">
+              <p className="font-display text-lg font-semibold text-[#302344] mt-4 mb-5">
                 {syncState.challenge.question}
               </p>
 
               {!syncState.revealed ? (
                 <div className="space-y-3">
                   {isMultiplayer ? (
-                    <p className="text-xs text-[#FF9EBB] font-medium">
+                    <p className="text-xs text-[#D64174] font-medium">
                       {syncState[mySyncField]
                         ? 'Locked! Waiting for partner to pick... 🔒'
                         : 'Secretly pick your answer:'}
                     </p>
                   ) : (
-                    <p className="text-xs text-[#FF9EBB] font-medium">
+                    <p className="text-xs text-[#D64174] font-medium">
                       {!syncState.p1Pick
                         ? `${p1Info.name}, secretly pick your answer:`
                         : `${p2Info.name}, now pick your answer:`}
@@ -1208,8 +1208,8 @@ export default function GameBoard({
                           onClick={() => handleSyncPick(opt)}
                           className={`py-2.5 px-3 rounded-2xl text-xs font-semibold transition ${
                             pickedThis
-                              ? 'bg-[#FF6B8B]/35 border border-[#FF6B8B] text-white'
-                              : 'glass-pill text-white hover:border-[#FFD166]/60 cursor-pointer disabled:opacity-50'
+                              ? 'bg-[#FF6B8B]/35 border border-[#FF6B8B] text-[#302344]'
+                              : 'glass-pill text-[#302344] hover:border-[#FFD166]/60 cursor-pointer disabled:opacity-50'
                           }`}
                         >
                           {opt}
@@ -1219,7 +1219,7 @@ export default function GameBoard({
                   </div>
 
                   {isMultiplayer && syncState[partnerSyncField] && (
-                    <p className="text-[11px] text-emerald-300">
+                    <p className="text-[11px] text-emerald-700">
                       Partner has locked their answer! 🔒
                     </p>
                   )}
@@ -1228,16 +1228,16 @@ export default function GameBoard({
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-2.5">
                     <div className="glass-card rounded-2xl p-3">
-                      <p className="text-[11px] text-white/55">{p1Info.name}</p>
-                      <p className="text-sm font-semibold text-white mt-1">{syncState.p1Pick}</p>
+                      <p className="text-[11px] text-[#766A86]">{p1Info.name}</p>
+                      <p className="text-sm font-semibold text-[#302344] mt-1">{syncState.p1Pick}</p>
                     </div>
                     <div className="glass-card rounded-2xl p-3">
-                      <p className="text-[11px] text-white/55">{p2Info.name}</p>
-                      <p className="text-sm font-semibold text-white mt-1">{syncState.p2Pick}</p>
+                      <p className="text-[11px] text-[#766A86]">{p2Info.name}</p>
+                      <p className="text-sm font-semibold text-[#302344] mt-1">{syncState.p2Pick}</p>
                     </div>
                   </div>
 
-                  <p className="font-display text-base font-bold text-[#FFD166]">
+                  <p className="font-display text-base font-bold text-[#B87A14]">
                     {syncState.p1Pick === syncState.p2Pick
                       ? 'Same Brain! Both get +2 Steps! 🎉'
                       : 'Close! Different vibes this time 😄'}
@@ -1275,18 +1275,18 @@ export default function GameBoard({
                 <AnimalAvatar id={winner.avatar} size="lg" />
               </div>
 
-              <h2 className="font-display text-2xl font-bold text-[#FFD166] mt-4">
+              <h2 className="font-display text-2xl font-bold text-[#B87A14] mt-4">
                 👑 {winner.name} Wins!
               </h2>
-              <p className="text-xs text-white/60 mt-1">
+              <p className="text-xs text-[#766A86] mt-1">
                 Saved Memories tonight: {savedMemories.length} ❤️
               </p>
 
               <div className="glass-card rounded-2xl p-4 my-5">
-                <p className="text-[11px] uppercase tracking-wider text-[#FF9EBB] font-semibold">
+                <p className="text-[11px] uppercase tracking-wider text-[#D64174] font-semibold">
                   Winner&apos;s Date Wish
                 </p>
-                <p className="text-sm font-medium text-white mt-1.5">{winner.wish}</p>
+                <p className="text-sm font-medium text-[#302344] mt-1.5">{winner.wish}</p>
               </div>
 
               <div className="space-y-2.5">
@@ -1301,7 +1301,7 @@ export default function GameBoard({
                 <button
                   type="button"
                   onClick={onExitToLobby}
-                  className="w-full py-2.5 rounded-full glass-pill text-xs font-semibold text-white/80 cursor-pointer"
+                  className="w-full py-2.5 rounded-full glass-pill text-xs font-semibold text-[#302344] cursor-pointer"
                 >
                   Back to Lobby
                 </button>
@@ -1355,7 +1355,7 @@ export default function GameBoard({
               <motion.div
                 initial={{ scale: 0.85, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="w-full max-w-[330px] glass-card bg-[#1e1738]/95 rounded-3xl p-6 text-center space-y-4"
+                className="w-full max-w-[330px] glass-card bg-white/95 rounded-3xl p-6 text-center space-y-4"
               >
                 <span className="inline-block px-3.5 py-1 rounded-full bg-[#FFD166] text-[#161129] text-[11px] font-display font-bold uppercase">
                   💖 Photos Revealed!
@@ -1364,8 +1364,8 @@ export default function GameBoard({
                   <AnimalAvatar id={other.avatar} avatarUrl={other.avatarUrl} size="lg" />
                 </div>
                 <div>
-                  <h3 className="font-display text-xl font-bold text-white">{other.name}</h3>
-                  <p className="text-xs text-white/60 mt-0.5">
+                  <h3 className="font-display text-xl font-bold text-[#302344]">{other.name}</h3>
+                  <p className="text-xs text-[#766A86] mt-0.5">
                     You both voted to reveal! Want to keep playing together?
                   </p>
                 </div>
@@ -1386,7 +1386,7 @@ export default function GameBoard({
                   <button
                     type="button"
                     onClick={() => setRevealClosed(true)}
-                    className="w-full py-2.5 rounded-full glass-pill text-xs font-semibold text-white/80 cursor-pointer"
+                    className="w-full py-2.5 rounded-full glass-pill text-xs font-semibold text-[#302344] cursor-pointer"
                   >
                     Continue Game
                   </button>
@@ -1410,19 +1410,19 @@ export default function GameBoard({
               initial={{ y: 40, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 40, opacity: 0 }}
-              className="w-full max-w-[360px] glass-card bg-[#1a1333]/95 rounded-[28px] p-4 shadow-2xl flex flex-col max-h-[65vh]"
+              className="w-full max-w-[360px] glass-card bg-white/95 rounded-[28px] p-4 shadow-2xl flex flex-col max-h-[65vh]"
             >
-              <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
+              <div className="flex items-center justify-between pb-2.5 border-b border-[#E9DDFB]">
                 <div className="flex items-center gap-2">
-                  <MessageCircle className="w-4 h-4 text-[#FFD166]" />
-                  <h3 className="font-display text-sm font-bold text-white">
+                  <MessageCircle className="w-4 h-4 text-[#B87A14]" />
+                  <h3 className="font-display text-sm font-bold text-[#302344]">
                     Date Night Mini Chat
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setChatOpen(false)}
-                  className="w-7 h-7 rounded-full bg-white/8 flex items-center justify-center text-white/60 hover:text-white cursor-pointer"
+                  className="w-7 h-7 rounded-full bg-[#F8F5FF] flex items-center justify-center text-[#766A86] hover:text-[#302344] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1430,7 +1430,7 @@ export default function GameBoard({
 
               <div className="flex-1 overflow-y-auto py-3 space-y-2 min-h-[160px]">
                 {chatMessages.length === 0 ? (
-                  <p className="text-xs text-white/45 text-center my-10">
+                  <p className="text-xs text-[#766A86] text-center my-10">
                     Say something sweet to your partner... 💬
                   </p>
                 ) : (
@@ -1444,13 +1444,13 @@ export default function GameBoard({
                         <div
                           className={`max-w-[80%] rounded-2xl px-3 py-2 text-xs ${
                             isMine
-                              ? 'bg-[#FF6B8B]/30 border border-[#FF6B8B]/45 text-white'
-                              : 'glass-card text-white/90'
+                              ? 'bg-[#FF6B8B]/30 border border-[#FF6B8B]/45 text-[#302344]'
+                              : 'glass-card text-[#302344]'
                           }`}
                         >
                           <p className="font-medium leading-snug">{msg.text}</p>
                         </div>
-                        <span className="text-[9px] text-white/40 mt-0.5 px-1">
+                        <span className="text-[9px] text-[#766A86] mt-0.5 px-1">
                           {msg.senderName} • {msg.time}
                         </span>
                       </div>
@@ -1459,14 +1459,14 @@ export default function GameBoard({
                 )}
               </div>
 
-              <form onSubmit={handleSendChat} className="flex items-center gap-2 pt-2 border-t border-white/10">
+              <form onSubmit={handleSendChat} className="flex items-center gap-2 pt-2 border-t border-[#E9DDFB]">
                 <input
                   type="text"
                   autoFocus
                   value={chatDraft}
                   onChange={(e) => setChatDraft(e.target.value)}
                   placeholder="Type a message..."
-                  className="flex-1 bg-[#110c21]/65 border border-white/15 rounded-full px-3.5 py-2 text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-[#FF6B8B]"
+                  className="flex-1 bg-[#110c21]/65 border border-[#E9DDFB] rounded-full px-3.5 py-2 text-xs text-[#302344] placeholder:text-[#A69AAF] focus:outline-none focus:border-[#FF6B8B]"
                 />
                 <button
                   type="submit"

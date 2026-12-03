@@ -699,16 +699,16 @@ export default function HomeScreen({
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="w-full max-w-[330px] glass-card bg-[#1e1738]/95 rounded-3xl p-6 text-center space-y-4"
+              className="w-full max-w-[330px] glass-card bg-white/95 text-[#302344] rounded-3xl p-6 text-center space-y-4"
             >
               <div className="w-16 h-16 mx-auto rounded-full bg-[#FF6B8B]/20 border border-[#FF6B8B]/50 flex items-center justify-center animate-pulse">
                 <Sparkles className="w-7 h-7 text-[#FFD166]" />
               </div>
               <div>
-                <h3 className="font-display text-lg font-bold text-white">
+                <h3 className="font-display text-lg font-bold text-[#302344]">
                   Finding Your Player 2...
                 </h3>
-                <p className="text-xs text-white/60 mt-1">
+                <p className="text-xs text-[#766A86] mt-1">
                   Matching you for a safe Blind 1v1 Icebreaker game. Photos stay hidden until you both like!
                 </p>
               </div>
@@ -718,7 +718,7 @@ export default function HomeScreen({
                   playPop(muted, 400);
                   onCancelBlindMatch?.();
                 }}
-                className="w-full py-2.5 rounded-full glass-pill text-xs font-semibold text-white/80 hover:text-white cursor-pointer"
+                className="w-full py-2.5 rounded-full glass-pill text-xs font-semibold text-[#302344] hover:text-[#F36F9A] cursor-pointer"
               >
                 Cancel Search
               </button>
@@ -741,14 +741,14 @@ export default function HomeScreen({
               initial={{ scale: 0.92, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.92, opacity: 0 }}
-              className="w-full max-w-[340px] glass-card bg-[#1e1738]/95 rounded-3xl p-4 space-y-3"
+              className="w-full max-w-[340px] glass-card bg-white/95 text-[#302344] rounded-3xl p-4 space-y-3"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-base font-bold text-white">Post 24h Story ✨</h3>
+                <h3 className="font-display text-base font-bold text-[#302344]">Post 24h Story ✨</h3>
                 <button
                   type="button"
                   onClick={() => setStoryDraftImg(null)}
-                  className="w-7 h-7 rounded-full bg-white/8 flex items-center justify-center text-white/60 hover:text-white cursor-pointer"
+                  className="w-7 h-7 rounded-full bg-white/8 flex items-center justify-center text-[#766A86] hover:text-[#302344] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -765,7 +765,7 @@ export default function HomeScreen({
                 value={storyCaption}
                 onChange={(e) => setStoryCaption(e.target.value)}
                 placeholder="Add a caption (disappears in 24h)..."
-                className="w-full bg-[#110c21]/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-[#FF6B8B]"
+                className="w-full bg-white/90 border border-[#E9DDFB] rounded-xl px-3 py-2 text-xs text-[#302344] placeholder:text-[#A69AAF] focus:outline-none focus:border-[#FF6B8B]"
               />
               <button
                 type="submit"
@@ -894,14 +894,14 @@ export default function HomeScreen({
               initial={{ scale: 0.92, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.92, opacity: 0 }}
-              className="w-full max-w-[340px] glass-card bg-[#1e1738]/95 rounded-3xl p-4 space-y-3"
+              className="w-full max-w-[340px] glass-card bg-white/95 text-[#302344] rounded-3xl p-4 space-y-3"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-base font-bold text-white">Send Daily Snap 📸</h3>
+                <h3 className="font-display text-base font-bold text-[#302344]">Send Daily Snap 📸</h3>
                 <button
                   type="button"
                   onClick={() => setSnapDraftImg(null)}
-                  className="w-7 h-7 rounded-full bg-white/8 flex items-center justify-center text-white/60 hover:text-white cursor-pointer"
+                  className="w-7 h-7 rounded-full bg-white/8 flex items-center justify-center text-[#766A86] hover:text-[#302344] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -918,7 +918,7 @@ export default function HomeScreen({
                 value={snapCaption}
                 onChange={(e) => setSnapCaption(e.target.value)}
                 placeholder="What are you doing? (e.g. Coffee time ☕)"
-                className="w-full bg-[#110c21]/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder:text-white/35 focus:outline-none focus:border-[#FFD166]"
+                className="w-full bg-white/90 border border-[#E9DDFB] rounded-xl px-3 py-2 text-xs text-[#302344] placeholder:text-[#A69AAF] focus:outline-none focus:border-[#FFD166]"
               />
               <button
                 type="submit"
@@ -954,7 +954,7 @@ export default function HomeScreen({
                 <button
                   type="button"
                   onClick={() => setViewingSnap(null)}
-                  className="w-7 h-7 rounded-full bg-white/8 flex items-center justify-center text-white/60 hover:text-white cursor-pointer"
+                  className="w-7 h-7 rounded-full bg-white/8 flex items-center justify-center text-[#766A86] hover:text-[#302344] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1004,18 +1004,18 @@ export default function HomeScreen({
               initial={{ scale: 0.92, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.92, opacity: 0 }}
-              className="w-full max-w-[340px] glass-card bg-[#1e1738]/95 rounded-3xl p-6 relative shadow-2xl"
+              className="w-full max-w-[340px] glass-card bg-white/95 text-[#302344] rounded-3xl p-6 relative shadow-2xl"
             >
               <button
                 type="button"
                 onClick={() => setShowJoinModal(false)}
-                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/8 flex items-center justify-center text-white/60 hover:text-white cursor-pointer"
+                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/8 flex items-center justify-center text-[#766A86] hover:text-[#302344] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
 
-              <h3 className="font-display text-xl font-bold text-white">Join Partner&apos;s Room</h3>
-              <p className="text-xs text-white/60 mt-1">
+              <h3 className="font-display text-xl font-bold text-[#302344]">Join Partner&apos;s Room</h3>
+              <p className="text-xs text-[#766A86] mt-1">
                 Enter the 4-digit code shared by your partner
               </p>
 
@@ -1031,7 +1031,7 @@ export default function HomeScreen({
                     setJoinCode(e.target.value.replace(/\D/g, ''));
                   }}
                   placeholder="4 8 2 1"
-                  className="w-full text-center font-display text-3xl font-bold tracking-[0.45em] bg-white/8 border border-white/15 rounded-2xl py-3.5 text-[#FFD166] placeholder:text-white/20 focus:outline-none focus:border-[#FF6B8B]"
+                  className="w-full text-center font-display text-3xl font-bold tracking-[0.45em] bg-[#F8F5FF] border border-[#E9DDFB] rounded-2xl py-3.5 text-[#F36F9A] placeholder:text-[#A69AAF] focus:outline-none focus:border-[#FF6B8B]"
                 />
 
                 {joinError && <p className="text-xs text-[#FF6B8B] text-center">{joinError}</p>}

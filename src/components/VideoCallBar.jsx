@@ -155,7 +155,7 @@ export default function VideoCallBar({
       </div>
 
       {mediaError && (
-        <p className="text-[10px] text-[#FFD166] text-center truncate px-2">{mediaError}</p>
+        <p className="text-[10px] text-[#B87A14] font-semibold text-center truncate px-2">{mediaError}</p>
       )}
     </div>
   );
