@@ -40,6 +40,8 @@ export default function DateRecapScreen({
   const [downloaded, setDownloaded] = useState(false);
 
   const p1Wins = winner?.name ? winner.name === p1Info.name : positions.p1 >= positions.p2;
+  const winnerPlayer = p1Wins ? p1Info : p2Info;
+  const runnerUpPlayer = p1Wins ? p2Info : p1Info;
   const p1Pct = Math.min(100, Math.round(((positions.p1 || 0) / 28) * 100));
   const p2Pct = Math.min(100, Math.round(((positions.p2 || 0) / 28) * 100));
   const syncRate =
@@ -47,9 +49,9 @@ export default function DateRecapScreen({
 
   const confettiPieces = useMemo(
     () =>
-      Array.from({ length: 22 }, (_, i) => ({
+      Array.from({ length: 24 }, (_, i) => ({
         id: i,
-        left: `${6 + ((i * 4.5) % 88)}%`,
+        left: `${5 + ((i * 4.2) % 90)}%`,
         delay: (i % 5) * 0.12,
         duration: 2.3 + (i % 4) * 0.45,
         color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
@@ -105,14 +107,14 @@ export default function DateRecapScreen({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.28 }}
-      className="relative min-h-dvh w-full overflow-x-hidden overflow-y-auto px-4 pt-5 pb-8 flex flex-col"
+      className="relative min-h-dvh w-full overflow-x-hidden overflow-y-auto px-4 pt-4 pb-8 flex flex-col"
     >
-      {/* Soft Pastel Celebration Ambient Glow */}
+      {/* Ambient Pastel Celebration Glow */}
       <div
         className="pointer-events-none fixed inset-0 -z-10"
         style={{
           background:
-            'radial-gradient(circle at 50% 16%, rgba(255, 232, 163, 0.45) 0%, rgba(255, 182, 201, 0.28) 38%, transparent 72%)',
+            'radial-gradient(circle at 50% 15%, rgba(255, 232, 163, 0.5) 0%, rgba(255, 182, 201, 0.3) 40%, transparent 75%)',
         }}
       />
 
@@ -145,100 +147,219 @@ export default function DateRecapScreen({
         ))}
       </div>
 
-      <div className="relative z-10 w-full max-w-md mx-auto flex-1 flex flex-col justify-between gap-4">
-        {/* Top Champion Badge */}
-        <div className="text-center">
-          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#FFF8E6] to-[#FFE9AD] text-[11px] font-display font-bold uppercase tracking-wider text-[#614A30] border border-white shadow-[0_6px_18px_rgba(120,85,150,0.10)]">
-            <Trophy className="w-3.5 h-3.5 text-[#9A630C]" />
-            <span>Date Night Champion</span>
-          </span>
-        </div>
-
-        {/* Winner 3D Crown Hero */}
+      <div className="relative z-10 w-full max-w-md mx-auto flex-1 flex flex-col gap-2.5">
+        {/* HERO VICTORY SHOWCASE CARD */}
         <motion.div
-          initial={{ scale: 0.92, y: 12, opacity: 0 }}
+          initial={{ scale: 0.94, y: 12, opacity: 0 }}
           animate={{ scale: 1, y: 0, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-          className="flex flex-col items-center text-center pt-3"
+          transition={{ type: 'spring', stiffness: 280, damping: 22 }}
+          className="relative rounded-[30px] bg-gradient-to-b from-white/95 via-[#FFF8FB]/95 to-[#FFF4E8]/95 border-2 border-white shadow-[0_20px_50px_rgba(243,111,154,0.16)] px-4 pt-3.5 pb-4 text-center overflow-hidden"
         >
-          <div className="relative flex flex-col items-center">
-            <div className="absolute -inset-5 rounded-full bg-gradient-to-tr from-[#FFE8A3]/55 via-[#FFB6C9]/40 to-[#E9DDFB]/50 blur-xl pointer-events-none" />
+          {/* Decorative Soft Glow Inside Card */}
+          <div className="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 w-56 h-56 rounded-full bg-gradient-to-tr from-[#FFE8A3]/45 via-[#FFB6C9]/35 to-[#E9DDFB]/40 blur-2xl" />
 
-            {/* 3D Pastel Crown Floating Above Winner */}
-            <motion.img
-              src="/assets/pastel/crown-3d.png"
-              alt="Champion Crown"
-              initial={{ y: -16, rotate: -10, opacity: 0 }}
-              animate={{ y: [0, -4, 0], rotate: 0, opacity: 1 }}
-              transition={{
-                y: { duration: 2.4, repeat: Infinity, ease: 'easeInOut' },
-                opacity: { duration: 0.35 },
-              }}
-              className="relative z-20 w-12 h-12 -mb-3 object-contain drop-shadow-[0_8px_14px_rgba(184,122,20,0.28)]"
-            />
+          {/* Top Champion Pill */}
+          <div className="relative z-10 flex justify-center">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-gradient-to-r from-[#FFF8E6] to-[#FFE9AD] text-[11px] font-display font-bold uppercase tracking-wider text-[#614A30] border border-white shadow-[0_4px_14px_rgba(184,122,20,0.12)]">
+              <Trophy className="w-3.5 h-3.5 text-[#9A630C]" />
+              <span>Date Night Champion</span>
+            </span>
+          </div>
 
-            <div className="relative z-10 w-24 h-24 rounded-full overflow-hidden ring-4 ring-[#FFE5A1] border-2 border-white shadow-[0_14px_34px_rgba(243,111,154,0.22)] bg-[#FFF8E6]">
-              <AnimalAvatar id={winner?.avatar || p1Info.avatar} size="lg" />
+          {/* Dual Podium Avatars */}
+          <div className="relative z-10 flex items-end justify-center gap-4 mt-3">
+            {/* Runner-up Mini Avatar */}
+            <div className="flex flex-col items-center">
+              <div className="w-14 h-14 rounded-full overflow-hidden ring-2 ring-white bg-[#FFF0F5] shadow-[0_6px_16px_rgba(120,85,150,0.14)] flex items-center justify-center opacity-95">
+                <AnimalAvatar id={runnerUpPlayer.avatar} avatarUrl={runnerUpPlayer.avatarUrl} size="md" />
+              </div>
+              <span className="mt-1.5 px-2.5 py-0.5 rounded-full bg-[#F8F5FF] border border-[#E9DDFB] text-[10px] font-bold text-[#302344] max-w-[72px] truncate">
+                {runnerUpPlayer.name}
+              </span>
             </div>
 
-            <span className="relative z-20 -mt-3 px-3 py-0.5 rounded-full bg-gradient-to-r from-[#FFE9AD] to-[#FFD28D] border border-white text-[#614A30] text-[10px] font-display font-extrabold uppercase tracking-wider shadow-[0_4px_12px_rgba(120,85,150,0.14)]">
-              Winner
-            </span>
+            {/* Center Champion Avatar + 3D Crown */}
+            <div className="relative flex flex-col items-center">
+              <motion.img
+                src="/assets/pastel/crown-3d.png"
+                alt="Champion Crown"
+                initial={{ y: -14, rotate: -8, opacity: 0 }}
+                animate={{ y: [0, -4, 0], rotate: 0, opacity: 1 }}
+                transition={{
+                  y: { duration: 2.4, repeat: Infinity, ease: 'easeInOut' },
+                  opacity: { duration: 0.35 },
+                }}
+                className="relative z-20 w-11 h-11 -mb-2.5 object-contain drop-shadow-[0_8px_14px_rgba(184,122,20,0.3)]"
+              />
+              <div className="relative z-10 w-20 h-20 rounded-full overflow-hidden ring-4 ring-[#FFE5A1] border-2 border-white shadow-[0_14px_32px_rgba(243,111,154,0.25)] bg-[#FFF8E6] flex items-center justify-center">
+                <AnimalAvatar
+                  id={winner?.avatar || winnerPlayer.avatar}
+                  avatarUrl={winnerPlayer.avatarUrl}
+                  size="lg"
+                />
+              </div>
+              <span className="relative z-20 -mt-2.5 px-3 py-0.5 rounded-full bg-gradient-to-r from-[#FFE9AD] to-[#FFD28D] border border-white text-[#614A30] text-[10px] font-display font-extrabold uppercase tracking-wider shadow">
+                Winner
+              </span>
+            </div>
+
+            {/* Sync Chemistry Pill */}
+            <div className="flex flex-col items-center">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#FFF0F5] to-[#F8F5FF] border border-white shadow-[0_6px_16px_rgba(243,111,154,0.12)] flex flex-col items-center justify-center">
+                <Sparkles className="w-3.5 h-3.5 text-[#D64174]" />
+                <span className="font-display text-xs font-extrabold text-[#302344] leading-tight mt-0.5">
+                  {syncRate}%
+                </span>
+              </div>
+              <span className="mt-1.5 px-2.5 py-0.5 rounded-full bg-[#FFF0F5] border border-[#FFD6E4] text-[10px] font-bold text-[#D64174] uppercase tracking-wide">
+                Sync
+              </span>
+            </div>
           </div>
 
-          <h1 className="font-display text-3xl font-extrabold text-[#302344] mt-3 tracking-tight">
-            {winner?.name || p1Info.name} Wins!
+          {/* Big Winner Headline */}
+          <h1 className="relative z-10 font-display text-[26px] font-extrabold text-[#302344] mt-2.5 leading-tight tracking-tight">
+            {winner?.name || winnerPlayer.name} Wins!
           </h1>
-
-          <div className="inline-flex items-center gap-1.5 mt-1.5 px-3 py-1 rounded-full bg-white/80 backdrop-blur-md border border-white shadow-[0_4px_12px_rgba(120,85,150,0.06)]">
-            <Sparkles className="w-3.5 h-3.5 text-[#D64174]" />
-            <span className="text-xs text-[#766A86] font-medium">
-              Sync Chemistry:{' '}
-              <span className="text-[#9A630C] font-bold">{syncRate}%</span>
-            </span>
-          </div>
+          <p className="relative z-10 text-xs text-[#766A86] font-medium mt-0.5">
+            What an unforgettable cozy date night together
+          </p>
         </motion.div>
 
-        {/* Couple Scoreboard Comparison */}
-        <div className="glass-card rounded-[24px] p-3.5 border border-white shadow-[0_10px_28px_rgba(120,85,150,0.08)]">
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { info: p1Info, pos: positions.p1 || 0, pct: p1Pct, isWin: p1Wins },
-              { info: p2Info, pos: positions.p2 || 0, pct: p2Pct, isWin: !p1Wins },
-            ].map((player, idx) => (
+        {/* BENTO STATS ROW */}
+        <div className="grid grid-cols-3 gap-2.5">
+          <div className="glass-card rounded-[22px] py-3 px-2 text-center border border-white">
+            <div className="w-8 h-8 rounded-xl bg-[#FFE9D8] flex items-center justify-center mx-auto mb-1">
+              <Dice5 className="w-4 h-4 text-[#C45E2A]" />
+            </div>
+            <p className="font-display text-lg font-bold text-[#302344] leading-none">{rollsCount}</p>
+            <p className="text-[10px] font-semibold text-[#766A86] mt-1">Dice Rolls</p>
+          </div>
+
+          <div className="glass-card rounded-[22px] py-3 px-2 text-center border border-white">
+            <div className="w-8 h-8 rounded-xl bg-[#FFF5D6] flex items-center justify-center mx-auto mb-1">
+              <Zap className="w-4 h-4 text-[#9A630C]" />
+            </div>
+            <p className="font-display text-lg font-bold text-[#9A630C] leading-none">
+              {syncStats.matched}/{syncStats.total}
+            </p>
+            <p className="text-[10px] font-semibold text-[#766A86] mt-1">Sync Match</p>
+          </div>
+
+          <div className="glass-card rounded-[22px] py-3 px-2 text-center border border-white">
+            <div className="w-8 h-8 rounded-xl bg-[#FFE8F0] flex items-center justify-center mx-auto mb-1">
+              <Heart className="w-4 h-4 text-[#D64174] fill-current" />
+            </div>
+            <p className="font-display text-lg font-bold text-[#D64174] leading-none">
+              {savedMemories.length}
+            </p>
+            <p className="text-[10px] font-semibold text-[#766A86] mt-1">Saved Cards</p>
+          </div>
+        </div>
+
+        {/* FEATURED WINNER'S DATE WISH TICKET */}
+        <div className="rounded-[26px] p-4 bg-gradient-to-br from-[#FFF8EC]/95 via-[#FFF2F7]/95 to-[#F8F5FF]/95 border-2 border-white shadow-[0_12px_30px_rgba(243,111,154,0.12)]">
+          <div className="rounded-[18px] border border-dashed border-[#FFD28D] bg-white/60 p-3.5 text-center">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#9A630C] flex items-center gap-1 whitespace-nowrap">
+                <Crown className="w-3.5 h-3.5 text-[#9A630C] shrink-0" />
+                Winner&apos;s Date Wish
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    playPop(muted, 540);
+                    setCustomWishDraft(wish);
+                    setEditingWish((v) => !v);
+                  }}
+                  className="text-[11px] font-semibold text-[#302344] hover:bg-white flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 border border-[#E9DDFB] shadow-xs cursor-pointer transition"
+                >
+                  <Pencil className="w-2.5 h-2.5 text-[#D64174]" />
+                  <span>Custom</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRerollWish}
+                  className="text-[11px] font-semibold text-[#302344] hover:bg-white flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 border border-[#E9DDFB] shadow-xs cursor-pointer transition"
+                >
+                  <Sparkles className="w-2.5 h-2.5 text-[#9A630C]" />
+                  <span>Swap</span>
+                </button>
+              </div>
+            </div>
+
+            {editingWish ? (
+              <form onSubmit={handleSaveCustomWish} className="mt-3 flex gap-2">
+                <input
+                  type="text"
+                  value={customWishDraft}
+                  onChange={(e) => setCustomWishDraft(e.target.value)}
+                  maxLength={120}
+                  placeholder="Type your special date wish..."
+                  className="flex-1 px-3 py-2 rounded-xl bg-white border border-[#E9DDFB] text-xs text-[#302344] placeholder:text-[#766A86]/80 focus:outline-none focus:border-[#E04D7E]"
+                  autoFocus
+                />
+                <button
+                  type="submit"
+                  className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#FFE9AD] to-[#FFD28D] text-[#614A30] text-xs font-display font-bold cursor-pointer shadow-xs"
+                >
+                  Save
+                </button>
+              </form>
+            ) : (
+              <AnimatePresence>
+                <motion.p
+                  key={wish}
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -5 }}
+                  transition={{ duration: 0.18 }}
+                  className="font-display text-[17px] font-bold text-[#302344] mt-3 leading-snug"
+                >
+                  &ldquo;{wish}&rdquo;
+                </motion.p>
+              </AnimatePresence>
+            )}
+          </div>
+        </div>
+
+        {/* BOARD RACE PROGRESS CARD */}
+        <div className="glass-card rounded-[24px] p-3.5 border border-white space-y-2.5">
+          <div className="flex items-center justify-between px-0.5">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-[#766A86]">
+              Board Finish
+            </span>
+            <span className="text-[10px] font-semibold text-[#766A86]">28 Tiles</span>
+          </div>
+
+          {[
+            { info: p1Info, pos: positions.p1 || 0, pct: p1Pct, isWin: p1Wins },
+            { info: p2Info, pos: positions.p2 || 0, pct: p2Pct, isWin: !p1Wins },
+          ].map((player, idx) => (
+            <div key={idx} className="flex items-center gap-2.5">
               <div
-                key={idx}
-                className={`rounded-2xl p-3 flex flex-col gap-2 ${
-                  player.isWin
-                    ? 'bg-gradient-to-br from-[#FFF9E6] to-[#FFEFC2]/75 border border-[#FFD28D]/70 shadow-sm'
-                    : 'bg-[#F8F5FF]/90 border border-[#E9DDFB]'
+                className={`w-9 h-9 rounded-full overflow-hidden shrink-0 ring-2 ring-white flex items-center justify-center ${
+                  player.isWin ? 'bg-[#FFF8E6]' : 'bg-[#FFF0F5]'
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <div
-                    className={`w-9 h-9 rounded-full overflow-hidden shrink-0 ring-2 ring-white ${
-                      player.isWin ? 'bg-[#FFF8E6]' : 'bg-[#FFF0F5]'
-                    }`}
-                  >
-                    <AnimalAvatar id={player.info.avatar} size="sm" />
-                  </div>
-                  <div className="min-w-0 flex-1 text-left">
-                    <div className="flex items-center gap-1">
-                      <p className="text-xs font-bold text-[#302344] truncate">
-                        {player.info.name}
-                      </p>
-                      {player.isWin && <Crown className="w-3.5 h-3.5 text-[#9A630C] shrink-0" />}
-                    </div>
-                    <p className="text-[10px] font-medium text-[#766A86]">
-                      Tile {player.pos}/28
-                    </p>
-                  </div>
+                <AnimalAvatar id={player.info.avatar} avatarUrl={player.info.avatarUrl} size="sm" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between text-xs mb-1">
+                  <span className="font-bold text-[#302344] truncate flex items-center gap-1">
+                    {player.info.name}
+                    {player.isWin && <Crown className="w-3 h-3 text-[#9A630C] shrink-0" />}
+                  </span>
+                  <span className="text-[11px] font-bold text-[#766A86]">
+                    {player.pos}/28
+                  </span>
                 </div>
-                <div className="h-2 w-full rounded-full bg-[#E9DDFB]/70 overflow-hidden">
+                <div className="h-2 w-full rounded-full bg-[#E9DDFB]/75 overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${player.pct}%` }}
-                    transition={{ duration: 0.7, delay: 0.2, ease: 'easeOut' }}
+                    transition={{ duration: 0.7, delay: 0.15, ease: 'easeOut' }}
                     className={`h-full rounded-full ${
                       player.isWin
                         ? 'bg-gradient-to-r from-[#FFD28D] to-[#FF9F68]'
@@ -247,109 +368,13 @@ export default function DateRecapScreen({
                   />
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Winner's Date Wish Card */}
-        <div className="rounded-[24px] p-4 text-center bg-gradient-to-br from-[#FFF7EC]/95 via-[#FFF0F6]/95 to-[#F8F5FF]/95 border border-white shadow-[0_12px_30px_rgba(243,111,154,0.12)]">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-[#9A630C] flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5 text-[#D64174]" />
-              Winner&apos;s Date Wish
-            </span>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  playPop(muted, 540);
-                  setCustomWishDraft(wish);
-                  setEditingWish((v) => !v);
-                }}
-                className="text-[11px] font-semibold text-[#302344] hover:bg-white flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/85 border border-[#E9DDFB] shadow-xs cursor-pointer transition"
-              >
-                <Pencil className="w-2.5 h-2.5 text-[#D64174]" />
-                <span>Custom</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleRerollWish}
-                className="text-[11px] font-semibold text-[#302344] hover:bg-white flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/85 border border-[#E9DDFB] shadow-xs cursor-pointer transition"
-              >
-                <Sparkles className="w-2.5 h-2.5 text-[#9A630C]" />
-                <span>Swap</span>
-              </button>
             </div>
-          </div>
-
-          {editingWish ? (
-            <form onSubmit={handleSaveCustomWish} className="mt-3 flex gap-2">
-              <input
-                type="text"
-                value={customWishDraft}
-                onChange={(e) => setCustomWishDraft(e.target.value)}
-                maxLength={120}
-                placeholder="Type your special date wish..."
-                className="flex-1 px-3 py-2 rounded-xl bg-white border border-[#E9DDFB] text-xs text-[#302344] placeholder:text-[#766A86]/80 focus:outline-none focus:border-[#E04D7E]"
-                autoFocus
-              />
-              <button
-                type="submit"
-                className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#FFE9AD] to-[#FFD28D] text-[#614A30] text-xs font-display font-bold cursor-pointer shadow-xs"
-              >
-                Save
-              </button>
-            </form>
-          ) : (
-            <AnimatePresence>
-              <motion.p
-                key={wish}
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -5 }}
-                transition={{ duration: 0.18 }}
-                className="font-display text-base font-bold text-[#302344] mt-3 leading-snug"
-              >
-                &ldquo;{wish}&rdquo;
-              </motion.p>
-            </AnimatePresence>
-          )}
-        </div>
-
-        {/* 3 Recap Stats */}
-        <div className="grid grid-cols-3 gap-2.5">
-          <div className="glass-card rounded-[20px] py-3 px-2 text-center border border-white">
-            <div className="w-8 h-8 rounded-full bg-[#FFE9D8] flex items-center justify-center mx-auto mb-1.5">
-              <Dice5 className="w-4 h-4 text-[#C45E2A]" />
-            </div>
-            <p className="font-display text-lg font-bold text-[#302344]">{rollsCount}</p>
-            <p className="text-[10px] font-medium text-[#766A86]">Dice Rolls</p>
-          </div>
-
-          <div className="glass-card rounded-[20px] py-3 px-2 text-center border border-white">
-            <div className="w-8 h-8 rounded-full bg-[#FFF5D6] flex items-center justify-center mx-auto mb-1.5">
-              <Zap className="w-4 h-4 text-[#9A630C]" />
-            </div>
-            <p className="font-display text-lg font-bold text-[#9A630C]">
-              {syncStats.matched}/{syncStats.total}
-            </p>
-            <p className="text-[10px] font-medium text-[#766A86]">Sync Match</p>
-          </div>
-
-          <div className="glass-card rounded-[20px] py-3 px-2 text-center border border-white">
-            <div className="w-8 h-8 rounded-full bg-[#FFE8F0] flex items-center justify-center mx-auto mb-1.5">
-              <Heart className="w-4 h-4 text-[#D64174] fill-current" />
-            </div>
-            <p className="font-display text-lg font-bold text-[#D64174]">
-              {savedMemories.length}
-            </p>
-            <p className="text-[10px] font-medium text-[#766A86]">Saved Cards</p>
-          </div>
+          ))}
         </div>
 
         {/* Saved Memories Tonight Preview */}
         {savedMemories.length > 0 && (
-          <div className="space-y-1.5 max-h-[130px] overflow-y-auto pr-0.5">
+          <div className="space-y-1.5 max-h-[120px] overflow-y-auto pr-0.5">
             <p className="text-[11px] font-bold text-[#766A86] px-1 flex items-center gap-1.5">
               <Heart className="w-3 h-3 text-[#D64174] fill-current" />
               <span>Saved Tonight</span>
@@ -366,8 +391,8 @@ export default function DateRecapScreen({
           </div>
         )}
 
-        {/* Action Buttons */}
-        <div className="space-y-2.5 pt-1">
+        {/* ACTION BUTTONS */}
+        <div className="space-y-2.5 pt-1 mt-auto">
           <motion.button
             whileTap={{ scale: 0.97 }}
             type="button"
