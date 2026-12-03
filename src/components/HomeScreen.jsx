@@ -20,7 +20,6 @@ import {
   Coffee,
   Smile,
   Moon,
-  DoorOpen,
 } from 'lucide-react';
 import { AVATARS, AnimalAvatar } from './Avatars';
 import { resizeImageToDataUrl } from '../utils/imageResize';
@@ -231,8 +230,8 @@ export default function HomeScreen({
             alt="Logo"
             className="w-8 h-8 object-contain shrink-0"
           />
-          <span className="font-display text-[17px] font-semibold leading-tight text-[#302344] truncate">
-            Date Night Board
+          <span className="font-display text-[15px] sm:text-[17px] font-semibold leading-[1.05] text-[#302344]">
+            Date Night<br className="sm:hidden" /> Board
           </span>
         </button>
 
@@ -418,7 +417,7 @@ export default function HomeScreen({
       </section>
 
       {/* 4. Daily Snaps & Live Note */}
-      {!isGuest && authUser?.partner && (
+      {!isGuest && authUser?.partner ? (
         <section className="glass-card rounded-[24px] p-3.5 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[#302344] flex items-center gap-1.5">
@@ -491,6 +490,30 @@ export default function HomeScreen({
               <Send className="w-3.5 h-3.5" />
             </button>
           </form>
+        </section>
+      ) : (
+        <section className="glass-card rounded-[24px] px-3.5 py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-2xl bg-[#FFF0F5] flex items-center justify-center shrink-0">
+              <Camera className="w-4 h-4 text-[#F36F9A]" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#302344]">Daily Snaps &amp; Live Note</p>
+              <p className="text-[10px] text-[#766A86] truncate">
+                {isGuest ? 'Sign in & link partner to share daily snaps' : 'Link partner in Memories to share snaps'}
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              playPop(muted, 560);
+              if (isGuest) onBackToLogin?.();
+            }}
+            className="px-3 py-1.5 rounded-full bg-white border border-[#E9DDFB] text-[10px] font-bold text-[#F36F9A] shrink-0 cursor-pointer"
+          >
+            {isGuest ? 'Sign In' : 'Link'}
+          </button>
         </section>
       )}
 
@@ -617,9 +640,11 @@ export default function HomeScreen({
           }}
           className="min-h-[108px] flex items-center gap-2.5 p-3 rounded-[24px] bg-gradient-to-br from-[#FFE9D8] to-[#FFD4C5] border border-white shadow-[0_5px_18px_rgba(120,85,150,0.08)] text-left cursor-pointer"
         >
-          <div className="w-11 h-11 rounded-2xl bg-white/80 flex items-center justify-center shrink-0 shadow-sm">
-            <DoorOpen className="w-6 h-6 text-[#F36F9A]" />
-          </div>
+          <img
+            src="./assets/pastel/door-3d.png"
+            alt=""
+            className="w-12 h-12 object-contain shrink-0"
+          />
           <div className="min-w-0">
             <h3 className="text-[12px] font-extrabold text-[#302344] leading-tight">
               Join Room Code

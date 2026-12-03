@@ -1,11 +1,11 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Home, Sparkles, Trophy, Images } from 'lucide-react';
+import { House, CircleDot, Trophy, Images } from 'lucide-react';
 import { playPop } from '../utils/sound';
 
 const TABS = [
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'spin', label: 'Spin', icon: Sparkles },
+  { id: 'home', label: 'Home', icon: House },
+  { id: 'spin', label: 'Spin', icon: CircleDot },
   { id: 'leaderboard', label: 'Ranks', icon: Trophy },
   { id: 'profile', label: 'Memories', icon: Images },
 ];
@@ -17,10 +17,13 @@ export default function BottomNavBar({
   muted,
 }) {
   return (
-    <div className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-28px)] max-w-[398px] pointer-events-auto">
+    <div
+      className="fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-28px)] max-w-[398px] pointer-events-auto"
+      style={{ bottom: 'max(14px, env(safe-area-inset-bottom))' }}
+    >
       <nav
         aria-label="Bottom Navigation"
-        className="grid grid-cols-4 gap-1 p-2 rounded-[25px] bg-white/88 backdrop-blur-xl border border-white shadow-[0_8px_35px_rgba(90,65,120,0.15)]"
+        className="grid grid-cols-4 gap-1 p-[9px] rounded-[25px] bg-white/88 backdrop-blur-xl border border-white shadow-[0_8px_28px_rgba(120,85,150,0.12)]"
       >
         {TABS.map((tab) => {
           const Icon = tab.icon;
@@ -33,21 +36,25 @@ export default function BottomNavBar({
                 playPop(muted, isActive ? 500 : 600);
                 onSelectTab(tab.id);
               }}
-              className="relative flex flex-col items-center justify-center py-2 px-1 rounded-[17px] cursor-pointer transition-colors"
+              className="relative flex flex-col items-center justify-center gap-[5px] py-[10px] px-[3px] rounded-[17px] cursor-pointer transition-all duration-200 active:scale-95"
             >
               {isActive && (
                 <motion.div
                   layoutId="bottom-nav-active-pill"
                   transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-[17px] bg-[#FFF0F5] border border-[#FFB6C9]/45"
+                  className="absolute inset-0 rounded-[17px] bg-[#FFF0F5]"
                 />
               )}
 
-              <div className="relative z-10 flex flex-col items-center gap-0.5">
+              <div className="relative z-10 flex flex-col items-center gap-[5px]">
                 <div className="relative">
                   <Icon
-                    className={`w-[21px] h-[21px] transition-colors ${
-                      isActive ? 'text-[#F36F9A]' : 'text-[#A69AAF]'
+                    size={22}
+                    strokeWidth={2.2}
+                    className={`transition-all duration-200 ${
+                      isActive
+                        ? 'text-[#F36F9A] fill-[#FF8EAC]/15 scale-105'
+                        : 'text-[#A69AAF]'
                     }`}
                   />
                   {tab.id === 'profile' && pendingRequestsCount > 0 && (
@@ -56,8 +63,8 @@ export default function BottomNavBar({
                 </div>
 
                 <span
-                  className={`text-[10px] font-sans tracking-wide transition-colors ${
-                    isActive ? 'text-[#F36F9A] font-bold' : 'text-[#A69AAF] font-semibold'
+                  className={`text-[11px] font-bold leading-none transition-colors duration-200 ${
+                    isActive ? 'text-[#F36F9A]' : 'text-[#A69AAF]'
                   }`}
                 >
                   {tab.label}
