@@ -2,13 +2,13 @@
   "name": "Date Night Board",
   "short_name": "Date Night",
   "description": "Cozy long-distance couples board game with live voice & video.",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#161129",
-  "theme_color": "#161129",
+  "background_color": "#F8F5FF",
+  "theme_color": "#F8F5FF",
   "icons": [
     {
-      "src": "/assets/heart-dice-logo.jpg",
+      "src": "./assets/heart-dice-logo.jpg",
       "sizes": "512x512",
       "type": "image/jpeg",
       "purpose": "any"

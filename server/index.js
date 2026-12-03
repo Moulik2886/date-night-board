@@ -33,7 +33,11 @@ const ENV_ORIGINS = (process.env.CORS_ORIGIN || '')
 const ALLOWED_ORIGINS = new Set([...DEFAULT_ORIGINS, ...ENV_ORIGINS]);
 
 function corsOriginCheck(origin, callback) {
-  if (!origin || ALLOWED_ORIGINS.has(origin)) {
+  if (
+    !origin ||
+    ALLOWED_ORIGINS.has(origin) ||
+    /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)
+  ) {
     return callback(null, true);
   }
   return callback(new Error('Origin not allowed by CORS'));
