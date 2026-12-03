@@ -209,6 +209,7 @@ export default function GameBoard({
   const [incomingStroke, setIncomingStroke] = useState(null);
   const [clearSignal, setClearSignal] = useState(0);
   const [winner, setWinner] = useState(null);
+  const [overshootNote, setOvershootNote] = useState('');
   const [votedReveal, setVotedReveal] = useState(false);
   const [revealClosed, setRevealClosed] = useState(false);
   const [remainingSecretCards, setRemainingSecretCards] = useState(() => [...secretCards]);
@@ -375,6 +376,11 @@ export default function GameBoard({
       });
     } else if (evt.eventType === 'CARD') {
       setActiveCard(evt.card);
+    } else if (evt.eventType === 'OVERSHOOT') {
+      playPop(muted, 340);
+      setOvershootNote(`Need exact ${evt.needed} to win (rolled ${evt.rolled})!`);
+      setTimeout(() => setOvershootNote(''), 2600);
+      setTurn(evt.nextTurn);
     }
   };
 
@@ -593,9 +599,19 @@ export default function GameBoard({
 
   const handleRollDice = () => {
     if (!isMyTurn || isRolling || isHopping || activeCard || syncState || doodleState || winner) return;
+    const currentPos = positions[turn];
+    const needed = 28 - currentPos;
     const rolled = Math.floor(Math.random() * 6) + 1;
-    const targetPos = Math.min(28, positions[turn] + rolled);
-    const eventPayload = buildTileEvent(targetPos, turn);
+    const isOvershoot = currentPos + rolled > 28;
+    const targetPos = isOvershoot ? currentPos : currentPos + rolled;
+    const eventPayload = isOvershoot
+      ? {
+          eventType: 'OVERSHOOT',
+          needed,
+          rolled,
+          nextTurn: turn === 'p1' ? 'p2' : 'p1',
+        }
+      : buildTileEvent(targetPos, turn);
     dispatchAction('ROLL', { turn, rolled, targetPos, eventPayload });
   };
 
@@ -917,6 +933,16 @@ export default function GameBoard({
           {isMyTurn ? 'Roll Now' : 'Waiting'}
         </span>
       </motion.div>
+
+      {overshootNote && (
+        <motion.div
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-1.5 px-3 py-1 rounded-full bg-[#FFF5D6] border border-[#FFD28D] text-[#614A30] text-[11px] font-bold text-center shadow-xs"
+        >
+          {overshootNote}
+        </motion.div>
+      )}
 
       {/* Live Voice & Video Bar */}
       {roomCall && (
