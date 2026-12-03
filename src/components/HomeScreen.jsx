@@ -212,7 +212,7 @@ export default function HomeScreen({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.28 }}
-      className="relative flex flex-col justify-between min-h-dvh px-5 pt-5 pb-28"
+      className="relative flex flex-col justify-start gap-5 min-h-dvh px-5 pt-5 pb-28"
     >
       {/* Top Bar: Couple Avatars + Streak + Plus Pill */}
       <div className="flex items-center justify-between gap-2">
@@ -468,7 +468,7 @@ export default function HomeScreen({
       )}
 
       {/* Setup Form */}
-      <div className="space-y-4 my-auto pt-3">
+      <div className="space-y-4 pt-1">
         {/* Vibe */}
         <div>
           <h2 className="font-display text-sm font-semibold text-white/90 mb-2.5 px-1">
@@ -610,7 +610,7 @@ export default function HomeScreen({
       )}
 
       {/* Bottom CTA Buttons */}
-      <div className="space-y-3 mt-5">
+      <div className="space-y-3 mt-1">
         <motion.button
           whileTap={{ scale: 0.97 }}
           type="button"
