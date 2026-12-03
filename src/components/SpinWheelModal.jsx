@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Sparkles, RotateCw, Crown } from 'lucide-react';
+import { X, RotateCw, Crown, Sparkles } from 'lucide-react';
 import { playPop, playChime } from '../utils/sound';
 
 const SPIN_STORAGE_KEY = 'dnb_spin_usage';
@@ -34,44 +34,41 @@ function incrementDailySpinCount() {
 const WHEEL_DECKS = {
   truth_dare: {
     label: 'Truth or Dare',
-    emoji: '🎭',
     items: [
-      { short: 'First Crush', color: '#E8C07D', textColor: '#1a1126', text: 'Truth: What was your exact first impression of me?' },
-      { short: 'Compliment', color: '#4A1D59', textColor: '#ffffff', text: 'Dare: Give me 3 genuine compliments in 10 seconds!' },
-      { short: 'Secret Habit', color: '#E65178', textColor: '#ffffff', text: 'Truth: What cute habit of mine do you secretly love?' },
-      { short: 'Sing a Line', color: '#2B1442', textColor: '#FFD166', text: 'Dare: Sing 1 romantic song line right now!' },
-      { short: 'Dream Trip', color: '#E8C07D', textColor: '#1a1126', text: 'Truth: Where is our dream honeymoon / trip destination?' },
-      { short: 'Funny Selfie', color: '#6D286B', textColor: '#ffffff', text: 'Dare: Send a goofy selfie or make a funny face!' },
-      { short: 'Best Memory', color: '#E65178', textColor: '#ffffff', text: 'Truth: Which moment together made you happiest?' },
-      { short: 'Voice Note', color: '#2B1442', textColor: '#FFD166', text: 'Dare: Say "I adore you" in your cutest dramatic voice!' },
+      { short: 'First Crush', color: '#FFB6C9', textColor: '#302344', text: 'Truth: What was your exact first impression of me?' },
+      { short: 'Compliment', color: '#E9DDFB', textColor: '#302344', text: 'Dare: Give me 3 genuine compliments in 10 seconds!' },
+      { short: 'Secret Habit', color: '#FFD6C2', textColor: '#302344', text: 'Truth: What cute habit of mine do you secretly love?' },
+      { short: 'Sing a Line', color: '#FFE5A1', textColor: '#302344', text: 'Dare: Sing 1 romantic song line right now!' },
+      { short: 'Dream Trip', color: '#BFECE3', textColor: '#302344', text: 'Truth: Where is our dream honeymoon / trip destination?' },
+      { short: 'Funny Selfie', color: '#FF9EBB', textColor: '#302344', text: 'Dare: Send a goofy selfie or make a funny face!' },
+      { short: 'Best Memory', color: '#D9C4FA', textColor: '#302344', text: 'Truth: Which moment together made you happiest?' },
+      { short: 'Voice Note', color: '#FFD9AD', textColor: '#302344', text: 'Dare: Say "I adore you" in your cutest dramatic voice!' },
     ],
   },
   food_movie: {
     label: 'Food & Movie',
-    emoji: '🍕',
     items: [
-      { short: 'Pizza Night', color: '#E8C07D', textColor: '#1a1126', text: 'Order Pizza & Garlic Bread tonight! 🍕' },
-      { short: 'Rom-Com', color: '#4A1D59', textColor: '#ffffff', text: 'Watch a cozy Rom-Com movie together! 🎬' },
-      { short: 'Ice Cream', color: '#E65178', textColor: '#ffffff', text: 'Late night Ice Cream / Dessert run! 🍨' },
-      { short: 'Thriller', color: '#2B1442', textColor: '#FFD166', text: 'Watch a Thriller movie with lights off! 👻' },
-      { short: 'Street Food', color: '#E8C07D', textColor: '#1a1126', text: 'Go for Momos / Chaat / Street Food date! 🥟' },
-      { short: 'Series Night', color: '#6D286B', textColor: '#ffffff', text: 'Binge 2 episodes of a new series together! 📺' },
-      { short: 'Cook-Off', color: '#E65178', textColor: '#ffffff', text: 'Make each other’s favorite pasta live on call! 🍝' },
-      { short: 'Iced Coffee', color: '#2B1442', textColor: '#FFD166', text: 'Iced Coffee + deep 30-min late night talk! ☕' },
+      { short: 'Pizza Night', color: '#FFB6C9', textColor: '#302344', text: 'Order Pizza & Garlic Bread tonight! 🍕' },
+      { short: 'Rom-Com', color: '#E9DDFB', textColor: '#302344', text: 'Watch a cozy Rom-Com movie together! 🎬' },
+      { short: 'Ice Cream', color: '#FFD6C2', textColor: '#302344', text: 'Late night Ice Cream / Dessert run! 🍨' },
+      { short: 'Thriller', color: '#FFE5A1', textColor: '#302344', text: 'Watch a Thriller movie with lights off! 👻' },
+      { short: 'Street Food', color: '#BFECE3', textColor: '#302344', text: 'Go for Momos / Chaat / Street Food date! 🥟' },
+      { short: 'Series Night', color: '#FF9EBB', textColor: '#302344', text: 'Binge 2 episodes of a new series together! 📺' },
+      { short: 'Cook-Off', color: '#D9C4FA', textColor: '#302344', text: 'Make each other’s favorite pasta live on call! 🍝' },
+      { short: 'Iced Coffee', color: '#FFD9AD', textColor: '#302344', text: 'Iced Coffee + deep 30-min late night talk! ☕' },
     ],
   },
   date_tasks: {
     label: 'Couple Tasks',
-    emoji: '💖',
     items: [
-      { short: 'Tight Hug', color: '#E8C07D', textColor: '#1a1126', text: 'Next time we meet: 1-minute tight hug mandatory! 🤗' },
-      { short: 'Plan Date', color: '#4A1D59', textColor: '#ffffff', text: 'You get to plan our entire next weekend date! 📅' },
-      { short: 'Love Letter', color: '#E65178', textColor: '#ffffff', text: 'Write a 3-line sweet note in chat or Memory Jar! 💌' },
-      { short: 'Photo Swap', color: '#2B1442', textColor: '#FFD166', text: 'Take a cute Snap right now and send it! 📸' },
-      { short: 'No Phones', color: '#E8C07D', textColor: '#1a1126', text: '15 minutes of zero distractions — just us talking! ✨' },
-      { short: 'Song Dedicate', color: '#6D286B', textColor: '#ffffff', text: 'Dedicate a song that reminds you of me! 🎵' },
-      { short: 'Wish Granted', color: '#E65178', textColor: '#ffffff', text: 'Lucky Spin! Ask for 1 small cute wish right now! 🌟' },
-      { short: 'Extra Call', color: '#2B1442', textColor: '#FFD166', text: 'Stay on call for 5 extra minutes tonight! 📞' },
+      { short: 'Tight Hug', color: '#FFB6C9', textColor: '#302344', text: 'Next time we meet: 1-minute tight hug mandatory! 🤗' },
+      { short: 'Plan Date', color: '#E9DDFB', textColor: '#302344', text: 'You get to plan our entire next weekend date! 📅' },
+      { short: 'Love Letter', color: '#FFD6C2', textColor: '#302344', text: 'Write a 3-line sweet note in chat or Memory Jar! 💌' },
+      { short: 'Photo Swap', color: '#FFE5A1', textColor: '#302344', text: 'Take a cute Snap right now and send it! 📸' },
+      { short: 'No Phones', color: '#BFECE3', textColor: '#302344', text: '15 minutes of zero distractions — just us talking! ✨' },
+      { short: 'Song Dedicate', color: '#FF9EBB', textColor: '#302344', text: 'Dedicate a song that reminds you of me! 🎵' },
+      { short: 'Wish Granted', color: '#D9C4FA', textColor: '#302344', text: 'Lucky Spin! Ask for 1 small cute wish right now! 🌟' },
+      { short: 'Extra Call', color: '#FFD9AD', textColor: '#302344', text: 'Stay on call for 5 extra minutes tonight! 📞' },
     ],
   },
 };
@@ -122,7 +119,7 @@ export default function SpinWheelModal({ open, muted, isPlus = false, onOpenUpgr
     if (spinning) return;
     if (!isPlus && spinsUsed >= FREE_DAILY_SPINS) {
       playPop(muted, 420);
-      onOpenUpgrade?.('Daily Free Spins Used (2/2) — Unlock Unlimited Spins with Plus! 👑');
+      onOpenUpgrade?.('Daily Free Spins Used (2/2) — Unlock Unlimited Spins with Plus!');
       return;
     }
     playPop(muted, 660);
@@ -156,29 +153,32 @@ export default function SpinWheelModal({ open, muted, isPlus = false, onOpenUpgr
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 bg-[#0d081a]/88 backdrop-blur-md flex items-center justify-center p-4"
+        className="fixed inset-0 z-50 bg-[#302344]/35 backdrop-blur-md flex items-center justify-center p-4"
         onClick={() => !spinning && onClose()}
       >
         <motion.div
           initial={{ scale: 0.93, y: 14, opacity: 0 }}
           animate={{ scale: 1, y: 0, opacity: 1 }}
           exit={{ scale: 0.93, y: 14, opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.22 }}
           onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-md rounded-3xl p-5 bg-[#1e1638]/96 border border-white/15 shadow-2xl flex flex-col items-center gap-3.5 text-white"
+          className="w-full max-w-[400px] rounded-[30px] p-5 bg-gradient-to-br from-[#F8F5FF]/96 via-[#FCEEF5]/96 to-[#F0E9FF]/96 backdrop-blur-xl border-2 border-white shadow-[0_20px_55px_rgba(120,85,150,0.22)] flex flex-col items-center gap-4 text-[#302344]"
         >
           {/* Header */}
           <div className="w-full flex items-center justify-between">
-            <div className="w-8" />
-            <h2 className="font-display text-lg font-bold text-white tracking-tight">
-              Quick Spin
-            </h2>
+            <div className="w-9" />
+            <div className="flex items-center gap-1.5">
+              <Sparkles className="w-4 h-4 text-[#F36F9A]" />
+              <h2 className="font-display text-xl font-semibold text-[#302344] tracking-tight">
+                Quick Spin
+              </h2>
+            </div>
             <button
               type="button"
               disabled={spinning}
               onClick={onClose}
               aria-label="Close"
-              className="w-8 h-8 rounded-full bg-white/8 border border-white/12 flex items-center justify-center text-white/75 hover:text-white cursor-pointer disabled:opacity-40"
+              className="w-9 h-9 rounded-full bg-white/85 border border-white shadow-sm flex items-center justify-center text-[#766A86] hover:text-[#302344] cursor-pointer disabled:opacity-40"
             >
               <X className="w-4 h-4" />
             </button>
@@ -194,10 +194,10 @@ export default function SpinWheelModal({ open, muted, isPlus = false, onOpenUpgr
                   type="button"
                   disabled={spinning}
                   onClick={() => handleSelectDeck(key)}
-                  className={`py-2 px-2 rounded-full text-[11px] font-semibold flex items-center justify-center gap-1 border transition cursor-pointer ${
+                  className={`py-2 px-2 rounded-full text-[11px] font-bold flex items-center justify-center border transition cursor-pointer ${
                     active
-                      ? 'bg-[#FF6B8B]/18 border-[#FF6B8B]/65 text-white shadow-[0_0_16px_rgba(255,107,139,0.22)]'
-                      : 'bg-white/5 border-white/12 text-white/60 hover:text-white'
+                      ? 'bg-[#FFF0F5] border-[#FF8EAC] text-[#F36F9A] shadow-[0_4px_12px_rgba(243,111,154,0.16)]'
+                      : 'bg-white/75 border-white text-[#766A86] hover:text-[#302344]'
                   }`}
                 >
                   <span className="truncate">{d.label}</span>
@@ -206,20 +206,19 @@ export default function SpinWheelModal({ open, muted, isPlus = false, onOpenUpgr
             })}
           </div>
 
-          {/* Wheel + Top Champagne Pointer */}
-          <div className="relative w-64 h-64 my-2 flex items-center justify-center">
-            {/* Champagne-Gold Teardrop Pointer */}
-            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_6px_12px_rgba(0,0,0,0.7)]">
-              <div className="w-7 h-7 rounded-full bg-gradient-to-b from-[#FFE6A3] to-[#C89B54] border border-white/50 flex items-center justify-center rotate-45 rounded-br-none">
-                <div className="w-2 h-2 rounded-full bg-[#161129] -rotate-45" />
+          {/* Pastel 3D Wheel + Champagne Pointer */}
+          <div className="relative w-64 h-64 my-1 flex items-center justify-center">
+            {/* Pointer */}
+            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20 drop-shadow-[0_4px_8px_rgba(120,85,150,0.28)]">
+              <div className="w-7 h-7 rounded-full bg-gradient-to-b from-[#FFE9AD] to-[#F36F9A] border-2 border-white flex items-center justify-center rotate-45 rounded-br-none">
+                <div className="w-2 h-2 rounded-full bg-white -rotate-45" />
               </div>
             </div>
 
-            {/* Outer Glowing Halo Ring */}
-            <div className="w-full h-full p-1.5 rounded-full bg-gradient-to-tr from-[#FF5E8A]/45 via-[#FFD166]/35 to-[#8B5CF6]/40 shadow-[0_0_44px_rgba(255,107,139,0.32)]">
-              {/* Rotating Wheel */}
+            {/* Outer Pastel White Ring */}
+            <div className="w-full h-full p-2 rounded-full bg-white/85 border-2 border-white shadow-[0_14px_34px_rgba(120,85,150,0.18)]">
               <div
-                className="w-full h-full rounded-full ring-2 ring-white/25 overflow-hidden"
+                className="w-full h-full rounded-full overflow-hidden border border-[#E9DDFB]"
                 style={{
                   transform: `rotate(${rotation}deg)`,
                   transition: spinning
@@ -229,10 +228,10 @@ export default function SpinWheelModal({ open, muted, isPlus = false, onOpenUpgr
               >
                 <svg viewBox="0 0 200 200" className="w-full h-full rounded-full">
                   <defs>
-                    <radialGradient id="hubGrad" cx="35%" cy="30%" r="70%">
-                      <stop offset="0%" stopColor="#F3D9FA" />
-                      <stop offset="50%" stopColor="#9C6ADE" />
-                      <stop offset="100%" stopColor="#2B1442" />
+                    <radialGradient id="pastelHubGrad" cx="35%" cy="30%" r="70%">
+                      <stop offset="0%" stopColor="#FFFFFF" />
+                      <stop offset="55%" stopColor="#FFB6C9" />
+                      <stop offset="100%" stopColor="#F36F9A" />
                     </radialGradient>
                   </defs>
                   {items.map((item, i) => {
@@ -244,14 +243,14 @@ export default function SpinWheelModal({ open, muted, isPlus = false, onOpenUpgr
                         <path
                           d={createSlicePath(100, 100, 99, startAngle, endAngle)}
                           fill={item.color}
-                          stroke="rgba(255,255,255,0.16)"
-                          strokeWidth="1.2"
+                          stroke="#FFFFFF"
+                          strokeWidth="2"
                         />
                         <text
                           x="100"
                           y="32"
-                          fill={item.textColor || '#161129'}
-                          fontSize="7.4"
+                          fill={item.textColor}
+                          fontSize="7.5"
                           fontWeight="800"
                           textAnchor="middle"
                           transform={`rotate(${midAngle} 100 100)`}
@@ -264,10 +263,10 @@ export default function SpinWheelModal({ open, muted, isPlus = false, onOpenUpgr
                   <circle
                     cx="100"
                     cy="100"
-                    r="19"
-                    fill="url(#hubGrad)"
-                    stroke="#FFE6A3"
-                    strokeWidth="2"
+                    r="18"
+                    fill="url(#pastelHubGrad)"
+                    stroke="#FFFFFF"
+                    strokeWidth="3"
                   />
                 </svg>
               </div>
@@ -282,18 +281,18 @@ export default function SpinWheelModal({ open, muted, isPlus = false, onOpenUpgr
                 initial={{ opacity: 0, scale: 0.94, y: 6 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="w-full rounded-2xl p-3.5 text-center bg-gradient-to-br from-[#FFD166]/18 to-[#FF6B8B]/18 border border-[#FFD166]/45"
+                className="w-full rounded-[22px] p-4 text-center bg-white/85 border border-white shadow-[0_6px_20px_rgba(120,85,150,0.10)]"
               >
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#FFD166]">
+                <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#F36F9A]">
                   {result.short}
                 </p>
-                <p className="font-display text-sm font-semibold text-white mt-1 leading-snug">
+                <p className="font-display text-sm font-semibold text-[#302344] mt-1 leading-snug">
                   {result.text}
                 </p>
               </motion.div>
             ) : (
-              <p className="text-xs text-white/55 text-center py-1">
-                {spinning ? 'Spinning the wheel... ✨' : 'Pick a vibe & tap Spin!'}
+              <p className="text-xs font-medium text-[#766A86] text-center py-1">
+                {spinning ? 'Spinning the wheel...' : 'Pick a category & tap Spin!'}
               </p>
             )}
           </AnimatePresence>
@@ -303,8 +302,8 @@ export default function SpinWheelModal({ open, muted, isPlus = false, onOpenUpgr
             <motion.button
               whileTap={{ scale: 0.97 }}
               type="button"
-              onClick={() => onOpenUpgrade?.('Daily Free Spins Used (2/2) — Unlock Unlimited Spins with Plus! 👑')}
-              className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#FFD166] to-[#FF9F68] text-[#161129] font-display font-bold text-sm flex items-center justify-center gap-2 cursor-pointer"
+              onClick={() => onOpenUpgrade?.('Daily Free Spins Used (2/2) — Unlock Unlimited Spins with Plus!')}
+              className="w-full py-3.5 rounded-full bg-gradient-to-br from-[#FFE9AD] to-[#FFD28D] text-[#614A30] font-display font-bold text-sm flex items-center justify-center gap-2 shadow cursor-pointer"
             >
               <Crown className="w-4 h-4" />
               <span>Unlock Unlimited Spins (Plus)</span>
@@ -315,7 +314,7 @@ export default function SpinWheelModal({ open, muted, isPlus = false, onOpenUpgr
               disabled={spinning}
               type="button"
               onClick={handleSpin}
-              className="w-full py-3.5 rounded-full btn-primary-glow text-[#161129] font-display font-bold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              className="w-full py-3.5 rounded-full btn-primary-glow text-white font-display font-semibold text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
             >
               <RotateCw className={`w-4 h-4 ${spinning ? 'animate-spin' : ''}`} />
               <span>
