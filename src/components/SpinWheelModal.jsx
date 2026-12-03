@@ -274,7 +274,7 @@ export default function SpinWheelModal({ open, muted, isPlus = false, onOpenUpgr
           </div>
 
           {/* Result Card */}
-          <AnimatePresence mode="wait">
+          <AnimatePresence>
             {result ? (
               <motion.div
                 key={result.text}

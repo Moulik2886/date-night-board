@@ -181,7 +181,7 @@ export default function DateRecapScreen({
             {/* Center Champion Avatar + 3D Crown */}
             <div className="relative flex flex-col items-center">
               <motion.img
-                src="/assets/pastel/crown-3d.png"
+                src="./assets/pastel/crown-3d.png"
                 alt="Champion Crown"
                 initial={{ y: -14, rotate: -8, opacity: 0 }}
                 animate={{ y: [0, -4, 0], rotate: 0, opacity: 1 }}

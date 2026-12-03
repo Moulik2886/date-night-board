@@ -71,7 +71,7 @@ export default function LoadingScreen({ onComplete }) {
             className="relative z-10 w-36 h-36 rounded-[36px] bg-white/80 backdrop-blur-xl border border-white shadow-[0_18px_45px_rgba(120,85,150,0.14)] flex items-center justify-center p-4"
           >
             <img
-              src="/assets/pastel/heart-dice-3d.png"
+              src="./assets/pastel/heart-dice-3d.png"
               alt="Date Night Board"
               className="w-24 h-24 object-contain drop-shadow-[0_10px_18px_rgba(243,111,154,0.28)]"
             />
